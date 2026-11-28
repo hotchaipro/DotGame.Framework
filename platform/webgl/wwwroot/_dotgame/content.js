@@ -215,7 +215,7 @@ function reportHostSetup(message) {
  * and turned out to be the module: the host (a CDN) decodes copies for this browser, so any other
  * copy that arrives with no encoding is the file too. A CDN may send a small file plain and a large
  * one as gzip to the same browser (Cloudflare does). Brotli bytes have no signature to check them
- * by, so only a wasm can show it.
+ * by, so it takes a wasm, or a copy that turned out to be the same as its file fetched again.
  */
 let sendsDecodedCopies = false;
 
@@ -265,6 +265,58 @@ function watchWasmModule(body, message) {
     }));
 }
 
+function sameBytes(a, b) {
+    if (a.length !== b.length) {
+        return false;
+    }
+    for (let i = 0; i < a.length; i += 1) {
+        if (a[i] !== b[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * The bytes of a file whose precompressed copy arrived with no encoding (not a wasm, see
+ * readPrecompressed): the copy, once a wasm or an earlier copy has shown that the host decodes
+ * copies for this browser; otherwise the copy when it's the same as the file fetched once more as
+ * itself, which shows it. Fails with `message` when the copy differs from the file (it's the
+ * host's Brotli bytes, sent without the header), or the file can't be fetched to tell.
+ */
+async function readPlainCopy(response, originalUrl, message) {
+    const copy = new Uint8Array(await response.arrayBuffer());
+    if (sendsDecodedCopies) {
+        return copy;
+    }
+
+    const file = await fetchWithRetry(originalUrl, undefined,
+        async (refetched) => refetched.ok ? new Uint8Array(await refetched.arrayBuffer()) : null);
+    if (file && sameBytes(copy, file)) {
+        trace(0x3e9b52c5, `copy with no encoding is the file (fetched again to compare): ${originalUrl}`);
+        sendsDecodedCopies = true;
+        return copy;
+    }
+
+    trace(0x3e9b52c6, `copy with no encoding isn't the file (${file ? `${copy.length} bytes, the file ${file.length}` : 'the file couldn\'t be fetched'}): ${originalUrl}`);
+    reportHostSetup(message);
+    throw new Error(message);
+}
+
+// A body that's the bytes a promise resolves to, or fails with its error
+function bodyOf(bytes) {
+    return new ReadableStream({
+        async start(controller) {
+            try {
+                controller.enqueue(await bytes);
+                controller.close();
+            } catch (error) {
+                controller.error(error);
+            }
+        },
+    });
+}
+
 /**
  * The response for a file fetched as its precompressed copy, as if it were the file: decoded, with
  * the file's own type, so a wasm still compiles as it arrives. A Brotli copy the host sent without
@@ -275,9 +327,14 @@ function watchWasmModule(body, message) {
  * A Brotli copy can also arrive decoded, or in another encoding the browser decodes: a CDN sends
  * a browser (or a proxy) that doesn't accept Brotli the file itself, plain or as gzip, from the
  * copy (Cloudflare does). Any other encoding the response names is that, so the body is the file.
- * One that names none is either: a wasm is checked for WebAssembly's magic number; any other file
- * is the file once a wasm has arrived in an encoding other than br as the module (the runtime's
- * wasm loads before any content), and is taken as the host's Brotli bytes otherwise.
+ * One that names none is either, and only the bytes tell: a wasm is checked for WebAssembly's magic
+ * number. Any other file is the file once a wasm, or an earlier copy, has shown that the host
+ * decodes copies for this browser; until then it's fetched once more as itself, the file the copy
+ * was made from, which the browser decodes from whatever the host sends. The copy was the file when
+ * the two are the same, which shows it for the files after it. It was the host's Brotli bytes, sent
+ * without the header, when they differ, and the game stops with the error, as it does for a wasm
+ * that isn't the module. A proxy or a scanner on the player's side can decode some copies and not
+ * others, so a wasm that arrived as Brotli says nothing about the next file.
  */
 export function readPrecompressed(response, originalUrl) {
     if (!response.ok) {
@@ -294,9 +351,8 @@ export function readPrecompressed(response, originalUrl) {
                 + 'to true, to fetch gzip copies the page decodes itself, more slowly.';
             if (extensionOf(originalUrl) === '.wasm') {
                 body = watchWasmModule(body, message);
-            } else if (!sendsDecodedCopies) {
-                reportHostSetup(message);
-                throw new Error(message);
+            } else {
+                body = bodyOf(readPlainCopy(response, originalUrl, message));
             }
         } else if ((encoding !== 'br') && (extensionOf(originalUrl) === '.wasm')) {
             body = watchWasmModule(body, null);
