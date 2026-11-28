@@ -107,8 +107,14 @@ test('a plain shader arriving first, before any wasm, is the file', async () => 
     host = serving({ [SHADER]: shader }, plain);
     const decoded = await copyOf(content, SHADER);
     assert.equal(await decoded.text(), new TextDecoder().decode(shader));
-    assert.deepEqual(fetched, [`${SHADER}.br`], 'a text file is told by its bytes, without fetching it again');
+    assert.deepEqual(fetched, [`${SHADER}.br`, SHADER], 'the file is fetched once more to compare');
     assert.equal(errors.length, 0);
+
+    // That showed the host decodes copies for this browser: the next one isn't fetched again
+    fetched = [];
+    host = serving({ [FONT]: font }, plain);
+    assert.deepEqual(new Uint8Array(await (await copyOf(content, FONT)).arrayBuffer()), font);
+    assert.deepEqual(fetched, [`${FONT}.br`]);
 });
 
 test('a plain shader is the file even after a wasm arrived as Brotli', async () => {
@@ -139,14 +145,6 @@ test('a plain wasm is the module, and then a plain binary file is the file', asy
     assert.deepEqual(fetched, [`${FONT}.br`]);
 });
 
-test('a text file that doesn\'t read as text is fetched again, whatever a wasm showed', async () => {
-    const content = await freshModule();
-    await read(content, WASM, new Response(wasm));
-    host = serving({ [SHADER]: shader }, unlabeled);
-    await assert.rejects(async () => (await copyOf(content, SHADER)).text(), /without the header Content-Encoding: br/);
-    assert.deepEqual(fetched, [`${SHADER}.br`, SHADER]);
-});
-
 test('a host that isn\'t set up stops the game at a text file, naming it', async () => {
     const content = await freshModule();
     host = serving({ [SHADER]: shader }, unlabeled);
@@ -172,16 +170,19 @@ test('a plain binary copy whose file can\'t be fetched to compare stops the game
     await assert.rejects(async () => (await copyOf(content, FONT)).arrayBuffer(), /without the header Content-Encoding: br/);
 });
 
-test('an empty text file is the file', async () => {
+test('an empty file arriving plain is the file', async () => {
     const content = await freshModule();
-    assert.equal(await content.readPrecompressed(new Response(new Uint8Array(0)), SHADER).text(), '');
+    host = serving({ [SHADER]: new Uint8Array(0) }, plain);
+    assert.equal(await (await copyOf(content, SHADER)).text(), '');
 });
 
-test('Brotli bytes don\'t read as text', async () => {
-    const content = await freshModule();
-    assert.equal(content.readsAsText(shader), true);
-    assert.equal(content.readsAsText(brotli(shader)), false);
-    assert.equal(content.readsAsText(brotli(encoder.encode('{"textures":[{"name":"card","x":0,"y":0}]}'))), false);
+test('a host that isn\'t set up stops the game at the first file, whatever file it is', async () => {
+    for (const [url, file] of [[SHADER, shader], [FONT, font], [SHADER, encoder.encode('{"textures":[]}')]]) {
+        const content = await freshModule();
+        host = serving({ [url]: file }, unlabeled);
+        await assert.rejects(async () => (await copyOf(content, url)).arrayBuffer(), /without the header Content-Encoding: br/);
+        assert.deepEqual(fetched, [`${url}.br`, url]);
+    }
 });
 
 test('with the fallback, a gzip copy the host sent without the header is decoded in the page', async () => {

@@ -265,33 +265,6 @@ function watchWasmModule(body, message) {
     }));
 }
 
-// The extensions of files that are text, which a copy that arrives with no encoding can be checked
-// by: a file that reads as text is the file, since compressed bytes all but never do (they make
-// control characters and invalid UTF-8 at random), and one that doesn't is fetched again to tell
-const TextExtensions = new Set(['.glsl', '.json', '.txt', '.xml', '.csv', '.svg', '.css', '.html']);
-
-const strictUtf8 = new TextDecoder('utf-8', { fatal: true });
-
-/**
- * Whether bytes are text: valid UTF-8 with no control characters but tab, line feed, form feed and
- * carriage return. An empty file is text: no Brotli stream is empty.
- */
-export function readsAsText(bytes) {
-    let text;
-    try {
-        text = strictUtf8.decode(bytes);
-    } catch {
-        return false;
-    }
-    for (let i = 0; i < text.length; i += 1) {
-        const c = text.charCodeAt(i);
-        if (((c < 0x20) && (c !== 0x09) && (c !== 0x0a) && (c !== 0x0c) && (c !== 0x0d)) || (c === 0x7f)) {
-            return false;
-        }
-    }
-    return true;
-}
-
 function sameBytes(a, b) {
     if (a.length !== b.length) {
         return false;
@@ -306,20 +279,14 @@ function sameBytes(a, b) {
 
 /**
  * The bytes of a file whose precompressed copy arrived with no encoding (not a wasm, see
- * readPrecompressed): the copy, when its own bytes show it's the file, or when a wasm has already
- * shown the host decodes copies for this browser; otherwise the file fetched once more as itself,
- * when the copy turns out to be the same. Fails with `message` when the copy is the host's Brotli
- * bytes, or the file can't be fetched to tell.
+ * readPrecompressed): the copy, once a wasm or an earlier copy has shown that the host decodes
+ * copies for this browser; otherwise the copy when it's the same as the file fetched once more as
+ * itself, which shows it. Fails with `message` when the copy differs from the file (it's the
+ * host's Brotli bytes, sent without the header), or the file can't be fetched to tell.
  */
 async function readPlainCopy(response, originalUrl, message) {
     const copy = new Uint8Array(await response.arrayBuffer());
-    const isText = TextExtensions.has(extensionOf(originalUrl));
-    if (isText && readsAsText(copy)) {
-        trace(0x3e9b52c4, `copy with no encoding is the file (text): ${originalUrl}`);
-        return copy;
-    }
-    // NOTE: A text file that doesn't read as text isn't the file, whatever a wasm showed
-    if (sendsDecodedCopies && !isText) {
+    if (sendsDecodedCopies) {
         return copy;
     }
 
@@ -360,15 +327,14 @@ function bodyOf(bytes) {
  * A Brotli copy can also arrive decoded, or in another encoding the browser decodes: a CDN sends
  * a browser (or a proxy) that doesn't accept Brotli the file itself, plain or as gzip, from the
  * copy (Cloudflare does). Any other encoding the response names is that, so the body is the file.
- * One that names none is either, and each such file is judged by its own bytes: a wasm is checked
- * for WebAssembly's magic number; a text file is the file when it reads as text (readsAsText);
- * any other file is the file once a wasm (or a copy fetched again, below) has shown that the host
- * decodes copies for this browser.
- * A file still in doubt is fetched once more as itself, the file the copy was made from, which the
- * browser decodes from whatever the host sends: the copy was the file when the two are the same,
- * and the host's Brotli bytes, sent without the header, when they differ. A proxy or a scanner on
- * the player's side can decode some copies and not others, so a wasm that arrived as Brotli says
- * nothing about the next file.
+ * One that names none is either, and only the bytes tell: a wasm is checked for WebAssembly's magic
+ * number. Any other file is the file once a wasm, or an earlier copy, has shown that the host
+ * decodes copies for this browser; until then it's fetched once more as itself, the file the copy
+ * was made from, which the browser decodes from whatever the host sends. The copy was the file when
+ * the two are the same, which shows it for the files after it. It was the host's Brotli bytes, sent
+ * without the header, when they differ, and the game stops with the error, as it does for a wasm
+ * that isn't the module. A proxy or a scanner on the player's side can decode some copies and not
+ * others, so a wasm that arrived as Brotli says nothing about the next file.
  */
 export function readPrecompressed(response, originalUrl) {
     if (!response.ok) {
