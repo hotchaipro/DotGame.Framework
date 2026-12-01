@@ -5,6 +5,9 @@
     <!-- Built for a game: output in the game's folder, so games build at the same time (eng/DotGame.BuildRoot.props) -->
     <Import Project="$(MSBuildThisFileDirectory)eng\DotGame.BuildRoot.props" />
 
+    <!-- Built in their own folders: a web AOT publish's nested build in folders apart (eng/DotGame.NestedPublish.props) -->
+    <Import Project="$(MSBuildThisFileDirectory)eng\DotGame.NestedPublish.props" />
+
     <PropertyGroup>
         <!-- The framework's repository, this one: what libraries built on it find it by -->
         <DotGameFrameworkDir Condition="'$(DotGameFrameworkDir)' == ''">$(MSBuildThisFileDirectory)</DotGameFrameworkDir>

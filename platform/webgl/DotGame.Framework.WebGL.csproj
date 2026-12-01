@@ -92,12 +92,13 @@
             DependsOnTargets="_BuildContentPipelineTasks"
             Condition="'$(Configuration)' == 'Release' and '$(NoBuild)' != 'true'">
         <!--
-            One folder for a game's build and its AOT publish's nested build (eng/DotGame.BuildRoot.props
-            gives that one obj-nested): the game's publish takes this project's assets from both, and
-            two files for one script would be two assets on one path.
+            One folder for a game's build and its AOT publish's nested build, which has an obj-nested of
+            its own (eng/DotGame.BuildRoot.props with DotGameBuildRoot, eng/DotGame.NestedPublish.props
+            without): the game's publish takes this project's assets from both, and two files for one
+            script would be two assets on one path.
         -->
         <PropertyGroup>
-            <_StrippedWebScriptsRoot>$(IntermediateOutputPath)dotgame-scripts/</_StrippedWebScriptsRoot>
+            <_StrippedWebScriptsRoot>obj/dotgame-scripts/$(Configuration)/</_StrippedWebScriptsRoot>
             <_StrippedWebScriptsRoot Condition="'$(DotGameBuildRoot)' != ''">$(DotGameBuildRoot)$(MSBuildProjectName)/dotgame-scripts/$(Configuration)/</_StrippedWebScriptsRoot>
             <_StrippedWebScriptsRoot>$([System.IO.Path]::GetFullPath('$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(_StrippedWebScriptsRoot)'))'))</_StrippedWebScriptsRoot>
         </PropertyGroup>

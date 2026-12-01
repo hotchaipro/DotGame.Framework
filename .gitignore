@@ -1,6 +1,9 @@
 # Build output
 bin/
 obj/
+# A web AOT publish's nested build of the repository's projects (eng/DotGame.NestedPublish.props)
+bin-nested/
+obj-nested/
 artifacts/
 *.binlog
 
