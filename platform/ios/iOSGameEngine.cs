@@ -245,6 +245,14 @@ public sealed class iOSGameEngine
         this._willTerminateObserver = center.AddObserver(
             UIApplication.WillTerminateNotification,
             _ => this.Stop());
+
+        // NOTE: Launched in the background, or sent there before the observers above were added,
+        // no DidEnterBackground comes: the display link starts paused, and the foreground's
+        // notification starts it
+        if (UIApplication.SharedApplication.ApplicationState == UIApplicationState.Background)
+        {
+            this._displayLink.Paused = true;
+        }
     }
 
     /// <summary>
@@ -290,6 +298,14 @@ public sealed class iOSGameEngine
     /// </summary>
     private void OnDisplayLink()
     {
+        // NOTE: The system refuses a background app's GPU work, failing the frame's command
+        // buffer; a frame can still come between the app going to the background and its
+        // notification pausing the display link
+        if (UIApplication.SharedApplication.ApplicationState == UIApplicationState.Background)
+        {
+            return;
+        }
+
         this._frameTimestamp = TimeSpan.FromSeconds(this._displayLink!.TargetTimestamp);
         this.UpdateRefreshRate();
         this.ApplyPreferredFrameRate();
