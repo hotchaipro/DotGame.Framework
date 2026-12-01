@@ -157,4 +157,7 @@ hand, or in the platform's own harness, when the code near them changes.
 **Content**
 
 - A real network failure during a lazy load on the web, then a retry (C3 is tested against a fake loader).
+- A connection that drops while the web page downloads the runtime. `test/web/dropped-download-check.mjs` serves a
+  publish, cuts the runtime wasm's connection partway through its body, and checks for the connection message (or
+  the game starting, when it drops once) in headless Chrome, with no crash.
 - Loaders on worker threads once decision 2 is implemented, including Android's upload path.

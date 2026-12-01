@@ -129,7 +129,7 @@ export async function fetchWithRetry(url, init, read) {
 
     for (let attempt = 0; ; attempt += 1) {
         try {
-            const response = await fetch(url, init);
+            const response = resumingResponse(await fetch(url, init), url, init, callerStack, attempt);
             return read ? await read(response) : response;
         } catch (error) {
             if (!isNetworkFailure(error)) {
@@ -141,11 +141,119 @@ export async function fetchWithRetry(url, init, read) {
             }
 
             trace(0x3c7a51e9, `network failure (${error.message}), retry ${attempt + 1}: ${url}`);
-            await whenNetworkUsable();
-            await new Promise((resolve) => setTimeout(resolve, NetworkRetryDelaysMs[attempt]));
-            await whenNetworkUsable();
+            await waitToRetry(attempt);
         }
     }
+}
+
+async function waitToRetry(attempt) {
+    await whenNetworkUsable();
+    await new Promise((resolve) => setTimeout(resolve, NetworkRetryDelaysMs[attempt]));
+    await whenNetworkUsable();
+}
+
+/**
+ * The response with a body that survives a network failure partway: the request is made again, and
+ * the body goes on from the byte it stopped at, so whatever reads it never sees the failure. The
+ * retries are fetchWithRetry's, counted on from `attempt`; once they're spent, the body waits behind
+ * the connection message instead of failing.
+ *
+ * A response's promise resolves with its headers, before its body has come, and what reads the body
+ * then is often past any retry: the runtime compiles its wasm as it streams in, and reads each
+ * assembly after the loader has the response. Safari rejects either with a new TypeError, whose
+ * message is the network's ("TypeError: Load failed") and which names no request, so it would reach
+ * the page's handler as a crash.
+ */
+function resumingResponse(response, url, init, callerStack, attempt) {
+    if (!response.ok || !response.body || (response.type === 'opaque')) {
+        return response;
+    }
+
+    const encoding = response.headers.get('Content-Encoding');
+    let reader = response.body.getReader();
+    let delivered = 0;
+    let skip = 0;
+    const body = new ReadableStream({
+        async pull(controller) {
+            for (; ;) {
+                let chunk;
+                try {
+                    chunk = await reader.read();
+                } catch (error) {
+                    if (!isNetworkFailure(error)) {
+                        throw error;
+                    }
+                    if (attempt >= NetworkRetryDelaysMs.length) {
+                        attributeRequestFault(url, callerStack, attempt, error);
+                        return waitBehindConnectionMessage(url);
+                    }
+                    trace(0x3c7a51ea, `network failure reading (${error.message}) after ${delivered} bytes, retry ${attempt + 1}: ${url}`);
+                    attempt += 1;
+                    reader = await reopen();
+                    continue;
+                }
+
+                if (chunk.done) {
+                    if (skip > 0) {
+                        // The file came back shorter than the part already read: not the same file
+                        return waitBehindConnectionMessage(url, 'bad-file', `${url} came back with ${delivered - skip} bytes, after ${delivered}`);
+                    }
+                    controller.close();
+                    return;
+                }
+
+                let bytes = chunk.value;
+                if (skip > 0) {
+                    const skipped = Math.min(skip, bytes.length);
+                    skip -= skipped;
+                    bytes = bytes.subarray(skipped);
+                    if (bytes.length === 0) {
+                        continue;
+                    }
+                }
+                delivered += bytes.length;
+                controller.enqueue(bytes);
+                return;
+            }
+        },
+        cancel(reason) {
+            return reader.cancel(reason);
+        },
+    });
+
+    // The request again, read up to where the failed one stopped
+    async function reopen() {
+        for (; ;) {
+            await waitToRetry(attempt - 1);
+            let again;
+            try {
+                again = await fetch(url, init);
+            } catch (error) {
+                if (!isNetworkFailure(error)) {
+                    throw error;
+                }
+                if (attempt >= NetworkRetryDelaysMs.length) {
+                    attributeRequestFault(url, callerStack, attempt, error);
+                    return waitBehindConnectionMessage(url);
+                }
+                trace(0x3c7a51e9, `network failure (${error.message}), retry ${attempt + 1}: ${url}`);
+                attempt += 1;
+                continue;
+            }
+
+            if (!again.ok) {
+                return waitBehindConnectionMessage(url, failedResponseReason(again), `${again.status} ${url}, after ${delivered} bytes`);
+            }
+            if (!again.body || (again.headers.get('Content-Encoding') !== encoding)) {
+                // NOTE: A copy the host now sends in another encoding has other bytes at the same offset
+                return waitBehindConnectionMessage(url, 'offline', `${url} came back as ${again.headers.get('Content-Encoding') || 'no encoding'}, not ${encoding || 'no encoding'}`);
+            }
+            skip = delivered;
+            return again.body.getReader();
+        }
+    }
+
+    return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
 }
 
 // A failure in reading the body hasn't been attributed by the fetch wrapper, and
