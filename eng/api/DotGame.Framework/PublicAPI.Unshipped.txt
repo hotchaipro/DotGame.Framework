@@ -676,6 +676,9 @@ static DotGame.Framework.Vector2Int.operator +(DotGame.Framework.Vector2Int a, D
 static DotGame.Framework.Vector2Int.operator -(DotGame.Framework.Vector2Int a, DotGame.Framework.Vector2Int b) -> DotGame.Framework.Vector2Int
 static DotGame.Framework.Vector2Int.operator -(DotGame.Framework.Vector2Int value) -> DotGame.Framework.Vector2Int
 static DotGame.Framework.Vector2Int.operator /(DotGame.Framework.Vector2Int value, int divisor) -> DotGame.Framework.Vector2Int
+static DotGame.Framework.Vector2Int.Round(System.Numerics.Vector2 value) -> DotGame.Framework.Vector2Int
+static DotGame.Framework.Vector2Int.Floor(System.Numerics.Vector2 value) -> DotGame.Framework.Vector2Int
+static DotGame.Framework.Vector2Int.Ceiling(System.Numerics.Vector2 value) -> DotGame.Framework.Vector2Int
 static DotGame.Framework.Vector2Int.operator ==(DotGame.Framework.Vector2Int a, DotGame.Framework.Vector2Int b) -> bool
 static DotGame.Framework.Vector2Int.Zero.get -> DotGame.Framework.Vector2Int
 virtual DotGame.Framework.Game.HandleGamepadEvents(System.ReadOnlySpan<DotGame.Framework.Input.GamepadEvent> gamepadEvents) -> void
