@@ -144,10 +144,36 @@ public sealed class GameThreadApiTests : IDisposable
         OnGameThread(() =>
         {
             var fault = new InvalidOperationException("From a posted action");
+            int gameThread = Environment.CurrentManagedThreadId;
+            int ranOn = 0;
 
-            GameThread.Post(() => throw fault);
+            GameThread.Post(() =>
+            {
+                Volatile.Write(ref ranOn, Environment.CurrentManagedThreadId);
+                throw fault;
+            });
 
-            Assert.Same(fault, Assert.Throws<InvalidOperationException>(() => GameHost.DrainContinuations()));
+            // NOTE: This drain once threw nothing, on a CI run on macOS that couldn't be reproduced,
+            // so a failure says what the pump held and whether, and where, the action ran
+            string afterPost = GameSynchronizationContext.GameThread.DescribeForTests();
+            var thrown = Record.Exception(() => GameHost.DrainContinuations());
+
+            if (thrown is null)
+            {
+                int fatal;
+                lock (this._fatal)
+                {
+                    fatal = this._fatal.Count;
+                }
+
+                Assert.Fail(
+                    $"The drain threw nothing. After the post: {afterPost}. After the drain: " +
+                    $"{GameSynchronizationContext.GameThread.DescribeForTests()}. The action ran on thread " +
+                    $"{Volatile.Read(ref ranOn)} (0 if it never ran; the game thread is {gameThread}). " +
+                    $"Fatal errors raised: {fatal}.");
+            }
+
+            Assert.Same(fault, thrown);
             Assert.Equal([fault], this._fatal);
         });
     }
