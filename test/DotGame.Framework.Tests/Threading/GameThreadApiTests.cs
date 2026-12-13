@@ -147,14 +147,17 @@ public sealed class GameThreadApiTests : IDisposable
             int gameThread = Environment.CurrentManagedThreadId;
             int ranOn = 0;
 
-            GameThread.Post(() =>
+            // NOTE: Typed as an Action: a lambda that only throws binds to the Func<Task> overload,
+            // whose fault is rethrown from an async void and so posted again. The drain runs that
+            // rethrow only if it's still inside its time cap, which a slow first fault on a busy CI
+            // machine (macOS, 5 Dec) outlasted, so the drain threw nothing
+            GameThread.Post(new Action(() =>
             {
                 Volatile.Write(ref ranOn, Environment.CurrentManagedThreadId);
                 throw fault;
-            });
+            }));
 
-            // NOTE: This drain once threw nothing, on a CI run on macOS that couldn't be reproduced,
-            // so a failure says what the pump held and whether, and where, the action ran
+            // NOTE: A failure says what the pump held and whether, and where, the action ran
             string afterPost = GameSynchronizationContext.GameThread.DescribeForTests();
             var thrown = Record.Exception(() => GameHost.DrainContinuations());
 
@@ -216,8 +219,9 @@ public sealed class GameThreadApiTests : IDisposable
     {
         OnGameThread(() =>
         {
-            GameThread.Post(() => throw new OperationCanceledException());
-            GameThread.Post(() => throw new TaskCanceledException());
+            // NOTE: Typed as Actions: a lambda that only throws binds to the Func<Task> overload
+            GameThread.Post(new Action(() => throw new OperationCanceledException()));
+            GameThread.Post(new Action(() => throw new TaskCanceledException()));
 
             GameHost.DrainContinuations();
 
