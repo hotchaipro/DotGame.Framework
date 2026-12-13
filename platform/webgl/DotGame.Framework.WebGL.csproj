@@ -32,9 +32,18 @@
         again. On .NET 11 its compression step then finds the runtime's webcil assets without their
         endpoints and fails ("Endpoints not found for related asset"). The outer publish compresses the
         game's output itself, so the nested build doesn't compress this project's assets.
+
+        Nor does that build compile this project's assemblies ahead of time or link a runtime for it: the
+        game's own build does both for everything it runs, and the copy made here went unused (an AOT
+        compile and an emcc link in every game's publish). The invariant cultures and time zones need a
+        link of their own, so they're off in this build too; the game's project sets them for the game.
     -->
     <PropertyGroup Condition="'$(WasmBuildingForNestedPublish)' == 'true'">
         <CompressionEnabled>false</CompressionEnabled>
+        <RunAOTCompilation></RunAOTCompilation>
+        <WasmBuildNative>false</WasmBuildNative>
+        <InvariantTimezone>false</InvariantTimezone>
+        <InvariantGlobalization>false</InvariantGlobalization>
     </PropertyGroup>
 
     <ItemGroup>

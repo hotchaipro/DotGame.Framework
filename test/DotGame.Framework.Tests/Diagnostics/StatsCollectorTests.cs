@@ -16,13 +16,19 @@ public sealed class StatsCollectorTests : IDisposable
 {
     private const int Window = 60;
 
+    // NOTE: Before each test too: the collector is static, and the host's tests report displays
+    // (120 Hz) that a stats test would otherwise start with
     public StatsCollectorTests()
     {
-        StatsCollector.SetMode(StatsOverlayMode.Off);
-        StatsCollector.ResetDisplayEstimate();
+        Reset();
     }
 
     public void Dispose()
+    {
+        Reset();
+    }
+
+    private static void Reset()
     {
         StatsCollector.SetMode(StatsOverlayMode.Off);
         StatsCollector.SetDisplayRefreshRate(0);
@@ -122,20 +128,21 @@ public sealed class StatsCollectorTests : IDisposable
     [Fact]
     public void TheOverlaysOwnTime_IsntAFrameDropped_ButStaysInTheFrame()
     {
-        // A 500 Hz display: a frame over 3 ms missed it
-        StatsCollector.SetDisplayRefreshRate(500);
+        // A 20 Hz display: a frame over 75 ms missed it. The frame's own work has that long, on a
+        // machine as busy as a CI runner, while the overlay's time alone would miss it.
+        StatsCollector.SetDisplayRefreshRate(20);
         StatsCollector.SetMode(StatsOverlayMode.Detailed);
 
-        // A quick frame, then 20 ms of the overlay drawing itself after it
+        // A quick frame, then 100 ms of the overlay drawing itself after it
         Frame();
         long start = Stopwatch.GetTimestamp();
-        Thread.Sleep(20);
+        Thread.Sleep(100);
         StatsCollector.ExcludeOverlayTime(Stopwatch.GetTimestamp() - start);
         Publish();
 
         var snapshot = StatsCollector.Snapshot;
         Assert.Equal(0, snapshot.DroppedFrames);
-        Assert.True(snapshot.FrameMs >= 20f);
+        Assert.True(snapshot.FrameMs >= 100f);
     }
 
     [Fact]

@@ -53,6 +53,18 @@ public readonly struct Vector2Int : IEquatable<Vector2Int>
     /// <summary>The vector divided, each component rounding toward zero.</summary>
     public static Vector2Int operator /(Vector2Int value, int divisor) => new(value.X / divisor, value.Y / divisor);
 
+    /// <summary>
+    /// A <see cref="Vector2"/>'s components rounded to the nearest whole numbers, a half to the
+    /// nearest even one (as <see cref="MathF.Round(float)"/>).
+    /// </summary>
+    public static Vector2Int Round(Vector2 value) => new((int)MathF.Round(value.X), (int)MathF.Round(value.Y));
+
+    /// <summary>A <see cref="Vector2"/>'s components rounded down to whole numbers.</summary>
+    public static Vector2Int Floor(Vector2 value) => new((int)MathF.Floor(value.X), (int)MathF.Floor(value.Y));
+
+    /// <summary>A <see cref="Vector2"/>'s components rounded up to whole numbers.</summary>
+    public static Vector2Int Ceiling(Vector2 value) => new((int)MathF.Ceiling(value.X), (int)MathF.Ceiling(value.Y));
+
     /// <inheritdoc/>
     public override string ToString() => FormattableString.Invariant($"X: {this.X} Y: {this.Y}");
 

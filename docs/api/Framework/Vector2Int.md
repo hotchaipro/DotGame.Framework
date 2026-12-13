@@ -58,6 +58,32 @@ public static Vector2Int Zero { get; }
 
 (0, 0).
 
+## Methods
+
+### Ceiling
+
+```csharp
+public static Vector2Int Ceiling(Vector2 value)
+```
+
+A `Vector2`'s components rounded up to whole numbers.
+
+### Floor
+
+```csharp
+public static Vector2Int Floor(Vector2 value)
+```
+
+A `Vector2`'s components rounded down to whole numbers.
+
+### Round
+
+```csharp
+public static Vector2Int Round(Vector2 value)
+```
+
+A `Vector2`'s components rounded to the nearest whole numbers, a half to the nearest even one (as `MathF.Round`).
+
 ## Operators
 
 ### implicit operator Vector2

@@ -245,4 +245,23 @@ public sealed class AngleAndVectorTests
 
         Assert.Equal(new Vector2(-3f, 4f), widened);
     }
+
+    [Fact]
+    public void Vector2Int_RoundsAVector2()
+    {
+        Assert.Equal(new Vector2Int(33, -2), Vector2Int.Round(new Vector2(33.4f, -2.4f)));
+        Assert.Equal(new Vector2Int(34, -3), Vector2Int.Round(new Vector2(33.6f, -2.6f)));
+
+        // A half to the nearest even number, as MathF.Round
+        Assert.Equal(new Vector2Int(34, 32), Vector2Int.Round(new Vector2(33.5f, 32.5f)));
+    }
+
+    [Fact]
+    public void Vector2Int_FloorsAndCeilsAVector2()
+    {
+        Assert.Equal(new Vector2Int(33, -3), Vector2Int.Floor(new Vector2(33.9f, -2.1f)));
+        Assert.Equal(new Vector2Int(34, -2), Vector2Int.Ceiling(new Vector2(33.1f, -2.9f)));
+        Assert.Equal(new Vector2Int(5, -5), Vector2Int.Floor(new Vector2(5f, -5f)));
+        Assert.Equal(new Vector2Int(5, -5), Vector2Int.Ceiling(new Vector2(5f, -5f)));
+    }
 }
