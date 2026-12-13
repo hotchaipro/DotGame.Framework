@@ -352,6 +352,23 @@ internal sealed class GameSynchronizationContext : SynchronizationContext
             && ((Environment.TickCount64 - start) < DrainTimeCapMs));
     }
 
+    /// <summary>
+    /// The pump's state, for a test's failure message: how much is queued, whether the session
+    /// has ended, whether a game thread holds the context, and whether the calling thread is it.
+    /// </summary>
+    internal string DescribeForTests()
+    {
+        int queued;
+        bool isShutDown;
+        lock (this._syncObject)
+        {
+            queued = this._queue.Count;
+            isShutDown = this._isShutDown;
+        }
+
+        return $"queued={queued} shutDown={isShutDown} initialized={Interlocked.Read(ref _isInitialized) != 0} callerIsGameThread={_IsGameThread} workPosted={this.WorkPosted is not null}";
+    }
+
     private bool HasPendingContinuations()
     {
         lock (this._syncObject)

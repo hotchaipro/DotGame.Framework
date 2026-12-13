@@ -39,8 +39,10 @@ Makes an engine for a window, with these options or the defaults; it does nothin
 
 | Parameter | |
 |---|---|
-| `window` | The host window. Can be any `UIWindow` instance — no special subclass is required. |
+| `window` | The host window, made for its scene with `new UIWindow(windowScene)`. Can be any `UIWindow` instance — no special subclass is required. |
 | `options` | Engine configuration. |
+
+**Throws `ArgumentException`:** The window isn't in a window scene.
 
 ## Methods
 
