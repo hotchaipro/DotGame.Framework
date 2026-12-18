@@ -697,7 +697,14 @@ internal sealed class AudioServiceStrategy : IAudioServiceStrategy, IMusicPlayba
     {
         if (args.InterruptionType == AVAudioSessionInterruptionType.Began)
         {
-            if (WasSuspendedWhenInterrupted(args))
+            bool wasSuspended = WasSuspendedWhenInterrupted(args);
+
+            // For a crash or hang report's breadcrumbs: a call, an alarm or Siri took the audio
+            Trace.Write(0xb8e110d9, wasSuspended
+                ? "[AudioServiceStrategy] Audio interrupted while the app was suspended."
+                : "[AudioServiceStrategy] Audio interrupted.");
+
+            if (wasSuspended)
             {
                 // A resume OnSystemResume just asked for stands
                 lock (this._requestLock)
@@ -724,6 +731,8 @@ internal sealed class AudioServiceStrategy : IAudioServiceStrategy, IMusicPlayba
         }
         else if (args.InterruptionType == AVAudioSessionInterruptionType.Ended)
         {
+            Trace.Write(0xdce39a8a, "[AudioServiceStrategy] Audio interruption ended.");
+
             lock (this._requestLock)
             {
                 this._sessionLost = true;

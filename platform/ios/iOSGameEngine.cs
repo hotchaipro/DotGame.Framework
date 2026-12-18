@@ -59,6 +59,8 @@ public sealed class iOSGameEngine
     private NSObject? _willEnterForegroundObserver;
     private NSObject? _willTerminateObserver;
     private NSObject? _memoryWarningObserver;
+    private NSObject? _protectedDataWillBecomeUnavailableObserver;
+    private NSObject? _protectedDataDidBecomeAvailableObserver;
     private InputServiceStrategy? _inputService;
     private readonly UIWindow _window;
 
@@ -256,6 +258,16 @@ public sealed class iOSGameEngine
             UIApplication.WillTerminateNotification,
             _ => this.Stop());
 
+        // Traced only, for a crash or hang report's breadcrumbs: whether the device was locked
+        // (with a passcode) around it
+        this._protectedDataWillBecomeUnavailableObserver = center.AddObserver(
+            UIApplication.ProtectedDataWillBecomeUnavailable,
+            _ => Trace.Write(0xc592a9b4, "[iOSGameEngine] Device locking."));
+
+        this._protectedDataDidBecomeAvailableObserver = center.AddObserver(
+            UIApplication.ProtectedDataDidBecomeAvailable,
+            _ => Trace.Write(0xdada96ad, "[iOSGameEngine] Device unlocked."));
+
         // NOTE: Launched in the background, or sent there before the observers above were added,
         // no DidEnterBackground comes: the display link starts paused, and the foreground's
         // notification starts it
@@ -426,12 +438,14 @@ public sealed class iOSGameEngine
 
     internal void OnPause()
     {
+        Trace.Write(0x195077b6, "[iOSGameEngine] App inactive.");
         this._pauseTask = this._host.PauseAsync();
         SafeAsync.Invoke(0x9e12e7e0, this._pauseTask);
     }
 
     internal void OnResume()
     {
+        Trace.Write(0x4ddac1a2, "[iOSGameEngine] App active.");
         SafeAsync.Invoke(0x9e12e7e1, this._host.ResumeAsync());
     }
 
@@ -439,6 +453,7 @@ public sealed class iOSGameEngine
     // now, under a background task, so a save isn't left for a return that may never come
     private void OnEnterBackground()
     {
+        Trace.Write(0xa02e94f2, "[iOSGameEngine] App in the background.");
         if (this._displayLink is not null)
         {
             this._displayLink.Paused = true;
@@ -468,6 +483,7 @@ public sealed class iOSGameEngine
 
     private void OnEnterForeground()
     {
+        Trace.Write(0xd3e591ea, "[iOSGameEngine] App in the foreground.");
         if (this._displayLink is not null)
         {
             this._displayLink.Paused = false;
@@ -551,6 +567,18 @@ public sealed class iOSGameEngine
         {
             center.RemoveObserver(this._memoryWarningObserver);
             this._memoryWarningObserver = null;
+        }
+
+        if (this._protectedDataWillBecomeUnavailableObserver is not null)
+        {
+            center.RemoveObserver(this._protectedDataWillBecomeUnavailableObserver);
+            this._protectedDataWillBecomeUnavailableObserver = null;
+        }
+
+        if (this._protectedDataDidBecomeAvailableObserver is not null)
+        {
+            center.RemoveObserver(this._protectedDataDidBecomeAvailableObserver);
+            this._protectedDataDidBecomeAvailableObserver = null;
         }
     }
 
