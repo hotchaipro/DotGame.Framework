@@ -123,8 +123,10 @@ jobs:
           dotnet-version: '11.0.x'
       - name: Select Xcode 27.2
         run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      # The workload set is pinned: the iOS workload in a set needs a given Xcode (set 11.0.101.1 brings
+      # .NET for iOS 27.2, for Xcode 27.2), so the set and the Xcode selected above move together.
       - name: Install the workloads
-        run: dotnet workload install android ios wasm-tools
+        run: dotnet workload install android ios wasm-tools --version 11.0.101.1
       - name: Pack
         shell: bash
         run: |
