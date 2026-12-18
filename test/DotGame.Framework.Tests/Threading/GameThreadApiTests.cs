@@ -144,10 +144,39 @@ public sealed class GameThreadApiTests : IDisposable
         OnGameThread(() =>
         {
             var fault = new InvalidOperationException("From a posted action");
+            int gameThread = Environment.CurrentManagedThreadId;
+            int ranOn = 0;
 
-            GameThread.Post(() => throw fault);
+            // NOTE: Typed as an Action: a lambda that only throws binds to the Func<Task> overload,
+            // whose fault is rethrown from an async void and so posted again. The drain runs that
+            // rethrow only if it's still inside its time cap, which a slow first fault on a busy CI
+            // machine (macOS, 5 Dec) outlasted, so the drain threw nothing
+            GameThread.Post(new Action(() =>
+            {
+                Volatile.Write(ref ranOn, Environment.CurrentManagedThreadId);
+                throw fault;
+            }));
 
-            Assert.Same(fault, Assert.Throws<InvalidOperationException>(() => GameHost.DrainContinuations()));
+            // NOTE: A failure says what the pump held and whether, and where, the action ran
+            string afterPost = GameSynchronizationContext.GameThread.DescribeForTests();
+            var thrown = Record.Exception(() => GameHost.DrainContinuations());
+
+            if (thrown is null)
+            {
+                int fatal;
+                lock (this._fatal)
+                {
+                    fatal = this._fatal.Count;
+                }
+
+                Assert.Fail(
+                    $"The drain threw nothing. After the post: {afterPost}. After the drain: " +
+                    $"{GameSynchronizationContext.GameThread.DescribeForTests()}. The action ran on thread " +
+                    $"{Volatile.Read(ref ranOn)} (0 if it never ran; the game thread is {gameThread}). " +
+                    $"Fatal errors raised: {fatal}.");
+            }
+
+            Assert.Same(fault, thrown);
             Assert.Equal([fault], this._fatal);
         });
     }
@@ -190,8 +219,9 @@ public sealed class GameThreadApiTests : IDisposable
     {
         OnGameThread(() =>
         {
-            GameThread.Post(() => throw new OperationCanceledException());
-            GameThread.Post(() => throw new TaskCanceledException());
+            // NOTE: Typed as Actions: a lambda that only throws binds to the Func<Task> overload
+            GameThread.Post(new Action(() => throw new OperationCanceledException()));
+            GameThread.Post(new Action(() => throw new TaskCanceledException()));
 
             GameHost.DrainContinuations();
 

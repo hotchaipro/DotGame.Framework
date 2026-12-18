@@ -108,15 +108,23 @@ public sealed class iOSGameEngine
     /// <see cref="Run"/>.
     /// </summary>
     /// <param name="window">
-    /// The host window. Can be any <see cref="UIWindow"/> instance —
-    /// no special subclass is required.
+    /// The host window, made for its scene with <c>new UIWindow(windowScene)</c>. Can be any
+    /// <see cref="UIWindow"/> instance — no special subclass is required.
     /// </param>
     /// <param name="options">Engine configuration.</param>
+    /// <exception cref="ArgumentException">The window isn't in a window scene.</exception>
     public iOSGameEngine(
         UIWindow window,
         Options? options = null)
     {
         ArgumentNullException.ThrowIfNull(window);
+
+        // NOTE: The screen's size, scale and refresh rate come from the window's scene, as
+        // UIScreen.MainScreen is obsoleted on iOS 26
+        if (window.WindowScene is null)
+        {
+            throw new ArgumentException("The window isn't in a window scene: make it with new UIWindow(windowScene).", nameof(window));
+        }
 
         this._window = window;
         this._options = options ?? new Options();
@@ -150,7 +158,9 @@ public sealed class iOSGameEngine
 
         // Create the Metal view. Its own timer is paused: a display link draws
         // it (see OnDisplayLink), so each frame has the display's timestamp.
-        var screenBounds = UIScreen.MainScreen.Bounds;
+        var screen = this.Screen;
+        var screenBounds = screen.Bounds;
+        this._refreshRateHz = screen.MaximumFramesPerSecond;
         var metalView = new MTKView(screenBounds, device)
         {
             ColorPixelFormat = MTLPixelFormat.BGRA8Unorm,
@@ -170,7 +180,7 @@ public sealed class iOSGameEngine
         this._viewDelegate = new GameMetalViewDelegate(this);
         metalView.Delegate = this._viewDelegate;
 
-        metalView.ContentScaleFactor = UIScreen.MainScreen.Scale;
+        metalView.ContentScaleFactor = screen.Scale;
 
         // Establish the game thread identity and synchronization
         // context on the current (main) thread BEFORE the view controller
@@ -202,7 +212,7 @@ public sealed class iOSGameEngine
         // display link frame; the view shows the launch color until the game's
         // first frame.
         var services = this.CreateServices(device);
-        var scale = UIScreen.MainScreen.Scale;
+        var scale = screen.Scale;
         this.OnViewSizeChanged(
             (int)(screenBounds.Width * scale),
             (int)(screenBounds.Height * scale),
@@ -347,7 +357,13 @@ public sealed class iOSGameEngine
     /// as a ProMotion iPhone runs at 60 unless the app's plist asks for more, and treating those
     /// frames as overruns pins the budget at its floor.
     /// </summary>
-    private double _refreshRateHz = UIScreen.MainScreen.MaximumFramesPerSecond;
+    private double _refreshRateHz;
+
+    /// <summary>
+    /// The screen the window's scene is on.
+    /// </summary>
+    private UIScreen Screen => this._window.WindowScene?.Screen
+        ?? throw new InvalidOperationException("The game's window is no longer in a window scene.");
 
     // What was last reported to the host, to report a new rate with
     private DisplayInfo _display;
@@ -628,7 +644,8 @@ public sealed class iOSGameEngine
             CGRect keyboardFrame)
         {
             var view = this.View;
-            if (view is null)
+            var screen = view?.Window?.WindowScene?.Screen;
+            if (view is null || screen is null)
             {
                 return;
             }
@@ -637,7 +654,7 @@ public sealed class iOSGameEngine
 
             if (!keyboardFrame.IsEmpty)
             {
-                var frame = view.ConvertRectFromCoordinateSpace(keyboardFrame, UIScreen.MainScreen.CoordinateSpace);
+                var frame = view.ConvertRectFromCoordinateSpace(keyboardFrame, screen.CoordinateSpace);
                 var bounds = view.Bounds;
 
                 if (frame.IntersectsWith(bounds))
