@@ -46,17 +46,19 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '11.0.x'
-      - name: Select Xcode 27.2
+      # The workload set and the Xcode it needs, pinned together in eng/ci-toolchain.env
+      - name: Read the toolchain versions
+        shell: bash
+        run: tr -d '\r' < eng/ci-toolchain.env | grep -E '^[A-Z_]+=' >> "$GITHUB_ENV"
+      - name: Select Xcode
         if: runner.os == 'macOS'
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
-      # The workload set is pinned: the iOS workload in a set needs a given Xcode (set 11.0.101.1 brings
-      # .NET for iOS 27.2, for Xcode 27.2), so the set and the Xcode selected above move together.
+        run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE }}.app
       - name: Install the workloads
         if: runner.os != 'Linux'
-        run: dotnet workload install android ios wasm-tools --version 11.0.101.1
+        run: dotnet workload install android ios wasm-tools --version ${{ env.WORKLOAD_SET }}
       - name: Install the workloads
         if: runner.os == 'Linux'
-        run: dotnet workload install android wasm-tools --version 11.0.101.1
+        run: dotnet workload install android wasm-tools --version ${{ env.WORKLOAD_SET }}
       - name: Set up MSVC
         if: runner.os == 'Windows'
         uses: ./.github/actions/msvc
