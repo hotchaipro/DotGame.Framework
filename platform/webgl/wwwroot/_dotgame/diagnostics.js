@@ -1327,10 +1327,10 @@ function reportCrash(time) {
 }
 
 /// Records and reports a failure the player is told about with a message rather than the crash
-/// dialog: a browser that can't run the game, or a page that got something other than the file it
-/// asked for. `classification` is recordCrash's ({ level, tags }). The crash reporter sends it as
-/// it would a crash (or at the next launch, if there's none yet or it can't now); the promise
-/// settles once it's sent, or after the dialog's wait at most. Never throws.
+/// dialog: a page that got something other than the file it asked for. `classification` is
+/// recordCrash's ({ level, tags }). The crash reporter sends it as it would a crash (or at the next
+/// launch, if there's none yet or it can't now); the promise settles once it's sent, or after the
+/// dialog's wait at most. Never throws.
 export function reportFailure(title, summary, details, classification) {
     try {
         trace(0x6d2a90f5, `reported failure: ${title}: ${summary}`);
@@ -1471,7 +1471,7 @@ function showPreviousSessionReport(title, summary, details) {
 // Tells the player the game can't run in this browser or on this device. Unlike
 // the crash dialog it's written for players: no details to copy, and no Restart,
 // since restarting can't help. It isn't a crash either: nothing failed, the
-// device just lacks what the game needs (main.js reports it, as a warning).
+// device just lacks what the game needs, so it isn't reported.
 export function showUnsupportedMessage(title, message) {
     try {
         console.warn(`[unsupported] ${title}: ${message}`);

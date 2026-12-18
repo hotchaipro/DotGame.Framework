@@ -92,6 +92,9 @@ hand, or in the platform's own harness, when the code near them changes.
 - A managed exception crossing an Objective-C callback on iOS or a Java callback on Android.
 - The web's crash dialog showing once and staying up, and third-party errors not ending the game
   (`test/web` covers the classification, not the page).
+- A browser without WebGL 2 or WebAssembly SIMD told it can't run the game, with nothing stored for a crash
+  reporter to send. `test/web/unsupported-browser-check.mjs` serves a publish and takes each away in headless
+  Chrome.
 - `GameSynchronizationContext.Initialize` failing after its 10-second wait for a real double initialization:
   too slow here, and there's no clock to replace.
 
