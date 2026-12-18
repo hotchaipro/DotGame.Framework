@@ -23,7 +23,6 @@ import {
     showUnsupportedMessage,
     showConnectionMessage,
     isLoadFailureHandled,
-    reportFailure,
     trace,
     registerDumpTrace,
     registerTraceSink,
@@ -102,17 +101,15 @@ function isNotWasmModule(error) {
 
 let reportedUnsupported = false;
 
-// Tells the player this browser can't run the game, and reports it (as a warning: the browser
-// lacks a feature, nothing failed)
-function stopUnsupported(feature, details) {
+// Tells the player this browser can't run the game. It isn't reported: the browser lacks a
+// feature, nothing failed, and there's nothing a game can do about it
+function stopUnsupported(feature) {
     if (reportedUnsupported) {
         return;
     }
     reportedUnsupported = true;
     trace(0x8a3d61f3, `unsupported browser: ${feature}`);
     markStartup('browser-unsupported');
-    reportFailure('Browser not supported', `This browser doesn't support ${feature}.`, details || '',
-        { level: 'warning', tags: { unsupported: feature } });
     showUnsupportedMessage(
         "This browser can't run the game",
         "It needs a newer browser than this one. Update your browser (or your device's software) to the latest version, or play on another device.");
@@ -138,7 +135,7 @@ function reportUnhandledError(source, error, filename) {
 
     const unsupported = runtimeUnsupportedFeature(error);
     if ((unsupported !== null) && !isCrashDialogShown()) {
-        stopUnsupported(unsupported, (error && error.stack) || '');
+        stopUnsupported(unsupported);
         return;
     }
 
@@ -263,7 +260,7 @@ instrumentFetch();
 function reportFatalRuntimeEvent(title, summary, stack) {
     const unsupported = runtimeUnsupportedFeature(summary);
     if (reportedUnsupported || ((unsupported !== null) && !isCrashDialogShown())) {
-        stopUnsupported(unsupported, stack);
+        stopUnsupported(unsupported);
         return;
     }
     if (!isCrashDialogShown()) {
@@ -279,8 +276,6 @@ function reportFatalRuntimeEvent(title, summary, stack) {
 if (!isWebGL2Supported()) {
     trace(0x8a3d61f2, 'webgl2 unsupported; not starting');
     markStartup('webgl2-unsupported');
-    reportFailure('Browser not supported', "This browser or device doesn't support WebGL 2.", '',
-        { level: 'warning', tags: { unsupported: 'WebGL 2' } });
     showUnsupportedMessage(
         "This game can't run here",
         "It needs WebGL 2, which this browser or device doesn't support. Try updating your browser, or play on another device.");
@@ -310,7 +305,7 @@ function missingWasmFeature() {
 
 const missingFeature = missingWasmFeature();
 if (missingFeature !== null) {
-    stopUnsupported(missingFeature, '');
+    stopUnsupported(missingFeature);
     await new Promise(() => { });
 }
 
