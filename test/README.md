@@ -145,7 +145,9 @@ hand, or in the platform's own harness, when the code near them changes.
 - A browser's missing `keyup` after focus loss (C10), and whether a real platform delivers the rest of a
   canceled press.
 - Real pointer IDs: negative ones from iOS browsers, and a browser's ever-increasing ones.
-- The iOS Safari soft keyboard appearing only inside a trusted gesture; text input through each native editor.
+- The iOS Safari soft keyboard appearing only inside a trusted gesture; text input through each native editor but
+  Android's. `test/android/text-input.sh` checks that one on an emulator or device: that a field keeps the text and
+  type it's given, reports only the player's changes, and takes typing.
 - Late safe area insets in an iOS home-screen app, and refresh rates and densities as each platform reports them.
 - Window move and resize on desktop (D6), and the launch screen's fade on each platform.
 

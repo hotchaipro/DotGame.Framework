@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- A game that checks TextInput on Android, for test/android/text-input.sh -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net11.0-android</TargetFramework>
+        <RootNamespace>TextInputTest</RootNamespace>
+        <ApplicationId>com.dotgame.framework.textinputtest</ApplicationId>
+        <ApplicationTitle>DotGame TextInput Test</ApplicationTitle>
+        <ApplicationVersion>1</ApplicationVersion>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    </PropertyGroup>
+
+</Project>
