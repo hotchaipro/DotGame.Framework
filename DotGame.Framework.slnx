@@ -27,6 +27,7 @@
         <Project Path="sample/webgl/DotGame.Framework.Sample.WebGL.csproj" />
     </Folder>
     <Folder Name="/test/">
+        <Project Path="test/android/text-input/DotGame.Framework.TextInputTest.Android.csproj" />
         <Project Path="test/DotGame.Analyzers.Tests/DotGame.Analyzers.Tests.csproj" />
         <Project Path="test/DotGame.ContentPipeline.FakeTool/DotGame.ContentPipeline.FakeTool.csproj" />
         <Project Path="test/DotGame.Framework.ContentPipeline.Tests/DotGame.Framework.ContentPipeline.Tests.csproj" />
