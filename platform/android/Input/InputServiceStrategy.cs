@@ -150,7 +150,17 @@ internal sealed class InputServiceStrategy : IInputServiceStrategy
                     (prev.InputType != captured.InputType) ||
                     (prev.Multiline != captured.Multiline))
                 {
-                    box.SetInputType(captured.InputType, captured.Multiline);
+                    // (setting the type sets the text again too, which isn't a change of the player's:
+                    // reported, it emptied the text the field was created with)
+                    this._suppressTextChanged = true;
+                    try
+                    {
+                        box.SetInputType(captured.InputType, captured.Multiline);
+                    }
+                    finally
+                    {
+                        this._suppressTextChanged = false;
+                    }
                 }
 
                 if (box.Text != captured.Text)
