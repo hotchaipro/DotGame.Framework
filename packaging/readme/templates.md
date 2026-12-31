@@ -17,7 +17,7 @@ Otherwise this installs the SDK and a JDK (or adds what's missing to Android Stu
 set `ANDROID_HOME` and `JAVA_HOME` to the two folders:
 
 ```sh
-dotnet build MyGame/MyGame.Android -t:InstallAndroidDependencies -p:AndroidSdkDirectory=<sdk folder> -p:JavaSdkDirectory=<jdk folder> -p:AcceptAndroidSDKLicenses=True -p:AndroidManifestType=GoogleV2
+dotnet build MyGame/MyGame.Android -t:InstallAndroidDependencies -p:AndroidSdkDirectory=<sdk folder> -p:JavaSdkDirectory=<jdk folder> -p:AcceptAndroidSDKLicenses=True -p:AndroidManifestType=GoogleV2 -p:AndroidSdkPlatformToolsVersion=37.0.4
 ```
 
 `--applicationId com.yourcompany.yourgame` sets the Android application ID and iOS bundle ID

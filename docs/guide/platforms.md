@@ -264,12 +264,17 @@ there:
 
 ```sh
 dotnet workload install android
-dotnet build MyGame/MyGame.Android -t:InstallAndroidDependencies -p:AndroidSdkDirectory=<sdk folder> -p:JavaSdkDirectory=<jdk folder> -p:AcceptAndroidSDKLicenses=True -p:AndroidManifestType=GoogleV2
+dotnet build MyGame/MyGame.Android -t:InstallAndroidDependencies -p:AndroidSdkDirectory=<sdk folder> -p:JavaSdkDirectory=<jdk folder> -p:AcceptAndroidSDKLicenses=True -p:AndroidManifestType=GoogleV2 -p:AndroidSdkPlatformToolsVersion=37.0.4
 ```
 
 `AcceptAndroidSDKLicenses` accepts the Android SDK's licenses for you, so read them first if you
 haven't. `AndroidManifestType=GoogleV2` installs from Google's list of SDK packages, since the default
-list doesn't have the command-line tools that .NET for Android 37.2 asks for. Then set `ANDROID_HOME` to
+list doesn't have the command-line tools that .NET for Android 37.2 asks for.
+`AndroidSdkPlatformToolsVersion` is there because Google's list keeps only the newest platform tools, and
+the version .NET for Android asks for by default is no longer on it. When 37.0.4 goes too, the install
+leaves out the SDK's `platform-tools` folder and builds stop with XA5300, which says that the SDK can't be
+found: give the newest version from [Google's release notes](https://developer.android.com/tools/releases/platform-tools)
+instead. Then set `ANDROID_HOME` to
 the SDK's folder and `JAVA_HOME` to the JDK's, so that every build finds them. Android Studio's own SDK
 folder is `~/Library/Android/sdk` on macOS, `%LOCALAPPDATA%\Android\Sdk` on Windows and
 `~/Android/Sdk` on Linux.
