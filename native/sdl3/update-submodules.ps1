@@ -18,7 +18,7 @@
     compatible version.
 
 .PARAMETER MinVersion
-    Minimum compatible SDL version (default: 3.4.2, matching SDL3-CS NuGet).
+    Minimum compatible SDL version (default: 3.4.22, matching SDL3-CS NuGet).
     Only stable releases >= this version will be considered.
 
 .PARAMETER DryRun
@@ -34,7 +34,7 @@
 #>
 param(
     [Parameter()]
-    [string]$MinVersion = '3.4.2',
+    [string]$MinVersion = '3.4.22',
 
     [Parameter()]
     [switch]$DryRun

@@ -1,12 +1,12 @@
 @echo off
-call :install KhronosGroup.VulkanSDK 1.4.363.0 || exit /b 1
+call :install KhronosGroup.VulkanSDK 1.4.370.0 || exit /b 1
 
 rem astcenc (Arm's ASTC encoder, for Android and iOS textures): a pinned, checksum-verified
 rem release in the per-user tools folder, which is added to the user PATH
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$ErrorActionPreference = 'Stop';" ^
-  "$version = '5.7.0';" ^
-  "if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { $asset = 'windows-arm64'; $sha = '5b18285fda1eeb884fff5d1846c5669bafd38552c55c6a08d5bd8f6b8589c081'; $exe = 'astcenc-neon.exe' } else { $asset = 'windows-x64'; $sha = 'cbde7c78adcc90d0d90ecf10f32d03f3340fbe1720cb6d6c892147d625e74d2d'; $exe = 'astcenc-avx2.exe' };" ^
+  "$version = '5.7.1';" ^
+  "if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { $asset = 'windows-arm64'; $sha = '2d8f4084fd2d5d88e5caca1c6c1fe6916f053510b26ec0be0bf12bef9ffe99dd'; $exe = 'astcenc-neon.exe' } else { $asset = 'windows-x64'; $sha = '117ed7cc2b0cc4f3d5774eaa1bde3a2ba75695c2f490e84e4a08d1726c963db8'; $exe = 'astcenc-avx2.exe' };" ^
   "$bin = Join-Path $env:LOCALAPPDATA 'DotGame\ContentPipelineTools\bin';" ^
   "if (Get-Command $exe -ErrorAction SilentlyContinue) { Write-Host \"${exe}: already installed\"; exit 0 };" ^
   "$zip = Join-Path $env:TEMP \"astcenc-$version.zip\";" ^

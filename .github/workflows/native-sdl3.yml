@@ -80,7 +80,7 @@ jobs:
         if: startsWith(matrix.platform, 'android-')
         uses: nttld/setup-ndk@v1
         with:
-          ndk-version: r27c
+          ndk-version: r30
           add-to-path: false
 
       - name: Set ANDROID_NDK_ROOT
