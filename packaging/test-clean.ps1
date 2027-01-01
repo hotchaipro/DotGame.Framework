@@ -111,7 +111,7 @@ try {
                 # through ANDROID_HOME and JAVA_HOME. The installer needs USER, which containers don't set.
                 if (-not $env:USER -and -not $env:USERNAME) { $env:USER = 'dotgame' }
                 $sdk = Join-Path $Work 'android-sdk'; $jdk = Join-Path $Work 'jdk'
-                Step 'android-dependencies' { dotnet build BallGame.Android -t:InstallAndroidDependencies "-p:AndroidSdkDirectory=$sdk" "-p:JavaSdkDirectory=$jdk" -p:AcceptAndroidSDKLicenses=True -p:AndroidManifestType=GoogleV2 -p:AndroidSdkPlatformToolsVersion=37.0.4 }
+                Step 'android-dependencies' { dotnet build BallGame.Android -t:InstallAndroidDependencies "-p:AndroidSdkDirectory=$sdk" "-p:JavaSdkDirectory=$jdk" -p:AcceptAndroidSDKLicenses=True -p:AndroidManifestType=GoogleV2 -p:AndroidSdkPlatformToolsVersion=37.0.3 }
                 $env:ANDROID_HOME = $sdk; $env:JAVA_HOME = $jdk
                 Step 'template-android' { dotnet build BallGame.Android }
             }
