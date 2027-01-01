@@ -26,7 +26,7 @@ package version — it just can't be older.
 
 | Component  | Submodule path   | Minimum version (SDL3-CS) | Current |
 |------------|------------------|---------------------------|---------|
-| SDL3       | `src/SDL`        | 3.4.2                     | 3.4.4   |
+| SDL3       | `src/SDL`        | 3.4.22                    | 3.4.22  |
 
 ## Quick Start
 
@@ -151,9 +151,11 @@ stable patch/minor releases are backwards-compatible.
 
 When upgrading the `SDL3-CS` managed bindings to a new version:
 
-1. Update the `SDL3-CS` NuGet package version in
-   `platform/desktop/DotGame.Framework.Desktop.csproj`.
+1. Update the `SDL3-CS` NuGet package version (`Sdl3CsVersion`) in
+   `eng/Versions.props`.
 2. Run `./native/sdl3/update-submodules.ps1` (it uses the minimum
    version from the NuGet package — update the `-MinVersion` default
    in the script if needed).
-3. Commit and push — CI will rebuild the native binaries automatically.
+3. Commit and push — CI will rebuild the native binaries automatically once
+   the change is on `main`. To have them in the pull request itself, run the
+   `native-sdl3` workflow by hand on its branch: it commits them there.

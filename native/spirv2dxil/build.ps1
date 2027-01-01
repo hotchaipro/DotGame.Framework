@@ -39,9 +39,9 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $PSNativeCommandUseErrorActionPreference = $true
 
-# Mesa 26.2.6 (MIT): the release the DXIL from it was validated with
-$MesaTag = 'mesa-26.2.6'
-$MesaCommit = '8e87a503ebd91408c88596d1b9eeb5f4c0b2088d'
+# Mesa 26.3.3 (MIT): the release the DXIL from it was validated with
+$MesaTag = 'mesa-26.3.3'
+$MesaCommit = 'fdf425f62482414d8de33b623f2519819b5cb6a0'
 
 $Root = $PSScriptRoot
 $BuildRoot = Join-Path $Root 'build'

@@ -5,7 +5,7 @@ redistributes the third-party software below, under the licenses shown. The imag
 DotGame.Imaging, and the audio codecs, DotGame.AudioCodecs (whose Opus codec is a port of
 libopus), are repositories of their own, with their own notices.
 
-## SDL 3.4.4
+## SDL 3.4.22
 
 - Source: https://github.com/libsdl-org/SDL
 - License: zlib
@@ -85,7 +85,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## SDL3-CS 3.4.18
+## SDL3-CS 3.4.22
 
 - Source: https://github.com/edwardgushchin/SDL3-CS
 - License: zlib
@@ -111,9 +111,9 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-## Mesa 26.2.6 (spirv2dxil)
+## Mesa 26.3.3 (spirv2dxil)
 
-- Source: https://gitlab.freedesktop.org/mesa/mesa (tag `mesa-26.2.6`), with the two patches in
+- Source: https://gitlab.freedesktop.org/mesa/mesa (tag `mesa-26.3.3`), with the two patches in
   `native/spirv2dxil/patches`
 - License: MIT (the spirv-to-dxil, NIR, SPIR-V and utility sources it's built from; see Mesa's
   `docs/license.rst`)
