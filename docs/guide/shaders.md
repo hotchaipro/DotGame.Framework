@@ -111,6 +111,38 @@ using (spriteBatch.UseShader(this.wave))
 
 The default sprite shader ignores this data.
 
+## A vertex shader of your own
+
+A shader can have its own vertex shader too, to move or bend sprites. It runs for each sprite's four
+corners, in place of the sprite batch's. Put it in the same file:
+
+```slang
+uniform float4x4 MatrixTransform;
+uniform float2 Offset;
+
+[shader("vertex")]
+VertexShaderOutput vsMain(
+    float4 position : POSITION0,
+    float4 color : COLOR0,
+    float2 textureCoordinate : TEXCOORD0,
+    float4 customData : TEXCOORD1)
+{
+    position.xy += Offset;
+
+    VertexShaderOutput output;
+    output.Position = mul(position, MatrixTransform);
+    output.Color = color;
+    output.TextureCoordinate = textureCoordinate;
+    output.CustomData = customData;
+    return output;
+}
+```
+
+- The position is in the game's coordinates. Multiply it by `MatrixTransform`, which the sprite batch
+  sets, and which needs that name.
+- Keep the inputs in this order, and the outputs as the pixel shader takes them.
+- The shader's other parameters work in either stage, or in both.
+
 ## A trap: derivatives on the web
 
 **Measure derivatives before any branch or early `return`.** The shader tools compile an early

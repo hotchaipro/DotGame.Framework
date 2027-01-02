@@ -60,8 +60,20 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
             {
                 var trackedShader = shader.Strategy.ToConcrete<ShaderStrategy>();
                 var (newShaderStrategy, _) = await this.LoadShaderStrategy(contentKey).ConfigureAwait(false);
-                shader.Strategy.Reset(newShaderStrategy);
-                newShaderStrategy.CopyShaderParameters(trackedShader);
+
+                // NOTE: Setting their values needs the GL context's thread
+                await GameThread.InvokeAsync(() =>
+                {
+                    if (shader.IsDisposed)
+                    {
+                        // Unloaded meanwhile
+                        newShaderStrategy.Dispose();
+                        return;
+                    }
+
+                    newShaderStrategy.AdoptShaderParameters(trackedShader);
+                    shader.Strategy.Reset(newShaderStrategy);
+                }).ConfigureAwait(false);
             }
             else
             {

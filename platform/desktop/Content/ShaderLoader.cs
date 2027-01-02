@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using DotGame.Framework.Content;
 using DotGame.Framework.Desktop.Graphics;
 using DotGame.Framework.Graphics;
+using DotGame.Framework.Platform.Common.Graphics;
 using DotGame.Framework.Platform.Graphics;
 using DotGame.Framework.Threading;
 
@@ -170,7 +171,19 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
 
         var fragmentUniformBufferCount = CountSpirVUniformBuffers(fragmentSpirv);
         var uniformLayout = ReflectSpirVUniformMembers(fragmentSpirv);
-        var sdlShader = new ShaderStrategy(this._graphicsService, vertexShader, fragmentShader, fragmentUniformBufferCount, uniformLayout, hasCustomVertex);
+
+        bool vertexUsesParameters = false;
+        if (hasCustomVertex && (vertexSpirv is not null))
+        {
+            var vertexLayout = ReflectSpirVUniformMembers(vertexSpirv);
+            vertexUsesParameters = ShaderStages.ShareParameters(vertexLayout, uniformLayout);
+            if (vertexUsesParameters)
+            {
+                uniformLayout = vertexLayout;
+            }
+        }
+
+        var sdlShader = new ShaderStrategy(this._graphicsService, vertexShader, fragmentShader, fragmentUniformBufferCount, uniformLayout, hasCustomVertex, vertexUsesParameters);
         return new Shader(new Strategy<IShaderStrategy>(sdlShader), parameters);
     }
 

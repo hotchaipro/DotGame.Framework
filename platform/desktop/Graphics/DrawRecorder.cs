@@ -31,7 +31,6 @@ internal sealed class DrawRecorder
 
     private const int IndicesPerSprite = 6;
     private const int InitialCapacity = 256;
-    private const int MaxUniformBytes = 256;
 
     // 16-bit indices address 65,536 vertices; a draw is limited to that many, and longer
     // segments are drawn in parts with a base vertex
@@ -45,7 +44,7 @@ internal sealed class DrawRecorder
     private Segment[] _segments = new Segment[64];
     private int _segmentCount;
 
-    private byte[] _uniformData = new byte[64 * MaxUniformBytes];
+    private byte[] _uniformData = new byte[16 * 1024];
     private int _uniformLength;
 
     // GPU buffers, reused from frame to frame. The index buffer holds the fixed quad pattern
@@ -215,19 +214,6 @@ internal sealed class DrawRecorder
         return ref this._vertices[start];
     }
 
-    private static int GetUniformData(
-        ShaderStrategy? shader,
-        Span<byte> buffer)
-    {
-        if ((shader is null) || (shader.FragmentUniformBufferCount == 0))
-        {
-            return 0;
-        }
-
-        buffer.Clear();
-        return (int)shader.GetFragmentUniformData(buffer);
-    }
-
     private void StartSegment(
         ShaderStrategy? shader,
         nint pipeline,
@@ -240,12 +226,18 @@ internal sealed class DrawRecorder
             Array.Resize(ref this._segments, this._segments.Length * 2);
         }
 
-        if (this._uniformLength + MaxUniformBytes > this._uniformData.Length)
+        int uniformLength = 0;
+        if ((shader is not null) && ((shader.FragmentUniformBufferCount > 0) || shader.VertexUsesParameters))
         {
-            Array.Resize(ref this._uniformData, this._uniformData.Length * 2);
-        }
+            var uniforms = shader.Uniforms;
+            uniformLength = uniforms.Length;
+            if (this._uniformLength + uniformLength > this._uniformData.Length)
+            {
+                Array.Resize(ref this._uniformData, Math.Max(this._uniformData.Length * 2, this._uniformLength + uniformLength));
+            }
 
-        int uniformLength = GetUniformData(shader, this._uniformData.AsSpan(this._uniformLength, MaxUniformBytes));
+            uniforms.CopyTo(this._uniformData.AsSpan(this._uniformLength));
+        }
 
         this._segments[this._segmentCount++] = new Segment
         {
@@ -340,7 +332,8 @@ internal sealed class DrawRecorder
         float viewportW = 0f;
         float viewportH = 0f;
         this._vertexBinding[0] = new SDL.GPUBufferBinding { Buffer = this._vertexBuffer, Offset = 0 };
-        Span<byte> projection = stackalloc byte[64];
+        Span<byte> projection = stackalloc byte[ShaderStages.ProjectionSize];
+        bool isProjectionPushed = false;
         int drawCalls = 0;
         int drawnSprites = 0;
 
@@ -397,12 +390,7 @@ internal sealed class DrawRecorder
                 viewportW = (segment.RenderTargetSize is { } size) ? size.X : service.SwapchainWidth;
                 viewportH = (segment.RenderTargetSize is { } size2) ? size2.Y : service.SwapchainHeight;
                 WriteProjection(projection, viewportW / displayScale, viewportH / displayScale);
-
-                // NOTE: Once per pass: SDL keeps uniforms for the command buffer
-                fixed (byte* projectionPtr = projection)
-                {
-                    SDL.PushGPUVertexUniformData(commandBuffer, 0, (nint)projectionPtr, 64);
-                }
+                isProjectionPushed = false;
 
                 var viewport = new SDL.GPUViewport { X = 0, Y = 0, W = viewportW, H = viewportH, MinDepth = 0f, MaxDepth = 1f };
                 SDL.SetGPUViewport(renderPass, in viewport);
@@ -431,8 +419,34 @@ internal sealed class DrawRecorder
                 boundPipeline = segment.Pipeline;
             }
 
-            // The fragment values were captured per segment
-            if (segment.UniformLength > 0)
+            // The parameters' values were captured per segment. A vertex shader that reads them has the
+            // projection among them; the others have it alone.
+            if (segment.Shader is { VertexUsesParameters: true } shader)
+            {
+                if (shader.ProjectionOffset >= 0)
+                {
+                    projection.CopyTo(this._uniformData.AsSpan(segment.UniformOffset + shader.ProjectionOffset));
+                }
+
+                fixed (byte* uniformPtr = &this._uniformData[segment.UniformOffset])
+                {
+                    SDL.PushGPUVertexUniformData(commandBuffer, 0, (nint)uniformPtr, (uint)segment.UniformLength);
+                }
+
+                isProjectionPushed = false;
+            }
+            else if (!isProjectionPushed)
+            {
+                // NOTE: Once per pass: SDL keeps uniforms for the command buffer
+                fixed (byte* projectionPtr = projection)
+                {
+                    SDL.PushGPUVertexUniformData(commandBuffer, 0, (nint)projectionPtr, ShaderStages.ProjectionSize);
+                }
+
+                isProjectionPushed = true;
+            }
+
+            if ((segment.UniformLength > 0) && (segment.Shader is { FragmentUniformBufferCount: > 0 }))
             {
                 fixed (byte* uniformPtr = &this._uniformData[segment.UniformOffset])
                 {

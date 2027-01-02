@@ -25,6 +25,7 @@
         <Compile Include="..\..\platform\shared\Content\Ktx2Texture.cs" Link="Platform\Shared\Content\Ktx2Texture.cs" />
         <Compile Include="..\..\platform\shared\Content\Ktx2PixelFormat.cs" Link="Platform\Shared\Content\Ktx2PixelFormat.cs" />
         <Compile Include="..\..\platform\android\Graphics\AstcDecoder.cs" Link="Platform\Android\Graphics\AstcDecoder.cs" />
+        <Compile Include="..\..\platform\shared\Graphics\ShaderStages.cs" Link="Platform\Shared\Graphics\ShaderStages.cs" />
         <Compile Include="..\..\platform\shared\Graphics\SpriteVertex.cs" Link="Platform\Shared\Graphics\SpriteVertex.cs" />
         <Compile Include="..\..\platform\shared\Audio\AudioMixer.cs" Link="Platform\Shared\Audio\AudioMixer.cs" />
         <Compile Include="..\..\platform\shared\Audio\PcmConverter.cs" Link="Platform\Shared\Audio\PcmConverter.cs" />

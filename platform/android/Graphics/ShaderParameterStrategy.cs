@@ -8,9 +8,9 @@ namespace DotGame.Framework.Android.Graphics;
 
 internal sealed class ShaderParameterStrategy : IShaderParameterStrategy, IDisposable
 {
-    private readonly ShaderStrategy _shader;
+    private ShaderStrategy _shader;
     private readonly string _name;
-    private readonly int _location;
+    private int _location;
     private bool _disposed;
     private CachedShaderValue _value;
 
@@ -29,12 +29,27 @@ internal sealed class ShaderParameterStrategy : IShaderParameterStrategy, IDispo
 
     public string Name => this._name;
 
-    internal CachedShaderValue Value => this._value;
+    /// <summary>
+    /// Makes this a parameter of another shader, and sets its value there: the shader was made again
+    /// after a context loss.
+    /// </summary>
+    internal void MoveTo(
+        ShaderStrategy shader,
+        int location)
+    {
+        this._shader = shader;
+        this._location = location;
+
+        // NOTE: Setting a value it already has does nothing, so it's forgotten first
+        var value = this._value;
+        this._value = default;
+        value.ApplyTo(this);
+    }
 
     public void SetValue(
         float value)
     {
-        ObjectDisposedException.ThrowIf(this._disposed, nameof(ShaderParameterStrategy));
+        ObjectDisposedException.ThrowIf(this._disposed, this);
 
         // Setting a uniform draws the sprites queued so far, so an unchanged value is skipped
         // to let batches with the same settings draw together
@@ -49,7 +64,7 @@ internal sealed class ShaderParameterStrategy : IShaderParameterStrategy, IDispo
     public void SetValue(
         int value)
     {
-        ObjectDisposedException.ThrowIf(this._disposed, nameof(ShaderParameterStrategy));
+        ObjectDisposedException.ThrowIf(this._disposed, this);
 
         // Setting a uniform draws the sprites queued so far, so an unchanged value is skipped
         // to let batches with the same settings draw together
@@ -64,7 +79,7 @@ internal sealed class ShaderParameterStrategy : IShaderParameterStrategy, IDispo
     public void SetValue(
         Vector2 value)
     {
-        ObjectDisposedException.ThrowIf(this._disposed, nameof(ShaderParameterStrategy));
+        ObjectDisposedException.ThrowIf(this._disposed, this);
 
         // Setting a uniform draws the sprites queued so far, so an unchanged value is skipped
         // to let batches with the same settings draw together
@@ -79,7 +94,7 @@ internal sealed class ShaderParameterStrategy : IShaderParameterStrategy, IDispo
     public void SetValue(
         Vector4 value)
     {
-        ObjectDisposedException.ThrowIf(this._disposed, nameof(ShaderParameterStrategy));
+        ObjectDisposedException.ThrowIf(this._disposed, this);
 
         // Setting a uniform draws the sprites queued so far, so an unchanged value is skipped
         // to let batches with the same settings draw together
