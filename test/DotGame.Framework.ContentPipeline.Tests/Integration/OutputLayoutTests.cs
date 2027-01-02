@@ -15,7 +15,7 @@ public sealed class OutputLayoutTests
     private static ContentProject WebProject()
     {
         var project = new ContentProject();
-        project.Properties["ContentPipelinePlatform"] = "webgl";
+        project.Properties["ContentPipelinePlatform"] = "web";
         return project;
     }
 

@@ -4,7 +4,7 @@
     </Folder>
     <Project Path="MyGame/MyGame.shproj" />
     <Project Path="MyGame.Desktop/MyGame.Desktop.csproj" />
-    <Project Path="MyGame.WebGL/MyGame.WebGL.csproj" />
+    <Project Path="MyGame.Web/MyGame.Web.csproj" />
     <Project Path="MyGame.Android/MyGame.Android.csproj" />
     <Project Path="MyGame.iOS/MyGame.iOS.csproj" />
 </Solution>

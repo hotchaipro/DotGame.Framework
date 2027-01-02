@@ -10,7 +10,7 @@
         Platform-specific files define processor commands before importing
         this file:
             ContentPipeline.desktop.targets  – Desktop (SPIR-V, WAV)
-            ContentPipeline.webgl.targets    – WebGL / WASM  (GLSL, FLAC)
+            ContentPipeline.web.targets    – Web  (GLSL, FLAC)
             ContentPipeline.android.targets  – Android (GLSL, WAV)
             ContentPipeline.ios.targets      – iOS (MSL, WAV)
 
@@ -142,7 +142,7 @@
 
         In web SDK projects, processed content is registered as static web
         assets.  It isn't precompressed unless the project sets the SDK's
-        $(CompressionEnabled) to true (ContentPipeline.webgl.targets defaults it
+        $(CompressionEnabled) to true (ContentPipeline.web.targets defaults it
         to false): most hosts compress as they serve.  With it on,
         the SDK writes .gz sidecars on build and .gz and .br on publish, for
         content and application payload alike, skipping formats that are
@@ -1361,7 +1361,7 @@
         _ConfigureContentPipelineCompression – opts processed content into the
         static web assets SDK's own pre-compression, where a project turns it on
         with $(CompressionEnabled) (off by default on the web; see
-        ContentPipeline.webgl.targets).
+        ContentPipeline.web.targets).
 
         Pre-compressed sidecars for content are produced by the SDK rather than
         by this pipeline.  The SDK already walks every static web asset and
@@ -1473,7 +1473,7 @@
                 <PremultipliedAlpha>%(TextureContent._PremultiplyAlpha)</PremultipliedAlpha>
             </ContentManifestEntry>
             <!--
-                Single-output shader platforms (combined GLSL on android/webgl)
+                Single-output shader platforms (combined GLSL on android/web)
                 leave $(ShaderContentManifestSubKeys) unset; the shader is then
                 registered as a single primary entry. Multi-output platforms
                 (desktop, iOS) skip this and route ShaderContent through the

@@ -15,7 +15,7 @@
         imported automatically from a PackageReference).
 
         Properties (optional, set before the Import):
-            ContentPipelinePlatform   desktop | webgl | android | ios: the platform
+            ContentPipelinePlatform   desktop | web | android | ios: the platform
                                                                 whose content formats to build.  The project's
                                                                 platform (DotGamePlatform, which the
                                                                 framework's include detects) when empty.
@@ -34,7 +34,7 @@
     -->
     <Target Name="_DotGameCheckContentPipelinePlatform" BeforeTargets="BeforeBuild" Condition="'$(ContentPipelinePlatform)' == ''">
         <Error Condition="'@(TextureContent)@(ShaderContent)@(SoundContent)@(MusicContent)@(DataContent)@(TextureAtlasContent)@(SoundBankContent)@(SpriteFontContent)@(LaunchScreen)' != ''"
-                      Text="The content pipeline has no platform, so it can't build this project's content. Reference a platform package (DotGame.Framework.Desktop, .WebGL, .Android or .iOS), or import packaging\build\DotGame.Framework.targets, which detects the platform." />
+                      Text="The content pipeline has no platform, so it can't build this project's content. Reference a platform package (DotGame.Framework.Desktop, .Web, .Android or .iOS), or import packaging\build\DotGame.Framework.targets, which detects the platform." />
     </Target>
 
     <Import Project="$(MSBuildThisFileDirectory)..\ContentPipeline.$(ContentPipelinePlatform).targets" Condition="'$(ContentPipelinePlatform)' != ''" />

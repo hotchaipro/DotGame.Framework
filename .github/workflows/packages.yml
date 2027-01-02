@@ -103,7 +103,7 @@ jobs:
         shell: bash
         run: |
           status=0
-          PLATFORMS="desktop webgl" packaging/pack.sh > pack.log 2>&1 || status=$?
+          PLATFORMS="desktop web" packaging/pack.sh > pack.log 2>&1 || status=$?
           grep -E ": error |^== |packages checked|\.nupkg: " pack.log | sort -u | head -40
           exit $status
       - uses: actions/upload-artifact@v7
@@ -144,4 +144,4 @@ jobs:
           merge-multiple: true
       - name: Build the samples from packages
         shell: bash
-        run: packaging/test-packages.sh desktop webgl
+        run: packaging/test-packages.sh desktop web

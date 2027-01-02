@@ -208,7 +208,7 @@ public sealed class TextInput : IDisposable
     /// when <see cref="Focus"/> is invoked synchronously inside a
     /// trusted user-gesture handler (e.g. in response to a tap). When called outside of a gesture (for example from
     /// a scene's <c>OnNavigatedTo</c>), WebKit moves keyboard focus
-    /// silently but suppresses the soft keyboard. The WebGL platform
+    /// silently but suppresses the soft keyboard. The web platform
     /// detects this and defers raising <see cref="GotFocus"/> until
     /// real input is observed (a user gesture, key, or pointer event
     /// on the overlay), unless a hardware keyboard is detected via

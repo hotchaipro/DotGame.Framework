@@ -57,7 +57,7 @@ internal static class LaunchScreenCommand
 
     public static void Run(CommandLineOptions options)
     {
-        string platform = options.GetChoice("platform", null, "android", "ios", "desktop", "webgl");
+        string platform = options.GetChoice("platform", null, "android", "ios", "desktop", "web");
         var screen = Description.Read(options);
         string outputDir = options.GetPath("output-dir");
         string? csOutput = options.GetString("cs-output") is { Length: > 0 } cs ? ContentPaths.Normalize(cs) : null;
@@ -87,7 +87,7 @@ internal static class LaunchScreenCommand
                 }
                 break;
 
-            case "webgl":
+            case "web":
                 WriteWebP(screen.Logo, screen.LogoSize, Path.Combine(outputDir, "logo.webp"), compression, lossyQuality);
                 if (screen.Branding is not null)
                 {

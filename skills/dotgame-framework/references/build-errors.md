@@ -6,7 +6,7 @@ Find the message or code below. Content pipeline messages name the item or file 
 
 | Symptom | Cause and fix |
 |---|---|
-| "The content pipeline has no platform, so it can't build this project's content" | Content items in a project with no platform, such as a class library. Move the items to the heads, or reference a platform package (`DotGame.Framework.Desktop`, `.WebGL`, `.Android`, `.iOS`), or import `packaging\build\DotGame.Framework.targets` from source. |
+| "The content pipeline has no platform, so it can't build this project's content" | Content items in a project with no platform, such as a class library. Move the items to the heads, or reference a platform package (`DotGame.Framework.Desktop`, `.Web`, `.Android`, `.iOS`), or import `packaging\build\DotGame.Framework.targets` from source. |
 | `DGBUILD0001`: no content tools for this build machine | Builds run on win-x64, win-arm64, osx-arm64, linux-x64, linux-arm64. Elsewhere, install the tools and set `DotGameRestoreTools=false` (tools from `PATH`, or set `DotGameAstcEncExe`, `DotGameSlangCExe`, `DotGameSpirvCrossExe`, `DotGameSpirv2DxilExe`). |
 | `DGBUILD0003` (warning): a property has a new name and is ignored | Set the `DotGame` name the message gives: `ContentCacheDir` is `DotGameContentCacheDir`, `SlangCExe` is `DotGameSlangCExe`. An environment variable of the old name counts too. |
 | `DGBUILD0002`: content tools couldn't be restored | The game's package sources (NuGet.config) must reach the DotGame packages, including `DotGame.Framework.Build.Tools.<rid>` at the same version. Fix the sources and restore again. |

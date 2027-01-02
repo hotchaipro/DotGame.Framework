@@ -48,7 +48,7 @@ framework's projects, only its packages, as `dotnet new dotgame` sets it up.
 
 ```text
 framework/     The platform-neutral API (DotGame.Framework)
-platform/      The four platforms: desktop (SDL3), webgl, android and ios
+platform/      The four platforms: desktop (SDL3), web, android and ios
 pipeline/      The content pipeline: MSBuild items and targets, the default shaders, its MSBuild tasks
                (tasks/) and the build tool that processes content (tool/)
 analyzers/     Analyzers that ship with the framework

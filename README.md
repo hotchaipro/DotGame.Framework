@@ -15,7 +15,7 @@ and optimizing startup time.
 
 | Platform | Package | Graphics |
 |---|---|---|
-| Web (WebAssembly) | `DotGame.Framework.WebGL` | WebGL 2 |
+| Web (WebAssembly) | `DotGame.Framework.Web` | WebGL 2 |
 | Android | `DotGame.Framework.Android` | OpenGL ES 3 |
 | iOS | `DotGame.Framework.iOS` | Metal |
 | Windows, macOS, Linux | `DotGame.Framework.Desktop` | SDL3 GPU (Vulkan, Direct3D 12, Metal) |
@@ -35,7 +35,7 @@ A game is written against one platform-neutral API, and each platform implements
 
 - **[`framework/`](framework)** is the API a game uses (the `DotGame.Framework` package): the game
   loop, graphics, audio, input, content loading and time. It has no platform code of its own.
-- **[`platform/`](platform)** has one project for each platform: `desktop` (SDL3), `webgl`,
+- **[`platform/`](platform)** has one project for each platform: `desktop` (SDL3), `web`,
   `android` and `ios`, plus the code they share (`shared`). Each one is the package a game's
   platform head references.
 - **[`pipeline/`](pipeline)** is the content pipeline that runs during the game's build: MSBuild

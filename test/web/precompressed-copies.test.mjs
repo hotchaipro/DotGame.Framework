@@ -11,7 +11,7 @@ import test from 'node:test';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 
 const ORIGIN = 'https://game.example/';
-const moduleUrl = new URL('../../platform/webgl/wwwroot/_dotgame/content.js', import.meta.url).href;
+const moduleUrl = new URL('../../platform/web/wwwroot/_dotgame/content.js', import.meta.url).href;
 
 // The page the module reads at load: the publish's meta tag, and what diagnostics.js touches
 const storage = { getItem: () => null, setItem: () => { }, removeItem: () => { } };

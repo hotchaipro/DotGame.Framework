@@ -12,7 +12,7 @@
         don't build with AOT on .NET 11.0.0: clang crashes.
 
         A game's web project links the runtime itself, or, with AOT, in its nested publish of
-        DotGame.Framework.WebGL, so both import this. DotGameWebLegacyExceptions=false links the
+        DotGame.Framework.Web, so both import this. DotGameWebLegacyExceptions=false links the
         final form.
     -->
     <PropertyGroup>

@@ -1,7 +1,7 @@
 #!/bin/bash
 # test-packages.sh [platform...]: the framework's samples and template built from the packages alone.
 #
-#   VERSION=0.1.0-local.1 packaging/test-packages.sh desktop webgl android ios
+#   VERSION=0.1.0-local.1 packaging/test-packages.sh desktop web android ios
 #
 # Each sample's head is copied, and its DotGame import is replaced by a reference to its platform's
 # package, as a developer adds it from NuGet. It's built with a fresh NuGet packages folder, the
@@ -16,7 +16,7 @@
 # fresh, check and CLEAN_PATH), and the framework's own checks of the tools and template don't run.
 set -uo pipefail
 VERSION=${VERSION:-0.1.0-local.1}
-PLATFORMS=${*:-desktop webgl android ios}
+PLATFORMS=${*:-desktop web android ios}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 FEEDS=${FEEDS:-$REPO/artifacts/packages}
 LIBRARY_PACKAGE=""
@@ -86,7 +86,7 @@ XML
 "$PY" - "$T/src" "$VERSION" "$LIBRARY_PACKAGE" <<'PY'
 import glob, os, re, sys
 root, version, library = sys.argv[1], sys.argv[2], sys.argv[3]
-names = {"desktop": "Desktop", "webgl": "WebGL", "android": "Android", "ios": "iOS"}
+names = {"desktop": "Desktop", "web": "Web", "android": "Android", "ios": "iOS"}
 for layer in glob.glob(f"{root}/*/"):
     targets = os.path.join(layer, "Directory.Build.targets")
     if os.path.exists(targets):
@@ -129,18 +129,18 @@ for platform in $PLATFORMS; do
     check "$layer sample, $platform: builds from packages" '[ $status -eq 0 ]'
     if [ $status -ne 0 ]; then grep -E "error [A-Z]+[0-9]*:" "$log" | sed "s|$T/||g" | sort -u | head -5 | cut -c1-600; continue; fi
     check "$layer sample, $platform: built nothing from the repositories" '! grep -qE "$BUILT_HERE" "$log"'
-    if [ $platform = webgl ]; then
+    if [ $platform = web ]; then
       pub=$T/publish-$layer
-      PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Debug -p:DotGameContentCacheEnabled=false -o "$pub" > "$T/$layer-webgl-publish.log" 2>&1
-      check "$layer sample, webgl: publishes" '[ $? -eq 0 ]'
-      check "$layer sample, webgl: the platform's scripts are published, fingerprinted" 'ls "$pub"/wwwroot/_dotgame/main.*.js >/dev/null 2>&1 && [ "$(ls "$pub"/wwwroot/_dotgame/*.js | wc -l)" -ge 10 ]'
-      check "$layer sample, webgl: the page loads main.js by its fingerprinted name" 'grep -q "_dotgame/main\.[a-z0-9]*\.js" "$pub/wwwroot/index.html"'
-      check "$layer sample, webgl: the content is published" 'find "$pub/wwwroot" -path "*Content*" -type f | grep -q .'
-      check "$layer sample, webgl: the framework is published once" '[ "$(ls "$pub/wwwroot/_framework" | grep -cE "^DotGame\.Framework\.[a-z0-9]{10}\.wasm$")" -eq 1 ] && [ "$(ls "$pub/wwwroot/_framework" | grep -cE "^DotGame\.Framework\.WebGL\.[a-z0-9]{10}\.wasm$")" -eq 1 ]'
+      PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Debug -p:DotGameContentCacheEnabled=false -o "$pub" > "$T/$layer-web-publish.log" 2>&1
+      check "$layer sample, web: publishes" '[ $? -eq 0 ]'
+      check "$layer sample, web: the platform's scripts are published, fingerprinted" 'ls "$pub"/wwwroot/_dotgame/main.*.js >/dev/null 2>&1 && [ "$(ls "$pub"/wwwroot/_dotgame/*.js | wc -l)" -ge 10 ]'
+      check "$layer sample, web: the page loads main.js by its fingerprinted name" 'grep -q "_dotgame/main\.[a-z0-9]*\.js" "$pub/wwwroot/index.html"'
+      check "$layer sample, web: the content is published" 'find "$pub/wwwroot" -path "*Content*" -type f | grep -q .'
+      check "$layer sample, web: the framework is published once" '[ "$(ls "$pub/wwwroot/_framework" | grep -cE "^DotGame\.Framework\.[a-z0-9]{10}\.wasm$")" -eq 1 ] && [ "$(ls "$pub/wwwroot/_framework" | grep -cE "^DotGame\.Framework\.Web\.[a-z0-9]{10}\.wasm$")" -eq 1 ]'
       # Release, built only (an AOT publish takes minutes): the platform's scripts are registered without their comments
-      PATH=$CLEAN_PATH dotnet build "$project" -nologo -v q -c Release -p:DotGameContentCacheEnabled=false > "$T/$layer-webgl-release.log" 2>&1
-      check "$layer sample, webgl: builds in Release" '[ $? -eq 0 ]'
-      check "$layer sample, webgl: Release serves the platform's scripts without their comments" 'm=$(ls "$head"/obj/Release/*/dotgame-scripts/_dotgame/main.js) && ! tail -n +2 "$m" | grep -qE "^[[:space:]]*//" && grep -q "dotgame-scripts" "$head"/obj/Release/*/staticwebassets.build.json'
+      PATH=$CLEAN_PATH dotnet build "$project" -nologo -v q -c Release -p:DotGameContentCacheEnabled=false > "$T/$layer-web-release.log" 2>&1
+      check "$layer sample, web: builds in Release" '[ $? -eq 0 ]'
+      check "$layer sample, web: Release serves the platform's scripts without their comments" 'm=$(ls "$head"/obj/Release/*/dotgame-scripts/_dotgame/main.js) && ! tail -n +2 "$m" | grep -qE "^[[:space:]]*//" && grep -q "dotgame-scripts" "$head"/obj/Release/*/staticwebassets.build.json'
     fi
     if [ $platform = desktop ]; then
       pub=$T/publish-$layer-desktop
@@ -219,15 +219,15 @@ fi
 
 # A web head reached through a link (macOS's temporary folder is /var/folders, which is /private/var/folders),
 # built and published by its full path: the SDK's asset paths resolve the link, MSBuild's don't
-if [[ " $PLATFORMS " == *" webgl "* ]]; then
+if [[ " $PLATFORMS " == *" web "* ]]; then
   linked=$(mktemp -d); trap 'rm -rf "$linked"' EXIT
   cp -R "$T/src" "$linked/" && find "$linked" -type d \( -name obj -o -name bin \) -prune -exec rm -rf {} +
   export NUGET_PACKAGES=$T/nuget
   for layer in $LAYER; do
-    project=$(ls "$linked/src/$layer/webgl"/*.csproj)
+    project=$(ls "$linked/src/$layer/web"/*.csproj)
     (cd "$HOME" && PATH=$CLEAN_PATH dotnet build "$project" -nologo -v q -p:DotGameContentCacheEnabled=false &&
       PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Debug -p:DotGameContentCacheEnabled=false -o "$linked/publish-$layer") > "$T/linked-$layer.log" 2>&1
-    check "$layer sample, webgl: builds and publishes from a linked folder" '[ $? -eq 0 ] && grep -q "_dotgame/main\.[a-z0-9]*\.js" "$linked/publish-$layer/wwwroot/index.html"'
+    check "$layer sample, web: builds and publishes from a linked folder" '[ $? -eq 0 ] && grep -q "_dotgame/main\.[a-z0-9]*\.js" "$linked/publish-$layer/wwwroot/index.html"'
     grep -E "error" "$T/linked-$layer.log" | sort -u | head -2 | cut -c1-300
   done
 fi
@@ -248,7 +248,7 @@ check "template: dotnet new dotgame makes a game on this version" '[ $? -eq 0 ] 
 check "template: the application ID comes from the name" 'grep -q "<ApplicationId>com.example.ballgame</ApplicationId>" "$tpl/BallGame/BallGame.Android/BallGame.Android.csproj" && grep -q "namespace BallGame;" "$tpl/BallGame/BallGame/MainGame.cs"'
 for platform in $PLATFORMS; do
   case $platform in
-    desktop) head=Desktop; args=() ;; webgl) head=WebGL; args=() ;; android) head=Android; args=() ;;
+    desktop) head=Desktop; args=() ;; web) head=Web; args=() ;; android) head=Android; args=() ;;
     ios) head=iOS; args=(-r iossimulator-arm64) ;;
   esac
   project=$tpl/BallGame/BallGame.$head/BallGame.$head.csproj

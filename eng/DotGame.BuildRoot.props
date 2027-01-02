@@ -10,7 +10,7 @@
         <!--
             A web game's AOT publish builds its references a second time, in a nested publish
             (WasmBuildingForNestedPublish), with other properties. That build gets folders of its own: in
-            the same ones, on .NET 11, the two builds' static web assets (the WebGL platform's compressed
+            the same ones, on .NET 11, the two builds' static web assets (the web platform's compressed
             scripts, the runtime's webcil files) overwrite each other's lists, and compression then fails
             with "Endpoints not found".
         -->
@@ -26,7 +26,7 @@
         <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**</DefaultItemExcludes>
         <!--
             A web game's publish asks its references for their static web assets with the properties
-            each reference declares here (the WebGL platform project runs its WebAssembly publish then),
+            each reference declares here (the web platform project runs its WebAssembly publish then),
             not with the reference's own, so the property is declared for those calls too.
         -->
         <StaticWebAssetsAdditionalBuildProperties>$(StaticWebAssetsAdditionalBuildProperties);DotGameBuildRoot=$(DotGameBuildRoot)</StaticWebAssetsAdditionalBuildProperties>

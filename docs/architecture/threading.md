@@ -27,7 +27,7 @@ Which thread is the game thread depends on the platform:
 | Platform | Game thread |
 | --- | --- |
 | Desktop | The main thread, which runs the SDL event and frame loop |
-| WebGL | The browser's main thread, the only one |
+| Web | The browser's main thread, the only one |
 | Android | A dedicated render thread (`platform/android/Graphics/RenderThread.cs`) that owns the EGL context and runs a `Looper`; the Android UI thread talks to it only through non-blocking commands |
 | iOS | The main thread, where the display link and MetalKit callbacks arrive |
 
@@ -137,7 +137,7 @@ so a platform that has no frames coming can schedule a drain:
 
 | Platform | When | How |
 | --- | --- | --- |
-| WebGL | Starting, or hidden after it has started | A `MessageChannel` message, which background tabs don't throttle, coalesced so one message serves any number of posts |
+| Web | Starting, or hidden after it has started | A `MessageChannel` message, which background tabs don't throttle, coalesced so one message serves any number of posts |
 | Android | Starting while the window can present (a hop from a worker shouldn't wait for the next vsync), or no frames running | A message on the render thread's `Looper` |
 
 While Android's window can't present during startup, startup advances on delayed `Looper` messages
@@ -156,7 +156,7 @@ it. Until the game draws its first frame, each platform shows a launch surface (
 | Platform | Frames |
 | --- | --- |
 | Desktop | The SDL event and frame loop, startup included |
-| WebGL | `requestAnimationFrame`, and while starting, the startup pump above, since a hidden tab gets no animation frames |
+| Web | `requestAnimationFrame`, and while starting, the startup pump above, since a hidden tab gets no animation frames |
 | Android | `Choreographer` frame callbacks on the render thread's `Looper` while the window can present, and delayed messages while it can't during startup (a cold start in the background) |
 | iOS | A `CADisplayLink`, which draws the paused `MTKView` once per display refresh |
 

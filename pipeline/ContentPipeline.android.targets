@@ -37,7 +37,7 @@
         in ContentPipeline.targets), which derive the cache partition from the
         normalized command template + the texture content version
         (ContentVersions.props of the build tool).  While
-        Android encodes textures identically to desktop / WebGL it shares
+        Android encodes textures identically to desktop / web it shares
         cache entries; if it later switches to a different texture format
         (e.g. KTX2/ASTC) the changed command self-forks a new partition, and
         any argument change self-invalidates the cache automatically.

@@ -9,7 +9,7 @@ MyGame/
   MyGame/           MyGame.shproj, MainGame.cs: the game, a shared project
   Content/          Its content
   MyGame.Desktop/   MyGame.Desktop.csproj, Program.cs
-  MyGame.WebGL/     MyGame.WebGL.csproj,   Program.cs, wwwroot/index.html
+  MyGame.Web/     MyGame.Web.csproj,   Program.cs, wwwroot/index.html
   MyGame.Android/   MyGame.Android.csproj, MainActivity.cs
   MyGame.iOS/       MyGame.iOS.csproj,     Program.cs, AppDelegate.cs, SceneDelegate.cs, Info.plist
 ```
@@ -25,7 +25,7 @@ Each platform's project references its package, which brings the framework and t
 | Platform | Package | Graphics | Project type |
 |---|---|---|---|
 | Windows, macOS, Linux | `DotGame.Framework.Desktop` | SDL3 GPU (Vulkan, Direct3D 12, Metal) | `Microsoft.NET.Sdk` |
-| Web | `DotGame.Framework.WebGL` | WebGL 2 | `Microsoft.NET.Sdk.WebAssembly` |
+| Web | `DotGame.Framework.Web` | WebGL 2 | `Microsoft.NET.Sdk.WebAssembly` |
 | Android | `DotGame.Framework.Android` | OpenGL ES 3 | `Microsoft.NET.Sdk` with `net11.0-android` |
 | iOS | `DotGame.Framework.iOS` | Metal | `Microsoft.NET.Sdk` with `net11.0-ios` |
 
@@ -120,7 +120,7 @@ dotnet publish MyGame/MyGame.Desktop -c Release -r win-x64
 
 A plain .NET WebAssembly app with a small JavaScript host, with no Blazor runtime to download. The
 project uses the `Microsoft.NET.Sdk.WebAssembly` SDK and the `browser-wasm` runtime identifier, and the
-[framework sample's project](../../sample/webgl/DotGame.Framework.Sample.WebGL.csproj) has the
+[framework sample's project](../../sample/web/DotGame.Framework.Sample.Web.csproj) has the
 settings to copy, including AOT and trimming for Release.
 
 The web needs the `wasm-tools` workload (`dotnet workload install wasm-tools`). Every build links the
@@ -136,7 +136,7 @@ partial class Program
 {
     public static async Task Main()
     {
-        var engine = new WebGLGameEngine(new());
+        var engine = new WebGameEngine(new());
         await engine.RunAsync(new MainGame());
     }
 }
@@ -201,7 +201,7 @@ WebAssembly memory and decoded by .NET code.
 ### Publishing
 
 ```sh
-dotnet publish MyGame/MyGame.WebGL -c Release -o publish
+dotnet publish MyGame/MyGame.Web -c Release -o publish
 ```
 
 Every content file and framework script is published with a content hash in its file name, and loaders
@@ -412,7 +412,7 @@ real: code they point at can fail only in a published build.
 ## See also
 
 - [`DesktopGameEngine`](../api/Desktop/DesktopGameEngine.md),
-  [`WebGLGameEngine`](../api/Web/WebGLGameEngine.md),
+  [`WebGameEngine`](../api/Web/WebGameEngine.md),
   [`AndroidGameEngine`](../api/Android/AndroidGameEngine.md),
   [`iOSGameEngine`](../api/iOS/iOSGameEngine.md)
 - The sample's projects in [`sample/`](../../sample/README.md)

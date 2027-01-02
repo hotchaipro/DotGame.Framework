@@ -6,10 +6,10 @@ Runs a game in a browser.
 
 [All packages](../README.md)
 
-## DotGame.Framework.WebGL
+## DotGame.Framework.Web
 
 | Type | Kind | Summary |
 |---|---|---|
-| [WebGLGameEngine](WebGLGameEngine.md) | class | Runs a game in a browser, drawing into a canvas on the page. |
-| [WebGLGameEngine.Options](WebGLGameEngine-Options.md) | class | How the engine starts. |
+| [WebGameEngine](WebGameEngine.md) | class | Runs a game in a browser, drawing into a canvas on the page. |
+| [WebGameEngine.Options](WebGameEngine-Options.md) | class | How the engine starts. |
 

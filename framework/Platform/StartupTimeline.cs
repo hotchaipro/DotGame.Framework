@@ -29,7 +29,7 @@ internal static class StartupTimeline
     private static readonly Lock s_lock = new();
 
     /// <summary>
-    /// Records a milestone with the platform, as well as tracing it. The WebGL platform sets
+    /// Records a milestone with the platform, as well as tracing it. The web platform sets
     /// it to add a performance mark; null elsewhere.
     /// </summary>
     internal static Action<string, string?>? PlatformSink { get; set; }

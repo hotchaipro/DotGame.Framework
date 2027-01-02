@@ -2,7 +2,7 @@
 //
 // Checks a running web build in headless Edge or Chrome over the DevTools protocol: the renderer makes
 // one call per frame, the failure policy holds, and the game survives losing its WebGL context.
-// Start the sample (dotnet run in sample/webgl), then: node test/web/browser-check.mjs [url] [screenshot.png]
+// Start the sample (dotnet run in sample/web), then: node test/web/browser-check.mjs [url] [screenshot.png]
 // Exits nonzero if a check fails. See test/README.md.
 import { writeFileSync } from 'node:fs';
 

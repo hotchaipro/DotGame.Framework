@@ -1,7 +1,7 @@
 # test-clean.ps1 <feed> <version> [platform...]: the guide's steps, on a machine with only the .NET SDK,
 # from a folder of packages (a feed beside nuget.org, as nuget.org alone will be once they're published).
 #
-#   pwsh packaging/test-clean.ps1 artifacts/packages 0.1.0-preview.1 webgl android
+#   pwsh packaging/test-clean.ps1 artifacts/packages 0.1.0-preview.1 web android
 #
 # The publish workflow runs it in Microsoft's .NET SDK container images, which have nothing else: no JDK,
 # no Android SDK, no Python, no compilers. First docs/guide/getting-started.md as written: a console
@@ -100,10 +100,10 @@ try {
     } else { Write-Host 'PASS  template-desktop-content' }
     foreach ($platform in $Platforms) {
         switch ($platform) {
-            'webgl' {
+            'web' {
                 Step 'workload-wasm-tools' { dotnet workload install wasm-tools }
-                Step 'template-webgl' { dotnet build BallGame.WebGL }
-                Step 'template-webgl-publish' { dotnet publish BallGame.WebGL -o (Join-Path $Work 'web') }
+                Step 'template-web' { dotnet build BallGame.Web }
+                Step 'template-web-publish' { dotnet publish BallGame.Web -o (Join-Path $Work 'web') }
             }
             'android' {
                 Step 'workload-android' { dotnet workload install android }

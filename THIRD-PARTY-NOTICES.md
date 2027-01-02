@@ -198,7 +198,7 @@ SOFTWARE.
 
 - Source: https://github.com/dotnet/runtime (the `wasmbrowser` project template)
 - License: MIT (.NET Foundation and Contributors)
-- Used in: the WebGL platform's startup script (`platform/webgl/wwwroot/_dotgame/main.js`), which
+- Used in: the web platform's startup script (`platform/web/wwwroot/_dotgame/main.js`), which
   follows the template
 
 ```

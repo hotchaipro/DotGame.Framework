@@ -17,9 +17,9 @@
         imported automatically from a PackageReference).
 
         Properties (optional, set before the Import):
-            DotGamePlatform   webgl | android | ios | desktop.  Detected from the
+            DotGamePlatform   web | android | ios | desktop.  Detected from the
                                                         project when empty: browser-wasm or the WebAssembly
-                                                        SDK -> webgl, -android / -ios target frameworks ->
+                                                        SDK -> web, -android / -ios target frameworks ->
                                                         android / ios, anything else -> desktop.
             DotGameIsolatedBuilds  true: build DotGame's projects in the game's own folder (see below).
             DotGameBuildRoot       The folder to build them in instead, if set.
@@ -32,12 +32,12 @@
         <_DotGameRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..\..'))</_DotGameRoot>
 
         <_DotGameTargetPlatform Condition="'$(TargetFramework)' != ''">$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)'))</_DotGameTargetPlatform>
-        <DotGamePlatform Condition="'$(DotGamePlatform)' == '' and ('$(UsingMicrosoftNETSdkWebAssembly)' == 'true' or '$(RuntimeIdentifier)' == 'browser-wasm')">webgl</DotGamePlatform>
+        <DotGamePlatform Condition="'$(DotGamePlatform)' == '' and ('$(UsingMicrosoftNETSdkWebAssembly)' == 'true' or '$(RuntimeIdentifier)' == 'browser-wasm')">web</DotGamePlatform>
         <DotGamePlatform Condition="'$(DotGamePlatform)' == '' and '$(_DotGameTargetPlatform)' == 'android'">android</DotGamePlatform>
         <DotGamePlatform Condition="'$(DotGamePlatform)' == '' and '$(_DotGameTargetPlatform)' == 'ios'">ios</DotGamePlatform>
         <DotGamePlatform Condition="'$(DotGamePlatform)' == ''">desktop</DotGamePlatform>
 
-        <_DotGamePlatformProject Condition="'$(DotGamePlatform)' == 'webgl'">$(_DotGameRoot)platform\webgl\DotGame.Framework.WebGL.csproj</_DotGamePlatformProject>
+        <_DotGamePlatformProject Condition="'$(DotGamePlatform)' == 'web'">$(_DotGameRoot)platform\web\DotGame.Framework.Web.csproj</_DotGamePlatformProject>
         <_DotGamePlatformProject Condition="'$(DotGamePlatform)' == 'android'">$(_DotGameRoot)platform\android\DotGame.Framework.Android.csproj</_DotGamePlatformProject>
         <_DotGamePlatformProject Condition="'$(DotGamePlatform)' == 'ios'">$(_DotGameRoot)platform\ios\DotGame.Framework.iOS.csproj</_DotGamePlatformProject>
         <_DotGamePlatformProject Condition="'$(DotGamePlatform)' == 'desktop'">$(_DotGameRoot)platform\desktop\DotGame.Framework.Desktop.csproj</_DotGamePlatformProject>

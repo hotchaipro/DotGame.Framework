@@ -2,17 +2,17 @@
 # pack.sh: the framework's packages, built from this repository in Release: DotGame.Framework, its
 # content pipeline (DotGame.Framework.Build), a package per platform and DotGame.Templates.
 #
-#   VERSION=0.1.0-local.1 PLATFORMS="desktop android ios webgl" packaging/pack.sh
+#   VERSION=0.1.0-local.1 PLATFORMS="desktop android ios web" packaging/pack.sh
 #
 # Writes artifacts/packages/*.nupkg (or OUT) and checks their contents with packaging/check.sh. The build machine's tool package
 # (DotGame.Framework.Build.Tools.<rid>) comes from packaging/pack-tools.sh. What this shares with a
 # library's pack.sh is packaging/pack-lib.sh.
 set -euo pipefail
-PLATFORMS=${PLATFORMS:-desktop android ios webgl}
+PLATFORMS=${PLATFORMS:-desktop android ios web}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 FRAMEWORK=$REPO
 source "$REPO/packaging/pack-lib.sh"
-rm -f "$OUT"/DotGame.Framework.[0-9]*.nupkg "$OUT"/DotGame.Framework.Build.[0-9]*.nupkg "$OUT"/DotGame.Framework.{Desktop,WebGL,Android,iOS}.*.nupkg \
+rm -f "$OUT"/DotGame.Framework.[0-9]*.nupkg "$OUT"/DotGame.Framework.Build.[0-9]*.nupkg "$OUT"/DotGame.Framework.{Desktop,Web,Android,iOS}.*.nupkg \
       "$OUT"/DotGame.Templates.*.nupkg
 
 # ---- Build ----
@@ -23,7 +23,7 @@ build pipeline/tasks/DotGame.Framework.ContentPipeline.Tasks.csproj
 for platform in $PLATFORMS; do
   case $platform in
     desktop) build platform/desktop/DotGame.Framework.Desktop.csproj ;;
-    webgl) build platform/webgl/DotGame.Framework.WebGL.csproj ;;
+    web) build platform/web/DotGame.Framework.Web.csproj ;;
     android) build platform/android/DotGame.Framework.Android.csproj ;;
     ios) build platform/ios/DotGame.Framework.iOS.csproj ;;
   esac
@@ -58,7 +58,7 @@ put $B pipeline/tool "$T"/DotGame.Framework.ContentPipeline.BuildTool.dll "$T"/D
 put $B buildTransitive "$P"/buildTransitive/$B/*
 sed -i.bak "s/@VERSION@/$VERSION/" "$STAGE/$B/payload/buildTransitive/$B.props" && rm "$STAGE/$B/payload/buildTransitive/$B.props.bak"
 NOTICES=("$AN#libopus" "$AN#libopusenc" "$IN#libjpeg-turbo" "$IN#libwebp" "$N#DirectX Shader Compiler")
-pack $B "Added by DotGame.Framework.Desktop, .WebGL, .Android and .iOS; don't reference it directly. DotGame's content pipeline: turns a game's textures, shaders, sounds and music into each platform's formats at build time. Nothing in it ships in a game." "$(dep net11.0)"
+pack $B "Added by DotGame.Framework.Desktop, .Web, .Android and .iOS; don't reference it directly. DotGame's content pipeline: turns a game's textures, shaders, sounds and music into each platform's formats at build time. Nothing in it ships in a game." "$(dep net11.0)"
 
 # The platforms
 for platform in $PLATFORMS; do
@@ -93,12 +93,12 @@ new AndroidGameEngine(this, hostView).Run(new MyGame());")
 this.Window = new UIWindow(windowScene);
 new iOSGameEngine(this.Window).Run(new MyGame());")
       pack $id "DotGame for iOS: a game's iOS head references this package." "$(dep $tfm "$(pin DotGame.Framework)$(pin DotGame.Framework.Build)<dependency id=\"DotGame.AudioCodecs\" version=\"[$AUDIOCODECS_VERSION]\" />")" ;;
-    webgl)
-      id=DotGame.Framework.WebGL; L=platform/webgl/bin/Release/net11.0
+    web)
+      id=DotGame.Framework.Web; L=platform/web/bin/Release/net11.0
       put $id lib/net11.0 "$REPO/$L/$id.dll" "$REPO/$L/$id.xml"
-      put $id web/_dotgame "$REPO"/platform/webgl/wwwroot/_dotgame/*
+      put $id web/_dotgame "$REPO"/platform/web/wwwroot/_dotgame/*
       put $id buildTransitive "$P"/buildTransitive/$id/*
-      README_BODY=platform.md; README_VALUES=("PLATFORM=web (a Microsoft.NET.Sdk.WebAssembly project for browser-wasm)" "SNIPPET=await new WebGLGameEngine().RunAsync(new MyGame());")
+      README_BODY=platform.md; README_VALUES=("PLATFORM=web (a Microsoft.NET.Sdk.WebAssembly project for browser-wasm)" "SNIPPET=await new WebGameEngine().RunAsync(new MyGame());")
       NOTICES=("$N#.NET wasmbrowser")
       pack $id "DotGame for the web, on WebGL 2 and WebAssembly: a game's web head references this package." "$(dep net11.0 "$(pin DotGame.Framework)$(pin DotGame.Framework.Build)")" ;;
   esac

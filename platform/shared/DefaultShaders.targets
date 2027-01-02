@@ -15,7 +15,7 @@
         orchestrates the build.
 
         Required properties (set by the importing project before Import):
-            DefaultShaderTarget      'spirv' for desktop, 'msl' for iOS, 'glsl' for WebGL
+            DefaultShaderTarget      'spirv' for desktop, 'msl' for iOS, 'glsl' for the web
             DefaultShaderNamespace   C# namespace for the generated source file
     -->
 

@@ -11,7 +11,7 @@
       "folder": "Framework"
     },
     { "name": "Desktop", "description": "Runs a game on Windows, macOS and Linux.", "roots": ["platform/desktop"], "folder": "Desktop" },
-    { "name": "Web", "description": "Runs a game in a browser.", "roots": ["platform/webgl"], "folder": "Web" },
+    { "name": "Web", "description": "Runs a game in a browser.", "roots": ["platform/web"], "folder": "Web" },
     { "name": "Android", "description": "Runs a game on Android.", "roots": ["platform/android"], "folder": "Android" },
     { "name": "iOS", "description": "Runs a game on iOS.", "roots": ["platform/ios"], "folder": "iOS" }
   ]
