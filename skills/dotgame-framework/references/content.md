@@ -150,6 +150,8 @@ Two items can't share a key: `foo.png` and `foo.jpg` side by side is a build err
 
 Shaders are Slang. Most effects need only a pixel shader; the sprite batch's vertex shader runs before it. The pixel shader receives `float4 Color : COLOR0`, `float2 TextureCoordinate : TEXCOORD0`, and per-sprite `float4 CustomData : TEXCOORD1`.
 
+A shader with its own vertex shader declares `uniform float4x4 MatrixTransform` and multiplies the position by it; the sprite batch sets it, by that name. Its other parameters work in either stage, or in both. See the guide's Shaders page.
+
 - Load with `Content.LoadAsync<Shader>(key)`, look parameters up once with `shader.GetParameter<float>("Name")`, and draw in a `using (spriteBatch.UseShader(shader))` scope.
 - `GetParameter<T>` takes `float`, `int`, `Vector2` or `Vector4`, matching the shader's `float`, `int`, `float2` or `float4`; another type is build error DG0008. It checks the shader's source on every platform: `ArgumentException` for a name that isn't a declared `uniform`, `InvalidOperationException` for a declared type that isn't `T`. A declared parameter the shader doesn't use can be set, and does nothing.
 - Textures are premultiplied: divide color by alpha before changing it, and multiply back.

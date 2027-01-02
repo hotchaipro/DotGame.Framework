@@ -707,6 +707,24 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
         }
     }
 
+    /// <summary>
+    /// Binds the parameters of a shader whose own vertex shader reads them, the projection with them.
+    /// </summary>
+    internal unsafe void BindVertexParameters(
+        IMTLRenderCommandEncoder encoder,
+        ShaderStrategy shader)
+    {
+        shader.WriteProjection(this.ProjectionMatrix);
+
+        var uniforms = shader.Uniforms;
+        fixed (byte* pointer = uniforms)
+        {
+            encoder.SetVertexBytes((nint)pointer, (nuint)uniforms.Length, 0);
+        }
+
+        this._isProjectionBound = false;
+    }
+
     // The samplers other than the default, made when first used
     private readonly IMTLSamplerState?[] _samplers = new IMTLSamplerState?[4];
     private IMTLSamplerState? _boundSampler;
@@ -814,7 +832,7 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
             : CompileFunction(this._device, vertexSource, vertexEntryPoint, "vertex");
         var fragmentFunction = CompileFunction(this._device, fragmentSource, fragmentEntryPoint, "fragment");
 
-        var pipelineState = this.CreateRenderPipelineState(vertexFunction, fragmentFunction, out var uniformOffsets, out int uniformSize);
+        var pipelineState = this.CreateRenderPipelineState(vertexFunction, fragmentFunction, out var uniformOffsets, out int uniformSize, out bool vertexUsesParameters);
 
         return new ShaderStrategy(
             isDefaultVertex ? null : vertexFunction,
@@ -822,6 +840,7 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
             pipelineState,
             uniformOffsets,
             uniformSize,
+            vertexUsesParameters,
             this);
     }
 
@@ -848,6 +867,7 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
         IMTLFunction fragmentFunction,
         out Dictionary<string, int> uniformOffsets,
         out int uniformSize,
+        out bool vertexUsesParameters,
         BlendMode blend = BlendMode.Alpha,
         bool multisampled = false)
     {
@@ -914,22 +934,49 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
                 $"Failed to create render pipeline state: {error?.LocalizedDescription ?? "Unknown error"}");
         }
 
-        // The fragment stage's uniforms, as Metal lays them out: buffer 0 (BindFragmentUniforms)
-        uniformOffsets = new Dictionary<string, int>(StringComparer.Ordinal);
-        uniformSize = 0;
-        foreach (var argument in reflection?.FragmentArguments ?? [])
+        // The parameters, as Metal lays them out
+        uniformOffsets = ReflectUniforms(reflection?.FragmentArguments, out uniformSize);
+
+        // NOTE: The default vertex shader's only parameter is the projection (BindProjection)
+        vertexUsesParameters = false;
+        if (!ReferenceEquals(vertexFunction, this._defaultVertexFunction))
         {
-            if ((argument.Type == MTLArgumentType.Buffer) && (argument.Index == 0) && (argument.BufferStructType is { } layout))
+            var vertexOffsets = ReflectUniforms(reflection?.VertexArguments, out int vertexSize);
+            vertexUsesParameters = ShaderStages.ShareParameters(vertexOffsets, uniformOffsets);
+            if (vertexUsesParameters)
             {
-                uniformSize = (int)argument.BufferDataSize;
-                foreach (var member in layout.Members)
-                {
-                    uniformOffsets[member.Name] = (int)member.Offset;
-                }
+                uniformOffsets = vertexOffsets;
+                uniformSize = vertexSize;
             }
         }
 #pragma warning restore CA1422
 
         return pipelineState;
     }
+
+    /// <summary>
+    /// Where a stage's uniforms are in its buffer 0, and the buffer's size.
+    /// </summary>
+#pragma warning disable CA1422
+    private static Dictionary<string, int> ReflectUniforms(
+        MTLArgument[]? arguments,
+        out int size)
+    {
+        var offsets = new Dictionary<string, int>(StringComparer.Ordinal);
+        size = 0;
+        foreach (var argument in arguments ?? [])
+        {
+            if ((argument.Type == MTLArgumentType.Buffer) && (argument.Index == 0) && (argument.BufferStructType is { } layout))
+            {
+                size = (int)argument.BufferDataSize;
+                foreach (var member in layout.Members)
+                {
+                    offsets[member.Name] = (int)member.Offset;
+                }
+            }
+        }
+
+        return offsets;
+    }
+#pragma warning restore CA1422
 }

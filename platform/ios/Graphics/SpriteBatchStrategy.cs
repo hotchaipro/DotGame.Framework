@@ -305,13 +305,21 @@ internal sealed class SpriteBatchStrategy : ISpriteBatchStrategy, IDisposable
             (nuint)this._activeSlotByteOffset);
         this._vertexBufferLastFrame[this._vertexBufferRingIndex] = service.FrameNumber;
 
-        // Projection matrix as vertex uniform (buffer index 0, matching shader's [[buffer(0)]])
-        service.BindProjection(encoder);
+        // The vertex stage's uniforms (buffer index 0, matching shader's [[buffer(0)]]): the projection,
+        // alone or among the shader's parameters
+        if (shader.VertexUsesParameters)
+        {
+            service.BindVertexParameters(encoder, shader);
+        }
+        else
+        {
+            service.BindProjection(encoder);
+        }
 
         // Set fragment shader uniforms if custom shader has parameters
-        if ((this._currentShader is { } currentShader) && !currentShader.FragmentUniforms.IsEmpty)
+        if ((this._currentShader is { } currentShader) && !currentShader.Uniforms.IsEmpty)
         {
-            service.BindFragmentUniforms(encoder, currentShader.FragmentUniforms);
+            service.BindFragmentUniforms(encoder, currentShader.Uniforms);
         }
 
         if (this._currentTexture is not null)

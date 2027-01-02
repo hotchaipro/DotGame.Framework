@@ -24,6 +24,7 @@
         <Compile Include="$(MSBuildThisFileDirectory)Input\GamepadReporter.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)Input\GamepadSlots.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)Graphics\CachedShaderValue.cs" />
+        <Compile Include="$(MSBuildThisFileDirectory)Graphics\ShaderStages.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)Graphics\SpriteVertex.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)Input\TextInputCodePoints.cs" />
         <Compile Include="$(MSBuildThisFileDirectory)SafeAsync.cs" />

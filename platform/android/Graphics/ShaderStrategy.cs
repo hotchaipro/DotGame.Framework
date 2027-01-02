@@ -49,15 +49,21 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
 
     internal string FragmentSource => this._fragmentSource;
 
-    internal void CopyShaderParameters(
+    /// <summary>
+    /// Takes over the parameters of the shader this one replaces after a context loss, with the
+    /// values they were last set to. They're the same objects, as a game keeps the ones it was given.
+    /// </summary>
+    internal void AdoptShaderParameters(
         ShaderStrategy other)
     {
-        foreach (var (parameterName, otherParameter) in other._cachedParameters)
+        foreach (var (parameterName, parameter) in other._cachedParameters)
         {
-            var param = this.GetParameter(parameterName).Interface;
-            var value = otherParameter.Value;
-            value.ApplyTo(param);
+            parameter.MoveTo(this, GLES20.GlGetUniformLocation(this.ProgramId, parameterName));
+            this._cachedParameters.Add(parameterName, parameter);
         }
+
+        // NOTE: So disposing the old shader doesn't dispose them
+        other._cachedParameters.Clear();
     }
 
     public Strategy<IShaderParameterStrategy> GetParameter(
@@ -73,44 +79,64 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
         return new Strategy<IShaderParameterStrategy>(parameter);
     }
 
-    internal void SetParameterValue(
-        int location,
-        float value)
+    /// <summary>
+    /// Binds the program to set a uniform on it. False while a lost context is being restored, when the
+    /// program's name could be another's: the value is set once the new program takes the parameters.
+    /// </summary>
+    private bool TryUseProgram()
     {
+        if (this._generation != GLResources.Generation)
+        {
+            return false;
+        }
+
         // Uniforms persist on the program object. Any sprites already
         // queued in the active batch that reference this program would
         // otherwise replay with the new value at Submit time. Flush
         // first so prior sprites render with their intended uniforms.
         this._graphicsService.FlushPendingSprites();
         this._graphicsService.UseProgram(this.ProgramId);
-        glUniform1f(location, value);
+        return true;
+    }
+
+    internal void SetParameterValue(
+        int location,
+        float value)
+    {
+        if (this.TryUseProgram())
+        {
+            glUniform1f(location, value);
+        }
     }
 
     internal void SetParameterValue(
         int location,
         int value)
     {
-        this._graphicsService.FlushPendingSprites();
-        this._graphicsService.UseProgram(this.ProgramId);
-        glUniform1i(location, value);
+        if (this.TryUseProgram())
+        {
+            glUniform1i(location, value);
+        }
     }
 
     internal void SetParameterValue(
         int location,
         Vector2 value)
     {
-        this._graphicsService.FlushPendingSprites();
-        this._graphicsService.UseProgram(this.ProgramId);
-        glUniform2f(location, value.X, value.Y);
+        if (this.TryUseProgram())
+        {
+            glUniform2f(location, value.X, value.Y);
+        }
     }
 
     internal void SetParameterValue(
         int location,
         Vector4 value)
     {
-        this._graphicsService.FlushPendingSprites();
-        this._graphicsService.UseProgram(this.ProgramId);
-        glUniform4f(location, value.X, value.Y, value.Z, value.W);
+        if (this.TryUseProgram())
+        {
+            glUniform4f(location, value.X, value.Y, value.Z, value.W);
+        }
     }
 
     public void Dispose()

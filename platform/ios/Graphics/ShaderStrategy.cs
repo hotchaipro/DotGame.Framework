@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using DotGame.Framework.Graphics;
+using DotGame.Framework.Platform.Common.Graphics;
 using DotGame.Framework.Platform.Graphics;
 using Metal;
 
@@ -22,6 +23,9 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
     private readonly Dictionary<string, int> _uniformOffsets;
     private readonly byte[] _uniforms;
 
+    // Where the vertex shader reads the projection among the parameters, or -1 if it doesn't
+    private readonly int _projectionOffset;
+
     internal GraphicsServiceStrategy GraphicsService => this._graphicsService;
 
     // NOTE: No vertex function means the service's shared default, which it keeps
@@ -31,10 +35,13 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
         IMTLRenderPipelineState pipelineState,
         Dictionary<string, int> uniformOffsets,
         int uniformSize,
+        bool vertexUsesParameters,
         GraphicsServiceStrategy graphicsService)
     {
         this._uniformOffsets = uniformOffsets;
         this._uniforms = new byte[uniformSize];
+        this.VertexUsesParameters = vertexUsesParameters;
+        this._projectionOffset = vertexUsesParameters ? uniformOffsets.GetValueOrDefault(ShaderStages.ProjectionName, -1) : -1;
         this._vertexFunction = vertexFunction;
         this._fragmentFunction = fragmentFunction ?? throw new ArgumentNullException(nameof(fragmentFunction));
         this._pipelineState = pipelineState ?? throw new ArgumentNullException(nameof(pipelineState));
@@ -63,6 +70,7 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
             this._fragmentFunction ?? throw new ObjectDisposedException(nameof(ShaderStrategy)),
             out _,
             out _,
+            out _,
             blend,
             multisampled);
     }
@@ -83,9 +91,26 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
     }
 
     /// <summary>
-    /// The fragment stage's uniform buffer, laid out as Metal reflected it.
+    /// Whether the shader has a vertex shader of its own that reads the parameters too.
     /// </summary>
-    internal ReadOnlySpan<byte> FragmentUniforms => this._uniforms;
+    internal bool VertexUsesParameters { get; }
+
+    /// <summary>
+    /// The parameters' values, laid out as Metal reflected them.
+    /// </summary>
+    internal ReadOnlySpan<byte> Uniforms => this._uniforms;
+
+    /// <summary>
+    /// Puts the projection where the vertex shader reads it, among the parameters.
+    /// </summary>
+    internal void WriteProjection(
+        in Matrix4x4 projection)
+    {
+        if (this._projectionOffset >= 0)
+        {
+            MemoryMarshal.Write(this._uniforms.AsSpan(this._projectionOffset), in projection);
+        }
+    }
 
     internal void WriteUniform<T>(
         int offset,

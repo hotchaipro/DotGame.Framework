@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using DotGame.Framework.Graphics;
+using DotGame.Framework.Platform.Common.Graphics;
 using DotGame.Framework.Platform.Graphics;
 
 namespace DotGame.Framework.Desktop.Graphics;
@@ -34,7 +35,8 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
         nint fragmentShader,
         uint fragmentUniformBufferCount = 0,
         Dictionary<string, uint>? uniformLayout = null,
-        bool ownsVertexShader = true)
+        bool ownsVertexShader = true,
+        bool vertexUsesParameters = false)
     {
         this._graphicsService = graphicsService ?? throw new ArgumentNullException(nameof(graphicsService));
         this._vertexShader = vertexShader;
@@ -42,6 +44,15 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
         this._fragmentUniformBufferCount = fragmentUniformBufferCount;
         this._uniformLayout = uniformLayout ?? new();
         this._ownsVertexShader = ownsVertexShader;
+        this.VertexUsesParameters = vertexUsesParameters;
+
+        if (vertexUsesParameters && this._uniformLayout.TryGetValue(ShaderStages.ProjectionName, out uint projectionOffset))
+        {
+            // NOTE: The values copied for each draw then have room for the projection
+            this.ProjectionOffset = (int)projectionOffset;
+            this._uniformSize = this.ProjectionOffset + ShaderStages.ProjectionSize;
+            Array.Resize(ref this._uniforms, Math.Max(this._uniforms.Length, this._uniformSize));
+        }
 
         // Create the graphics pipeline for this shader combination
         this._pipeline = graphicsService.CreateGraphicsPipeline(vertexShader, fragmentShader);
@@ -82,16 +93,20 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
     internal uint FragmentUniformBufferCount => this._fragmentUniformBufferCount;
 
     /// <summary>
-    /// Copies the parameters set so far to a byte buffer for the fragment uniform push. Each is at
-    /// its SPIR-V reflected byte offset, so the order of GetParameter calls is irrelevant.
+    /// Whether the shader has a vertex shader of its own that reads the parameters too.
     /// </summary>
-    internal uint GetFragmentUniformData(
-        Span<byte> buffer)
-    {
-        int size = Math.Min(this._uniformSize, buffer.Length);
-        this._uniforms.AsSpan(0, size).CopyTo(buffer);
-        return (uint)size;
-    }
+    internal bool VertexUsesParameters { get; }
+
+    /// <summary>
+    /// Where the vertex shader reads the projection among the parameters, or -1 if it doesn't.
+    /// </summary>
+    internal int ProjectionOffset { get; } = -1;
+
+    /// <summary>
+    /// The values of the parameters set so far, to push to the stages that use them. Each is at its
+    /// SPIR-V reflected byte offset, so the order of GetParameter calls is irrelevant.
+    /// </summary>
+    internal ReadOnlySpan<byte> Uniforms => this._uniforms.AsSpan(0, this._uniformSize);
 
     /// <summary>
     /// Goes up each time a parameter's value changes, so the draw recorder can tell, sprite by
