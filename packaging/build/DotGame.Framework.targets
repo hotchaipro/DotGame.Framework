@@ -79,7 +79,7 @@
     <Import Project="$(_DotGameRoot)pipeline\build\DotGame.Framework.ContentPipeline.targets"
                     Condition="'$(_FrameworkContentPipelineImported)' != 'true' and '$(DotGamePackaged)' != 'true'" />
 
-    <!-- The framework's Debug behaviour, from the game's Configuration (DotGameDebug and the traces) -->
+    <!-- The framework's Debug behavior, from the game's Configuration (DotGameDebug and the traces) -->
     <Import Project="$(MSBuildThisFileDirectory)DotGame.Framework.Switches.targets"
                     Condition="'$(_DotGameSwitchesImported)' != 'true'" />
 

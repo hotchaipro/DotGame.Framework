@@ -33,13 +33,13 @@ namespace DotGame.Framework.ContentPipeline.Tasks;
 // Callers that encode content first can set `ProbeFileMetadata` to the
 // name of a metadata that points at the produced output file (e.g.
 // `_ProbeFile`) so the baked metadata describes the ACTUAL encoded
-// artifact.  This matters because the music encoder normalises the
+// artifact.  This matters because the music encoder normalizes the
 // sample rate and (historically) the channel count, so probing the
 // source could bake values that disagree with the encoded `.ogg` — a
 // mono source whose manifest claims 1 channel while the encoded file is
 // stereo makes the platform decoder misinterpret interleaved samples.
 //
-// Results are memoised in a `CacheFile` keyed by path + last-write time,
+// Results are memoized in a `CacheFile` keyed by path + last-write time,
 // so an incremental build reads only new or modified tracks.
 //
 // IMPORTANT: the task rewrites `CacheFile` with ONLY the entries for the

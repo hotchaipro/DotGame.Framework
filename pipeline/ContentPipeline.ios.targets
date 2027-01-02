@@ -32,7 +32,7 @@
         quality step (a game's music), but AAC is the default: iOS's AAC
         decoder took a fifth of the CPU Opus did on the M2 (2026-11-08).
 
-        Customisation: override any <Type>Content(Lossless|Lossy)ProcessorCommand
+        Customization: override any <Type>Content(Lossless|Lossy)ProcessorCommand
         property in the consuming project before importing this file.
 
         Tool paths are resolved by ExternalTools.props.  Override individual
@@ -106,7 +106,7 @@
 
     <!--
         Routed through the build tool's music command like every other
-        platform so the Quality metadata on MusicContent is honoured here
+        platform so the Quality metadata on MusicContent is honored here
         too, and so the quality scale means the same thing across platforms
         (the AAC bitrate ladder is shared with the sound command).
 
@@ -116,7 +116,7 @@
         AudioToolbox's since 2026-11, at constant bitrate).  One deliberate
         difference: the channel count is no longer forced to stereo.
         Preserving the source layout is the framework's intended music
-        behaviour (see the music command) because music is streamed and decoded
+        behavior (see the music command) because music is streamed and decoded
         per track rather than summed into a shared mixer buffer, so a mono
         track has no reason to be upmixed and pay double the bitrate.  The
         manifest's Channels value is read from the encoded output by

@@ -3,7 +3,7 @@
     <!--
         DotGame.Framework.Switches.targets
 
-        The framework's Debug behaviour, from the game's build: the framework ships one build, and these
+        The framework's Debug behavior, from the game's build: the framework ships one build, and these
         runtime feature switches decide what a Debug build of it did. Each becomes a value in the game's
         runtime configuration (runtimeconfig.json on desktop, the boot configuration on the web, the
         app's own on Android and iOS), and the trimmer and AOT compilers take it as a constant, so in a

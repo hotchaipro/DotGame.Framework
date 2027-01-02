@@ -46,7 +46,7 @@ export function initializeInput(traceInput) {
     }, { capture: true, passive: false });
 
     // Suppress double-tap magnifying glass. Text-input overlays are
-    // exempt: cancelling touchend also cancels the compatibility mouse
+    // exempt: canceling touchend also cancels the compatibility mouse
     // events and the focus that follows, which is what raises the soft
     // keyboard.
     _addSuppressibleListener('touchend', (e) => {
@@ -70,7 +70,7 @@ export function initializeInput(traceInput) {
     // scrolls, selects, or zooms under the game. Text-input overlays are
     // the one exemption: they sit on top of the canvas precisely so the
     // browser can focus them natively and raise the soft keyboard inside
-    // the trusted gesture. Cancelling pointerdown on the overlay
+    // the trusted gesture. Canceling pointerdown on the overlay
     // suppresses that focus, which is why a tap on a text field used to
     // do nothing on mobile.
 

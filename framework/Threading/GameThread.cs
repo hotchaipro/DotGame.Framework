@@ -30,7 +30,10 @@ public static class GameThread
         }
     }
 
-    /// <summary>Queues work for the game thread and returns. An exception it throws ends the game, as one in a frame does.</summary>
+    /// <summary>
+    /// Queues work for the game thread and returns. An exception it throws ends the game, as one in a
+    /// frame does, except an <see cref="OperationCanceledException"/>, which is ignored.
+    /// </summary>
     public static void Post(
         Action action)
     {
@@ -51,7 +54,10 @@ public static class GameThread
         }, null);
     }
 
-    /// <summary>Queues work for the game thread and returns. An exception it throws ends the game, as one in a frame does.</summary>
+    /// <summary>
+    /// Queues work for the game thread and returns. An exception it throws ends the game, as one in a
+    /// frame does, except an <see cref="OperationCanceledException"/>, which is ignored.
+    /// </summary>
     public static void Post(
         Func<Task> asyncFunction)
     {

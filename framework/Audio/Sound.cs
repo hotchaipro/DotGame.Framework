@@ -18,7 +18,7 @@ namespace DotGame.Framework.Audio;
 /// <remarks>
 /// <para>
 /// <see cref="Sound"/> is the framework's atomic, single-buffer
-/// audio resource — the audio analogue of
+/// audio resource — the audio analog of
 /// <see cref="Graphics.Texture"/>. The framework deliberately has no
 /// notion of a sub-range within a sound; higher-level concepts such
 /// as sound banks express named cues by pairing a sound with an

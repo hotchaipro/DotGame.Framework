@@ -8,7 +8,7 @@ using Microsoft.Build.Utilities;
 
 namespace DotGame.Framework.ContentPipeline.Tasks;
 
-// _SaveToContentCache – stores a freshly encoded artefact into the shared
+// _SaveToContentCache – stores a freshly encoded artifact into the shared
 // content cache using the CachePath computed by _TryRestoreFromContentCache
 // on the preceding miss.  Writes atomically (temp file + move) so a
 // concurrent reader never observes a partial entry, tolerates the entry

@@ -18,7 +18,7 @@ namespace DotGame.Framework.ContentPipeline.Tasks;
 // This is the single source of truth for the cache key, on-disk layout,
 // and restore logic; textures, shaders, sound, and music all route through it, so
 // there is no per-type hash code to keep in sync.  A cache hit only needs
-// to hash the source and copy the matching cached artefact, which is pure
+// to hash the source and copy the matching cached artifact, which is pure
 // file/hash work; doing it inside the already-running MSBuild process
 // avoids the process start-up (tool host, JIT, external encoder) that
 // the per-item Exec otherwise pays just to perform a ~5ms file copy.
@@ -221,7 +221,7 @@ public sealed class _TryRestoreFromContentCache : Task, ICancelableTask
                     File.Copy(entryPath, destFile, true);
                     // File.Copy carries the entry's write time across, which
                     // is when the cache was populated and therefore older than
-                    // the source.  Stamp the restored artefact as freshly
+                    // the source.  Stamp the restored artifact as freshly
                     // written so the calling target's Inputs/Outputs check
                     // sees it as up to date and skips entirely next build,
                     // instead of re-running to serve the same hit forever.

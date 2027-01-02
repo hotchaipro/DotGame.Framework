@@ -61,7 +61,7 @@ The core of every game: lifecycle, graphics, audio, input, content and time.
 | [GraphicsService](GraphicsService.md) | class | Draws: sprite batches, textures, render targets and the scissor. |
 | [RenderTargetScope](RenderTargetScope.md) | struct | Goes back to the render target that was in use when disposed, and for a batch's target, to how the batch was drawing to it. |
 | [RenderTexture](RenderTexture.md) | class | A texture you can draw into with [`GraphicsService.UseRenderTarget`](GraphicsService.md#userendertarget), then draw like any other texture. |
-| [Sampler](Sampler.md) | enum | How a sprite batch reads its textures: blending neighbouring pixels or taking the nearest (for pixel art), and clamping at the edges or repeating (for tiled backgrounds). |
+| [Sampler](Sampler.md) | enum | How a sprite batch reads its textures: blending neighboring pixels or taking the nearest (for pixel art), and clamping at the edges or repeating (for tiled backgrounds). |
 | [ScissorScope](ScissorScope.md) | struct | Goes back to the limit on drawing that was in use when disposed. |
 | [Shader](Shader.md) | class | A custom way to draw sprites, compiled by the content pipeline from Slang. |
 | [ShaderCustomData](ShaderCustomData.md) | record struct | Four custom values that travel with a sprite to its shader, for settings that differ from sprite to sprite in one batch. |

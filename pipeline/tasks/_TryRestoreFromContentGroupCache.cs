@@ -29,7 +29,7 @@ namespace DotGame.Framework.ContentPipeline.Tasks;
 //     set, so an incomplete input list can never alias a complete one.
 //
 //   * Entry layout — a composite build emits a variable number of
-//     artefacts ({base}.json plus one file per atlas page / bank), so
+//     artifacts ({base}.json plus one file per atlas page / bank), so
 //     the entry is a DIRECTORY
 //     {CacheDir}/{parametersHash}/{sourceHash}/ whose members are named
 //     by their suffix relative to OutputBaseFile (".json", "_0.webp",
@@ -37,7 +37,7 @@ namespace DotGame.Framework.ContentPipeline.Tasks;
 //     which needs no knowledge of how many pages the build produced.
 //     _SaveToContentGroupCache publishes the directory with a single
 //     atomic Directory.Move, so a reader can only ever observe a
-//     complete entry — the many-file analogue of the single-file
+//     complete entry — the many-file analog of the single-file
 //     task's temp-file-plus-move.
 //
 // This is the fast path that matters most for composite content: the
@@ -247,7 +247,7 @@ public sealed class _TryRestoreFromContentGroupCache : Task, ICancelableTask
                         File.Copy(member, destFile, true);
                         // File.Copy carries the entry's write time across, which
                         // is when the cache was populated and therefore older
-                        // than the inputs.  Stamp the restored artefact as
+                        // than the inputs.  Stamp the restored artifact as
                         // freshly written so the calling target's Inputs/Outputs
                         // check sees it as up to date and skips entirely next
                         // build, instead of re-running to serve the same hit.

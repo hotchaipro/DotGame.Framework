@@ -20,7 +20,7 @@
             Sound Bank *       → *.wav/.flac/.opus + *.json  sound      (a sound bank)
             Music      *.flac  → *.opus         music  (Ogg Opus @ 48 kHz)
 
-        Customisation: override any <Type>Content(Lossless|Lossy)ProcessorCommand
+        Customization: override any <Type>Content(Lossless|Lossy)ProcessorCommand
         property in the consuming project before importing this file.
 
         Tool paths are resolved by ExternalTools.props.  Override individual

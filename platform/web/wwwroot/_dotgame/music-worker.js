@@ -230,7 +230,7 @@ function isOpusTags(packet) {
 //
 // Linear interpolation is chosen deliberately over a windowed-sinc filter:
 // this path only runs on hardware whose output rate differs from Opus's
-// native 48 kHz, the ratio is close to 1 (48/44.1), and the artefacts sit
+// native 48 kHz, the ratio is close to 1 (48/44.1), and the artifacts sit
 // far above the music's energy. A higher-order filter would cost more CPU
 // than the mismatch itself.
 class Resampler {

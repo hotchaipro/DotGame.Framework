@@ -25,7 +25,7 @@
 // copied.
 
 // How many frames may be consumed before telling the main thread. The
-// decoder uses these acknowledgements as its backpressure signal, so this
+// decoder uses these acknowledgments as its backpressure signal, so this
 // trades message traffic against how promptly the decoder learns it may
 // decode more. 4096 frames is ~85 ms at 48 kHz: far more often than the
 // buffer high-water mark is reached, far less often than every quantum.

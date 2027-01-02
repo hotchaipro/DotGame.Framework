@@ -41,8 +41,6 @@ public sealed class VolumeControl : IDisposable
     /// Gets or sets the volume level, from 0 (silent) to 1 (maximum volume). A value outside that is
     /// clamped to it on every platform, as one worked out with floats can land just past it.
     /// </summary>
-    /// <remarks>
-    /// </remarks>
     /// <exception cref="ObjectDisposedException">The control has been disposed.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The value is not a number.</exception>
     public float Volume
@@ -97,7 +95,7 @@ public sealed class VolumeControl : IDisposable
     {
         if (float.IsNaN(volume))
         {
-            throw new ArgumentOutOfRangeException(name, volume, "A volume can't be not a number.");
+            throw new ArgumentOutOfRangeException(name, volume, "A volume must be a number.");
         }
 
         return Math.Clamp(volume, 0f, 1f);

@@ -121,7 +121,7 @@ What the table says:
 ### The name: `PlaybackRate`, not `Pitch`
 
 `Pitch` is the word most game developers would look for. It's also the only one of the two with two
-meanings in the framework's own neighbourhood: a developer from MonoGame reads `Pitch = 0` as normal
+meanings in the framework's own neighborhood: a developer from MonoGame reads `Pitch = 0` as normal
 and `Pitch = 1` as an octave up; a developer from Unity reads `pitch = 1` as normal. Whichever unit
 `Pitch` took here, one of them would write a bug that compiles.
 
@@ -173,7 +173,7 @@ together saves no work, with two exceptions noted below, and pan has a cost that
 
 So pan is small on three platforms and a change of design on the fourth, and no game is waiting for
 it: Blockdown is played on a phone's speaker, where pan is barely heard. A minimal framework shouldn't
-carry an API that has no user and a platform that can't honour it yet.
+carry an API that has no user and a platform that can't honor it yet.
 
 The two exceptions, where doing a little now is cheaper than doing it later:
 
@@ -209,7 +209,7 @@ public sealed class SoundVoice
   near one stays as it is (a balance control; a mono sound counts as the same in both channels). It
   changes nothing for sounds that aren't panned, and it never makes a sound louder. The alternative,
   equal power, keeps loudness steady across the sweep but is 3 dB down in the middle for a mono sound
-  (Web Audio's `StereoPannerNode` works this way), so adding the property would quieten every centred
+  (Web Audio's `StereoPannerNode` works this way), so adding the property would quiet every centered
   sound unless the unpanned case is made special.
 - **Where the platform has its own law (iOS), the middle and the two ends are guaranteed and the
   curve between is the platform's.** For sound effects the difference isn't heard. This would be the
@@ -232,7 +232,7 @@ that each addition is only an addition:
 1. **A new control is a new property on `SoundVoice` whose default changes nothing.** `Play(bool loop)`
    never gains parameters. Code written today keeps compiling and keeps sounding the same.
 2. **One unit per kind of value.** Levels and rates are multipliers with 1 as unchanged, as `Volume`
-   is. A pan would be −1 to 1 with 0 as centre, as everywhere in the table.
+   is. A pan would be −1 to 1 with 0 as center, as everywhere in the table.
 3. **Values are clamped and NaN throws**, as `Volume` does, on every platform alike.
 4. **Convenience methods grow by overload, never by adding an optional parameter** to an existing
    method: that changes the method's signature, which breaks compiled callers.

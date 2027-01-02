@@ -19,7 +19,7 @@
         are packaged into the APK's assets/ folder and accessible at runtime
         via Android.Content.Res.AssetManager.Open().
 
-        Customisation: override any <Type>ContentProcessorCommand property
+        Customization: override any <Type>ContentProcessorCommand property
         in the consuming project before importing this file.
 
         Tool paths are resolved by ExternalTools.props.  Override individual

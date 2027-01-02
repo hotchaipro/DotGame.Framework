@@ -326,7 +326,7 @@ public sealed class AudioMixerTests
         Assert.False(voice.IsPlaying);
 
         // On a straight line the interpolator is exact, between frames as on them (away from
-        // the ends, where the neighbours repeat the end frames)
+        // the ends, where the neighbors repeat the end frames)
         for (int frame = 2; frame < 12; frame++)
         {
             Assert.Equal(frame * 0.5f, output[frame * 2], 5);
@@ -418,7 +418,7 @@ public sealed class AudioMixerTests
         voice.SetPlaybackRate(4f);
         voice.Play();
 
-        // (A loop's neighbours come from its other end, so a steady sound stays steady across
+        // (A loop's neighbors come from its other end, so a steady sound stays steady across
         // the seam)
         Assert.True(mixer.Mix(output, 20));
         Assert.True(voice.IsPlaying);

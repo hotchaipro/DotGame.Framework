@@ -164,7 +164,7 @@ internal static class PcmConverter
             }
             else
             {
-                // The first frame and the last two, where the neighbours repeat the end samples
+                // The first frame and the last two, where the neighbors repeat the end samples
                 int i0 = Math.Max(index - 1, 0);
                 int i1 = Math.Min(index, lastFrame);
                 int i2 = Math.Min(index + 1, lastFrame);

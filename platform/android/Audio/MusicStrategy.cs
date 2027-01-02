@@ -39,7 +39,7 @@ internal sealed class MusicStrategy : MusicStrategyBase
     private readonly TimeSpan _duration;
     private readonly long _totalSamples;
 
-    // Signalled while the refill thread should be pushing PCM. Lets the
+    // Signaled while the refill thread should be pushing PCM. Lets the
     // thread be created during acquisition and parked until output
     // actually starts, so starting playback is a cheap flag flip.
     private readonly ManualResetEventSlim _renderGate = new(false);
