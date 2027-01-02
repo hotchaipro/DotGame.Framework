@@ -13,7 +13,7 @@ with comments on why, not just what.
 | Audio | Sounds and voices, music with a loop, preparing music, and volume controls and fades |
 | Time, content and diagnostics | Delays on game time, content bundles and data files, the stats overlay, tracing, and the window and lifecycle |
 
-It runs on every platform: `desktop` (Windows, macOS and Linux), `webgl`,
+It runs on every platform: `desktop` (Windows, macOS and Linux), `web`,
 `android` and `ios`. The game code is a shared project in `shared`, which each
 platform's project compiles in; a platform's project holds only its entry point
 and the content it builds. They're laid out as a game's are, but build the
@@ -37,7 +37,7 @@ shared/              The game's code, shared by every platform (DotGame.Framewor
   SampleOptions.cs   What every platform asks of its engine (multisampling)
   Pages/             One file per page
 Content/             Textures, sounds, music, a shader and a data file
-desktop/ webgl/ android/ ios/
+desktop/ web/ android/ ios/
 ```
 
 The content items in each platform's project show how each kind of content is

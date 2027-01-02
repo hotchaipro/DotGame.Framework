@@ -7,7 +7,7 @@ platform's package:
 | Package | For |
 |---|---|
 | `DotGame.Framework.Desktop` | Windows, macOS and Linux |
-| `DotGame.Framework.WebGL` | the web |
+| `DotGame.Framework.Web` | the web |
 | `DotGame.Framework.Android` | Android |
 | `DotGame.Framework.iOS` | iOS |
 | `DotGame.Framework` | a game's shared code, in a class library |

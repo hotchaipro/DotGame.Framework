@@ -21,7 +21,7 @@ namespace Sample;
 /// A game derives from <see cref="Game"/> and overrides what it needs: <see cref="OnStart"/> to
 /// load content, <see cref="OnUpdate"/> and <see cref="OnDraw"/> every frame, and the input and
 /// lifecycle callbacks. The platform's engine (<c>DesktopGameEngine</c>, <c>AndroidGameEngine</c>,
-/// <c>iOSGameEngine</c>, <c>WebGLGameEngine</c>) runs it; see each platform's project.
+/// <c>iOSGameEngine</c>, <c>WebGameEngine</c>) runs it; see each platform's project.
 /// </para>
 /// <para>
 /// Move between pages with the arrows at the top, Tab and Shift+Tab, or the number keys. Press `

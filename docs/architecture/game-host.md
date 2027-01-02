@@ -24,7 +24,7 @@ For the threads this runs on and the continuation pump, see [threading.md](threa
 | `[PlatformContract]` members | Platform calls framework | The few internals of public framework types a platform needs: the strategy field behind `Texture`, `Sound`, `Music`, `Shader`, `SpriteBatch` and `VolumeControl`, the constructors that wrap one, `GamepadEvent`'s constructor, and a handful of helpers such as `ContentManifestEntry.TryGetMusicDuration` |
 
 Every type in it is internal. The framework gives its internals to the four platform assemblies
-(`DotGame.Framework.Desktop`, `.WebGL`, `.Android`, `.iOS`) and its test assemblies through
+(`DotGame.Framework.Desktop`, `.Web`, `.Android`, `.iOS`) and its test assemblies through
 `InternalsVisibleTo` in [framework/DotGame.Framework.csproj](../../framework/DotGame.Framework.csproj).
 That gives them every internal, so the analyzer
 [analyzers/PlatformContractAnalyzer.cs](../../analyzers/PlatformContractAnalyzer.cs) narrows it back:
@@ -95,7 +95,7 @@ time its callback happened to run:
 | Platform | Frame source | Timestamp |
 |---|---|---|
 | Desktop | The SDL event and frame loop, paced by the swapchain | `SDL_GetTicksNS` after the wait for the swapchain |
-| WebGL | `requestAnimationFrame` | The animation frame's timestamp, through `GameBindings.RunFrame` |
+| Web | `requestAnimationFrame` | The animation frame's timestamp, through `GameBindings.RunFrame` |
 | Android | `Choreographer` callbacks on the render thread's `Looper` | The preferred frame timeline's expected presentation time on API 33 and later, otherwise the frame's vsync time |
 | iOS | A `CADisplayLink`, which draws the paused `MTKView` | `CADisplayLink.TargetTimestamp`: when the frame will be shown |
 
@@ -191,7 +191,7 @@ The platform's sources:
 | Desktop | Window focus lost and gained | Minimized or hidden: no swapchain, so frames run with `canDraw: false` every 16 ms, and music stops | The window closes or `DesktopGameEngine.Stop()` is called: the loop ends, then the host hides the window, stops the game while pumping the game thread (up to 5 s), and disposes it |
 | Android | The activity paused or resumed, or the window losing or gaining focus | Presentation stops on the window's visibility, detach or the activity's pause; with no frames, posted work is drained as it arrives | The activity is destroyed: the render thread stops the game while pumping (up to 5 s), disposes it, then releases EGL and ends the game thread |
 | iOS | `WillResignActive` and `DidBecomeActive` | Entering the background pauses the display link, and pumps the game thread (up to 3 s, under a background task) so an async `OnPause` can save | `WillTerminate`: the display link is invalidated, then the host stops the game while pumping (up to 2 s) and disposes it |
-| WebGL | The window's `blur` and `focus`, the page being hidden or shown, and input reaching the page (iOS can blur a page and never send the focus that ends it) | No animation frames: work posted while hidden is drained on demand, through `WorkPosted` | Not called: a page can be discarded at any time, so `OnPause` is where a web game saves |
+| Web | The window's `blur` and `focus`, the page being hidden or shown, and input reaching the page (iOS can blur a page and never send the focus that ends it) | No animation frames: work posted while hidden is drained on demand, through `WorkPosted` | Not called: a page can be discarded at any time, so `OnPause` is where a web game saves |
 
 ## The display
 
@@ -215,7 +215,7 @@ the last one, and `Game.DisplayDpi` is 96 until a platform reports one.
 | Platform | Safe area | Density | Refresh rate |
 |---|---|---|---|
 | Desktop | The client bounds | 96 × the window's display scale, over its pixel density | The SDL current display mode, read again when the display or its mode changes |
-| WebGL | The page's safe area insets | 96 × `devicePixelRatio` | 0: browsers don't report it, so the budget assumes 60 |
+| Web | The page's safe area insets | 96 × `devicePixelRatio` | 0: browsers don't report it, so the budget assumes 60 |
 | Android | Inset for system bars, cutouts, rounded corners and the soft keyboard | The average of the X and Y DPI | `Display.RefreshRate` |
 | iOS | The view's safe area insets | 163 × the content scale | `UIScreen.MaximumFramesPerSecond` at first, then the rate the display link delivers (`TargetTimestamp − Timestamp`) |
 
@@ -272,9 +272,9 @@ are static on `GameHost`:
 
 ## What each platform host supplies
 
-| | Desktop | WebGL | Android | iOS |
+| | Desktop | Web | Android | iOS |
 |---|---|---|---|---|
-| Host type | `DesktopGameEngine` | `WebGLGameEngine`, `GameBindings` | `AndroidGameEngine`, `RenderThread` | `iOSGameEngine` |
+| Host type | `DesktopGameEngine` | `WebGameEngine`, `GameBindings` | `AndroidGameEngine`, `RenderThread` | `iOSGameEngine` |
 | Game thread | The main thread | The browser main thread | The render thread, which owns the EGL context | The main thread |
 | `BeginStartup` | After the GPU device and window exist and the launch screen is shown | After the canvas is registered with the animation frame loop | On the first surface | After the window is shown and the launch storyboard overlaid |
 | Startup while it can't draw | Frames with `canDraw: false` | A startup pump on a `MessageChannel` message whenever work is posted, since a hidden tab gets no animation frames | Delayed messages every 8 ms on the `Looper` | Display link frames |

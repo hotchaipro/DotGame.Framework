@@ -9,7 +9,7 @@ namespace DotGame.Analyzers;
 
 /// <summary>
 /// Keeps platform code to the platform contract (DG0002): in an assembly the framework gives
-/// its internals to (a platform: DotGame.Framework.Desktop, .Android, .iOS, .WebGL), an
+/// its internals to (a platform: DotGame.Framework.Desktop, .Android, .iOS, .Web), an
 /// internal framework type or member may be used only if it's in the contract namespace,
 /// DotGame.Framework.Platform (the strategy interfaces, Strategy&lt;T&gt;, GameHost), or is
 /// marked [PlatformContract] (the strategy behind a framework object, and the constructors that

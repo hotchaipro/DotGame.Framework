@@ -22,7 +22,7 @@ globalThis.document = {
     querySelectorAll: () => [],
 };
 
-const { setupGraphics } = await import(new URL('../../platform/webgl/wwwroot/_dotgame/graphics.js', import.meta.url).href);
+const { setupGraphics } = await import(new URL('../../platform/web/wwwroot/_dotgame/graphics.js', import.meta.url).href);
 
 // The opcodes, as in graphics.js
 const CLEAR = [3, 1, 0, 0, 1];

@@ -62,7 +62,7 @@ scale with it. The animated-icon attribute takes a still image.
 
 On the web, a second command, `launch-page`, runs once the images' fingerprinted URLs are known
 (`_GenerateLaunchScreenPage` in
-[`pipeline/ContentPipeline.webgl.targets`](../../pipeline/ContentPipeline.webgl.targets)). It fills the
+[`pipeline/ContentPipeline.web.targets`](../../pipeline/ContentPipeline.web.targets)). It fills the
 page template's two placeholders: `<!-- launch-screen:head -->`, at the start of `<head>`, with the
 `theme-color`, a high-priority preload of the logo and the launch screen's styles, so the color is in
 the page's first bytes; and `<!-- launch-screen:body -->`, at the start of `<body>`, with the `#splash`
@@ -131,8 +131,8 @@ The details per platform:
   and each frame draws that texture, so the launch screen fades as one image: drawing its layers each
   at the fade's opacity would show the game through the logo less than through the color around it. A
   window-exposed event runs a frame too, so the launch screen stays correct while the window is resized.
-- **Web** ([`LaunchScreenStrategy`](../../platform/webgl/LaunchScreenStrategy.cs),
-  [`game.js`](../../platform/webgl/wwwroot/_dotgame/game.js)). The page shows `#splash` itself, so
+- **Web** ([`LaunchScreenStrategy`](../../platform/web/LaunchScreenStrategy.cs),
+  [`game.js`](../../platform/web/wwwroot/_dotgame/game.js)). The page shows `#splash` itself, so
   `Show` does nothing, and `main.js` records `launch-shown`. Only the page knows when a frame is
   composited, so the host reports the first drawn frame, and `Dismiss` calls `firstFrameDrawn` with the
   duration and `GameHost.LaunchScreenFadeCssEase`; the page records `first-frame-presented`. The

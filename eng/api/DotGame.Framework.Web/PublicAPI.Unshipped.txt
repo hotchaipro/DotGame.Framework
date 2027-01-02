@@ -1,0 +1,8 @@
+#nullable enable
+DotGame.Framework.Web.WebGameEngine
+DotGame.Framework.Web.WebGameEngine.Options
+DotGame.Framework.Web.WebGameEngine.Options.CanvasElementId.get -> string!
+DotGame.Framework.Web.WebGameEngine.Options.CanvasElementId.set -> void
+DotGame.Framework.Web.WebGameEngine.Options.Options() -> void
+DotGame.Framework.Web.WebGameEngine.RunAsync(DotGame.Framework.Game! game) -> System.Threading.Tasks.Task!
+DotGame.Framework.Web.WebGameEngine.WebGameEngine(DotGame.Framework.Web.WebGameEngine.Options? options = null) -> void

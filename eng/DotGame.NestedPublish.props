@@ -5,7 +5,7 @@
         (WasmBuildingForNestedPublish), with compression off. Built in their own folders (no
         DotGameBuildRoot, which has a layout of its own: eng/DotGame.BuildRoot.props), DotGame's projects
         give that build folders of its own too, obj-nested and bin-nested beside obj and bin. In the same
-        ones, the nested build rewrites the WebGL platform's static web asset lists and compressed copies
+        ones, the nested build rewrites the web platform's static web asset lists and compressed copies
         that the game's publish then reads, and compression fails with "Endpoints not found for
         compressed asset". Imported by the repository's Directory.Build.props only: a game's own project
         (the sample's too) keeps the nested build where the WebAssembly SDK looks for it.

@@ -16,8 +16,8 @@ artifacts/
 .idea/
 *.user
 *.suo
-# Visual Studio's launch profile for the WebGL platform library, which isn't run
-platform/webgl/Properties/
+# Visual Studio's launch profile for the web platform library, which isn't run
+platform/web/Properties/
 
 # Test results and packages
 TestResults/

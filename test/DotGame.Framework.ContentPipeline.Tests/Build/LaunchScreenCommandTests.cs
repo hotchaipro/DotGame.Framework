@@ -103,7 +103,7 @@ public sealed class LaunchScreenCommandTests
         string outputDir = directory.Path_(output);
 
         LaunchScreenCommand.Run(CommandLineOptions.Parse([
-            "--platform", "webgl",
+            "--platform", "web",
             "--logo", logoFile,
             "--logo-size", "64",
             "--branding", brandingFile,

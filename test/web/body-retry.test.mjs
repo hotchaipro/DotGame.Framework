@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const ORIGIN = 'https://game.example/';
-const moduleUrl = new URL('../../platform/webgl/wwwroot/_dotgame/content.js', import.meta.url).href;
+const moduleUrl = new URL('../../platform/web/wwwroot/_dotgame/content.js', import.meta.url).href;
 
 const storage = { getItem: () => null, setItem: () => { }, removeItem: () => { } };
 globalThis.window = globalThis;

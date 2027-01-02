@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { classifyPageError } from '../../platform/webgl/wwwroot/_dotgame/page-errors.js';
+import { classifyPageError } from '../../platform/web/wwwroot/_dotgame/page-errors.js';
 
 const PAGE = 'https://game.example';
 

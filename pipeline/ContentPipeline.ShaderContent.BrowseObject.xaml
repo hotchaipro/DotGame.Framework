@@ -28,7 +28,7 @@
 
   <!--
     No pipeline properties: shaders are compiled for every target the
-    platform needs (e.g. SPIR-V, MSL and DXIL on desktop, GLSL on WebGL)
+    platform needs (e.g. SPIR-V, MSL and DXIL on desktop, GLSL on the web)
     without per-item options.
   -->
 

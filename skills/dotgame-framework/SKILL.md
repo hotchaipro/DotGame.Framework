@@ -5,7 +5,7 @@ description: DotGame, a 2D game framework for .NET (desktop, web/WebGL, Android,
 
 # DotGame framework
 
-DotGame is a small, platform-neutral 2D framework: a `Game` class with an async lifecycle, `SpriteBatch` drawing, shaders, render textures, audio, input, and content loading, on one game thread. Each platform has a package (`DotGame.Framework.Desktop`, `.WebGL`, `.Android`, `.iOS`), and an MSBuild content pipeline builds assets for that platform during a normal `dotnet build`.
+DotGame is a small, platform-neutral 2D framework: a `Game` class with an async lifecycle, `SpriteBatch` drawing, shaders, render textures, audio, input, and content loading, on one game thread. Each platform has a package (`DotGame.Framework.Desktop`, `.Web`, `.Android`, `.iOS`), and an MSBuild content pipeline builds assets for that platform during a normal `dotnet build`.
 
 The framework doesn't draw text: it draws sprites, and text comes from a library on top of it.
 
@@ -46,7 +46,7 @@ It makes the game's code (`MyGame/MainGame.cs`), its content (`Content/`, beside
 
 - A platform package brings the framework and its content pipeline (`DotGame.Framework.Build`), and the platform is the one whose package the project references.
 - Shared game code can also be a class library referencing `DotGame.Framework` alone. A library builds no content: content items go in the heads.
-- From source instead of packages, a head imports one include, which detects the platform (`DotGamePlatform`: browser-wasm or the WebAssembly SDK is `webgl`, `-android`/`-ios` target frameworks are `android`/`ios`, anything else `desktop`):
+- From source instead of packages, a head imports one include, which detects the platform (`DotGamePlatform`: browser-wasm or the WebAssembly SDK is `web`, `-android`/`-ios` target frameworks are `android`/`ios`, anything else `desktop`):
 
   ```xml
   <Import Project="$(DotGameFrameworkDir)packaging\build\DotGame.Framework.targets" />
@@ -109,5 +109,5 @@ Keep it in the head project (entry points, store SDKs, platform options). In sha
 ## Verifying changes
 
 - Build every head you ship; each platform can fail on its own. `dotnet build MyGame.slnx` builds them all (Android and iOS take minutes; iOS needs a Mac).
-- Only a Release publish trims and AOT compiles. Publish the web head (`dotnet publish MyGame/MyGame.WebGL -c Release -o publish`) and run a Release iOS build on a simulator or device early, before shipping.
+- Only a Release publish trims and AOT compiles. Publish the web head (`dotnet publish MyGame/MyGame.Web -c Release -o publish`) and run a Release iOS build on a simulator or device early, before shipping.
 - Startup, the launch screen hand-off, audio, and input can only be confirmed by running on the platform; say so when reporting.

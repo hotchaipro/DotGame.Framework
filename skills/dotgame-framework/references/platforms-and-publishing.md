@@ -20,7 +20,7 @@ All game code is shared; each platform has a small project holding its entry poi
 | Platform | Package | Graphics | Project |
 |---|---|---|---|
 | Windows, macOS, Linux | `DotGame.Framework.Desktop` | SDL3 GPU (Vulkan, Direct3D 12, Metal) | `Microsoft.NET.Sdk`, `net11.0` |
-| Web | `DotGame.Framework.WebGL` | WebGL 2 | `Microsoft.NET.Sdk.WebAssembly`, `browser-wasm` |
+| Web | `DotGame.Framework.Web` | WebGL 2 | `Microsoft.NET.Sdk.WebAssembly`, `browser-wasm` |
 | Android | `DotGame.Framework.Android` | OpenGL ES 3 | `Microsoft.NET.Sdk`, `net11.0-android` |
 | iOS | `DotGame.Framework.iOS` | Metal | `Microsoft.NET.Sdk`, `net11.0-ios` |
 
@@ -61,7 +61,7 @@ internal static partial class Program
 {
     public static async Task Main()
     {
-        var engine = new WebGLGameEngine();
+        var engine = new WebGameEngine();
         await engine.RunAsync(new MainGame());
     }
 }
@@ -71,9 +71,9 @@ internal static partial class Program
 - Name content as on the other platforms (`LinkBase` or `Link` starting `Content\`): the build puts it under `wwwroot`. Only processed files are published.
 - **Write code that WebAssembly AOT compiles.** Mono's AOT compiles a generic instance over a value type only where it sees that instance used directly; code reached only through an interface runs in the interpreter, and the first interpreted call also starts the interpreter (about 40 ms). Don't enumerate arrays or lists of structs through `IEnumerable<T>`, `IList<T>` or a read-only collection (take a `T[]`, `List<T>` or `ReadOnlySpan<T>` and index or `foreach` it), don't enumerate a `ConcurrentDictionary` whose values are structs (`ToArray()` it), and marshal JavaScript callbacks with reference-type parameters (`Action<string, string>`, not `Action<int, string>`). To check a build, log Mono's AOT lookups (`MONO_LOG_MASK=aot`): every `AOT NOT FOUND` method runs in the interpreter.
 - **Keep blocking browser calls off the startup path.** `new AudioContext()` and the first synchronous GPU query (`getParameter`, `getProgramParameter`, `getShaderParameter`) can stop the main thread for hundreds of milliseconds while the browser starts a service. Make them only where needed, never just for a log line, and don't block the main thread while the WebAssembly downloads: the browser feeds its streaming compile from that thread.
-- **The page needs almost nothing.** The build adds the viewport and web app tags, styles, import map, module preloads, launch screen, and canvas. A page, if there is one, holds only what's about the game (`<title>`, description, icons). A tag the page has wins over the generated one; its own `<canvas>` replaces the generated one (set `WebGLGameEngine.Options.CanvasElementId` to match). Without an `index.html`, the title comes from `GameTitle` or the assembly name. `GenerateWebPage=false` turns generation off.
+- **The page needs almost nothing.** The build adds the viewport and web app tags, styles, import map, module preloads, launch screen, and canvas. A page, if there is one, holds only what's about the game (`<title>`, description, icons). A tag the page has wins over the generated one; its own `<canvas>` replaces the generated one (set `WebGameEngine.Options.CanvasElementId` to match). Without an `index.html`, the title comes from `GameTitle` or the assembly name. `GenerateWebPage=false` turns generation off.
 - **Fast startup.** Mark what the first frame needs with `Preload="true"`; while developing on `localhost`, the console lists anything loaded before the first frame that isn't marked, and warns about anything marked that the first frame didn't load. Don't preload what only some players need. Start other work after `FirstFrameDrawn`.
-- Publish: `dotnet publish MyGame/MyGame.WebGL -c Release -o publish`. Every content file and framework script gets a content-hash fingerprint in its name, so content can be served with immutable cache headers.
+- Publish: `dotnet publish MyGame/MyGame.Web -c Release -o publish`. Every content file and framework script gets a content-hash fingerprint in its name, so content can be served with immutable cache headers.
 - **Hosting.** A publish writes a Brotli `.br` copy beside each file the page fetches, and the page fetches the copies. The host must serve `*.br` files as they are with `Content-Encoding: br`. A host that isn't set up makes the game stop with an error naming the file, on purpose.
 
   | Host | Setup |

@@ -16,7 +16,7 @@ MyGame/
     Textures/ball.png
     LaunchScreen/logo.png
   MyGame.Desktop/           Windows, macOS and Linux
-  MyGame.WebGL/             The web
+  MyGame.Web/             The web
   MyGame.Android/
   MyGame.iOS/
 ```

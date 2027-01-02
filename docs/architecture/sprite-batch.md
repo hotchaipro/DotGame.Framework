@@ -21,7 +21,7 @@ without splitting the draw.
 | Public API | `SpriteBatch`, `SpriteBatchScope`, `SpriteBatchSettings`, `ShaderScope`, `RenderTargetScope`, `ScissorScope`, `Vertex`, `ShaderCustomData` | [framework/Graphics](../../framework/Graphics) |
 | Platform contract | `ISpriteBatchStrategy` | [framework/Platform/Graphics/ISpriteBatchStrategy.cs](../../framework/Platform/Graphics/ISpriteBatchStrategy.cs) |
 | Shared geometry | `SpriteVertex` (internal), `CachedShaderValue` | [platform/shared/Graphics](../../platform/shared/Graphics) |
-| Per platform | `SpriteBatchStrategy`, and the recorder or service that draws | `platform/desktop`, `platform/webgl`, `platform/android`, `platform/ios`, each under `Graphics` |
+| Per platform | `SpriteBatchStrategy`, and the recorder or service that draws | `platform/desktop`, `platform/web`, `platform/android`, `platform/ios`, each under `Graphics` |
 
 `SpriteBatch` checks arguments and scopes, and passes each sprite straight to its strategy. The
 strategy writes the sprite's vertices with the shared code and decides where its draw splits. What
@@ -208,12 +208,12 @@ render target, however many textures and shaders the frame uses.
 
 ### Web
 
-[platform/webgl/Graphics/FrameRecorder.cs](../../platform/webgl/Graphics/FrameRecorder.cs) records the
+[platform/web/Graphics/FrameRecorder.cs](../../platform/web/Graphics/FrameRecorder.cs) records the
 frame's vertices into one byte array and its state changes into a command list of floats: draw, set
 shader, set uniform, set render state (blend and sampler), set render target, clear, set or disable the
 scissor, and readback. A draw command covers a run of sprites with the same texture and shader. At the
 end of the frame, one call into JavaScript
-([platform/webgl/wwwroot/_dotgame/graphics.js](../../platform/webgl/wwwroot/_dotgame/graphics.js))
+([platform/web/wwwroot/_dotgame/graphics.js](../../platform/web/wwwroot/_dotgame/graphics.js))
 uploads the vertices from the WebAssembly heap and runs the commands, skipping a program bind,
 projection upload or texture bind that's already current.
 

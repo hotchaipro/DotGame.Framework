@@ -81,7 +81,7 @@ public sealed class ScriptCommentsTaskTests
     [Fact]
     public void ThePlatformsScripts_KeepTheirLines_AndLoseMostOfTheirSize()
     {
-        string folder = Path.Combine(Paths.FrameworkRoot, "platform", "webgl", "wwwroot", "_dotgame");
+        string folder = Path.Combine(Paths.FrameworkRoot, "platform", "web", "wwwroot", "_dotgame");
         string[] scripts = Directory.GetFiles(folder, "*.js");
         Assert.NotEmpty(scripts);
 

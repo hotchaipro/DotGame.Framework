@@ -148,7 +148,7 @@ public void Focus()
 
 Programmatically gives keyboard focus to the platform editor.
 
-On iOS Safari and Chrome-iOS the soft keyboard only appears when [`Focus`](#focus) is invoked synchronously inside a trusted user-gesture handler (e.g. in response to a tap). When called outside of a gesture (for example from a scene's `OnNavigatedTo`), WebKit moves keyboard focus silently but suppresses the soft keyboard. The WebGL platform detects this and defers raising [`GotFocus`](#gotfocus) until real input is observed (a user gesture, key, or pointer event on the overlay), unless a hardware keyboard is detected via the platform's precision-input media query, in which case focus is confirmed immediately. This matches the behavior documented by Flutter Web, Unity WebGL, Godot Web, Blazor, and MAUI Blazor Hybrid.
+On iOS Safari and Chrome-iOS the soft keyboard only appears when [`Focus`](#focus) is invoked synchronously inside a trusted user-gesture handler (e.g. in response to a tap). When called outside of a gesture (for example from a scene's `OnNavigatedTo`), WebKit moves keyboard focus silently but suppresses the soft keyboard. The web platform detects this and defers raising [`GotFocus`](#gotfocus) until real input is observed (a user gesture, key, or pointer event on the overlay), unless a hardware keyboard is detected via the platform's precision-input media query, in which case focus is confirmed immediately. This matches the behavior documented by Flutter Web, Unity WebGL, Godot Web, Blazor, and MAUI Blazor Hybrid.
 
 A focus request the platform muted is not retried: on the web the user's tap on the field's transparent overlay focuses it natively and raises the soft keyboard, which is the expected mobile interaction.
 

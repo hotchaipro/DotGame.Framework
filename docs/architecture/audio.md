@@ -110,7 +110,7 @@ no game-thread work per frame beyond what each platform's update does.
 
 On the web, fades can't be polled: Web Audio schedules gain changes ahead of time. Each control is a
 `GainNode`, connected to its parent's, and
-[`VolumeControlStrategy`](../../platform/webgl/Audio/VolumeControlStrategy.cs) samples the curve in
+[`VolumeControlStrategy`](../../platform/web/Audio/VolumeControlStrategy.cs) samples the curve in
 managed code (128 points) and schedules it with `setValueCurveAtTime`, starting from the gain the node
 has at that moment. A game's own `FadeCurve` therefore works in the browser too.
 
@@ -357,9 +357,9 @@ notification, so the game thread never queries the session.
 ## Web
 
 The browser does the audio work in its own process, so nothing the game thread does waits on it.
-[`audio.js`](../../platform/webgl/wwwroot/_dotgame/audio.js) owns one `AudioContext`; the managed
-strategies in [`platform/webgl/Audio`](../../platform/webgl/Audio) hold opaque handles to its objects
-through [`AudioBindings`](../../platform/webgl/Audio/AudioBindings.cs).
+[`audio.js`](../../platform/web/wwwroot/_dotgame/audio.js) owns one `AudioContext`; the managed
+strategies in [`platform/web/Audio`](../../platform/web/Audio) hold opaque handles to its objects
+through [`AudioBindings`](../../platform/web/Audio/AudioBindings.cs).
 
 - **Sounds** are decoded by `decodeAudioData` into an `AudioBuffer`, shared by every voice, and
   resampled once at load if it isn't at the context's rate, so a play never pays for resampling.
@@ -372,9 +372,9 @@ through [`AudioBindings`](../../platform/webgl/Audio/AudioBindings.cs).
   change of looping read the position from) is kept in the rate's own terms and moved when the rate
   changes, so the position stays where it was.
 - **Music** streams through Web Audio alone: a worker
-  ([`music-worker.js`](../../platform/webgl/wwwroot/_dotgame/music-worker.js)) fetches the Ogg file,
+  ([`music-worker.js`](../../platform/web/wwwroot/_dotgame/music-worker.js)) fetches the Ogg file,
   demuxes it and decodes it with WebCodecs' `AudioDecoder`, applying the range and loop policy, and an
-  `AudioWorkletProcessor` ([`music-processor.js`](../../platform/webgl/wwwroot/_dotgame/music-processor.js))
+  `AudioWorkletProcessor` ([`music-processor.js`](../../platform/web/wwwroot/_dotgame/music-processor.js))
   plays the frames. The page's main thread only relays decoded buffers, transferred without copies, and
   the worker keeps a bounded window decoded, so a whole track is never held as PCM. Nothing is fetched
   before prepare or play. A browser without WebCodecs' Opus decoder, `AudioWorklet` or `Worker` plays no

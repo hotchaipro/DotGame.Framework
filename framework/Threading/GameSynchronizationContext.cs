@@ -277,7 +277,7 @@ internal sealed class GameSynchronizationContext : SynchronizationContext
 
     /// <summary>
     /// Called after work is posted, so a platform can see that it's drained soon even when
-    /// no frame is coming. The WebGL engine sets it while starting, when a hidden page gets
+    /// no frame is coming. The web engine sets it while starting, when a hidden page gets
     /// no animation frames, and clears it once the game has started. Called on the posting
     /// thread.
     /// </summary>
@@ -287,7 +287,7 @@ internal sealed class GameSynchronizationContext : SynchronizationContext
     /// Reports the display refresh rate the adaptive continuation pump should
     /// tune against. Each engine calls this with its platform-specific frame
     /// rate (e.g. the Android display refresh rate, the iOS preferred frames
-    /// per second, the desktop monitor refresh, or the WebGL loop cadence);
+    /// per second, the desktop monitor refresh, or the web loop cadence);
     /// non-positive or implausible values fall back to a 60 FPS target. Must
     /// be called on the game thread.
     /// </summary>

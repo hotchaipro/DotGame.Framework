@@ -2,7 +2,7 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <!--
         Code the platform implementations share, compiled into each platform project that imports
-        this (desktop, Android, iOS, WebGL), rather than into the framework: the framework assembly holds
+        this (desktop, Android, iOS, web), rather than into the framework: the framework assembly holds
         the public API and the strategies the platforms implement, and this is neither. Internal to
         each platform assembly.
     -->

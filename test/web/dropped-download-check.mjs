@@ -7,7 +7,7 @@
 //
 // Serves a web publish itself, cutting the runtime wasm's connection partway through its body:
 //   node test/web/dropped-download-check.mjs <publish folder> [scripts folder]
-// The publish folder is `dotnet publish sample/webgl -c Release -o <folder>`'s output. A scripts
+// The publish folder is `dotnet publish sample/web -c Release -o <folder>`'s output. A scripts
 // folder serves its _dotgame/*.js in place of the publish's (to run an earlier version's against the
 // same publish). Exits nonzero if a check fails.
 import { createServer } from 'node:http';

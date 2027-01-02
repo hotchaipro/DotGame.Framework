@@ -77,7 +77,7 @@ internal static class Program
                            Android's drawables and splash theme, iOS's storyboard and images,
                            desktop's KTX2 or the web's WebP images, and optionally the code that
                            registers it with the framework.
-                             --platform <android|ios|desktop|webgl> --output-dir <dir>
+                             --platform <android|ios|desktop|web> --output-dir <dir>
                              --logo <file> --background <#rrggbb>   [--logo-size <dp>]   (default 160)
                              [--branding <file>] [--branding-width <dp>]
                              [--cs-output <file>]

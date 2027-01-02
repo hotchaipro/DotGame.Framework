@@ -14,7 +14,7 @@
 
     <ItemGroup>
         <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-            <_Parameter1>DotGame.Framework.WebGL</_Parameter1>
+            <_Parameter1>DotGame.Framework.Web</_Parameter1>
         </AssemblyAttribute>
         <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
             <_Parameter1>DotGame.Framework.Desktop</_Parameter1>

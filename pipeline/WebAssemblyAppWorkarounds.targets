@@ -8,7 +8,7 @@
         references other WebAssembly SDK library projects; nothing here
         is tied to a specific framework or game.
 
-        Imported automatically by ContentPipeline.webgl.targets.
+        Imported automatically by ContentPipeline.web.targets.
 
         Targets defined here:
 

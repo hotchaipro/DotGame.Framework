@@ -9,7 +9,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const modules = join(root, 'platform', 'webgl', 'wwwroot', '_dotgame');
+const modules = join(root, 'platform', 'web', 'wwwroot', '_dotgame');
 
 function importGraph(name, found = new Set()) {
     if (found.has(name)) {
@@ -26,7 +26,7 @@ function importGraph(name, found = new Set()) {
 }
 
 test("the page's module preloads are main.js's import graph", () => {
-    const targets = readFileSync(join(root, 'pipeline', 'ContentPipeline.webgl.targets'), 'utf8');
+    const targets = readFileSync(join(root, 'pipeline', 'ContentPipeline.web.targets'), 'utf8');
     const listed = /<WebStartupModule Include="([^"]+)"/.exec(targets)[1]
         .split(';')
         .map(path => path.replace('_dotgame/', ''));
