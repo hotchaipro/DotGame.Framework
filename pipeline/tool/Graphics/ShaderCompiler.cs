@@ -87,7 +87,10 @@ internal sealed partial class ShaderCompiler
         {
             this.CompileSpirV(inputFile, ShaderStage.Vertex, vertexEntry!, vertexSpv);
         }
-        this.CompileSpirV(inputFile, ShaderStage.Fragment, fragmentEntry, fragmentSpv);
+        string reflection = Path.Combine(intermediateDir, $"{baseName}.reflection.json");
+        this.CompileSpirV(inputFile, ShaderStage.Fragment, fragmentEntry, fragmentSpv, reflection);
+        string parameters = ShaderParameterList.FromReflection(File.ReadAllText(reflection));
+        File.Delete(reflection);
 
         if (types.HasFlag(ShaderTypes.Msl))
         {
@@ -95,7 +98,7 @@ internal sealed partial class ShaderCompiler
             {
                 this.CompileMsl(vertexSpv, Path.Combine(outputDir, $"{baseName}.vert.msl"), "vertex", inputFile);
             }
-            this.CompileMsl(fragmentSpv, Path.Combine(outputDir, $"{baseName}.frag.msl"), "fragment", inputFile);
+            this.CompileMsl(fragmentSpv, Path.Combine(outputDir, $"{baseName}.frag.msl"), "fragment", inputFile, parameters);
         }
 
         if (types.HasFlag(ShaderTypes.Dxil))
@@ -105,16 +108,17 @@ internal sealed partial class ShaderCompiler
 
         if (types.HasFlag(ShaderTypes.Glsl))
         {
-            this.CompileGlsl(inputFile, outputDir, baseName, intermediateDir, hasVertex, vertexSpv, fragmentSpv);
+            this.CompileGlsl(inputFile, outputDir, baseName, intermediateDir, hasVertex, vertexSpv, fragmentSpv, parameters);
         }
     }
 
-    private void CompileSpirV(string inputFile, ShaderStage stage, string entryPoint, string spvFile)
+    private void CompileSpirV(string inputFile, ShaderStage stage, string entryPoint, string spvFile, string? reflectionFile = null)
     {
         string stageName = stage == ShaderStage.Vertex ? "vertex" : "fragment";
         // SPIR-V 1.3: SDL creates a Vulkan 1.1 device, which accepts SPIR-V up to 1.3. slangc's own
         // default is newer (1.5), which the Vulkan validation layers reject and a driver may too.
-        ExternalProcess.Run(this.SlangC, [inputFile, "-target", "spirv", "-profile", "spirv_1_3", "-stage", stageName, "-entry", entryPoint, "-no-mangle", "-o", spvFile],
+        string[] reflection = reflectionFile is null ? [] : ["-reflection-json", reflectionFile];
+        ExternalProcess.Run(this.SlangC, [inputFile, "-target", "spirv", "-profile", "spirv_1_3", "-stage", stageName, "-entry", entryPoint, "-no-mangle", .. reflection, "-o", spvFile],
             $"slangc compiling the {stageName} stage of '{inputFile}'");
         SpirvDescriptorRemapper.Remap(spvFile, stage);
     }
@@ -122,14 +126,15 @@ internal sealed partial class ShaderCompiler
     /// <summary>
     /// Cross-compiles one stage to MSL. spirv-cross writes text files with the machine's line
     /// endings (CRLF on Windows), so the file is rewritten with LF: the same bytes on every machine.
+    /// The pixel shader's starts with <paramref name="parameters"/>, the line that lists them.
     /// </summary>
-    private void CompileMsl(string spvFile, string mslFile, string stageName, string inputFile)
+    private void CompileMsl(string spvFile, string mslFile, string stageName, string inputFile, string parameters = "")
     {
         this.CrossCompile(["--msl", "--msl-version", "20100", spvFile, "--output", mslFile], $"{stageName} SPIR-V to MSL", inputFile);
         string msl = File.ReadAllText(mslFile);
-        if (msl.Contains('\r', StringComparison.Ordinal))
+        if (parameters.Length > 0 || msl.Contains('\r', StringComparison.Ordinal))
         {
-            File.WriteAllText(mslFile, msl.Replace("\r\n", "\n", StringComparison.Ordinal));
+            File.WriteAllText(mslFile, parameters + msl.Replace("\r\n", "\n", StringComparison.Ordinal));
         }
     }
 
@@ -208,9 +213,10 @@ internal sealed partial class ShaderCompiler
 
     /// <summary>
     /// Cross-compiles SPIR-V to GLSL ES 300 and combines the stages into one file
-    /// with #ifdef VERTEX / #ifdef FRAGMENT sections.
+    /// with #ifdef VERTEX / #ifdef FRAGMENT sections, after <paramref name="parameters"/>, the line
+    /// that lists the shader's parameters.
     /// </summary>
-    private void CompileGlsl(string inputFile, string outputDir, string baseName, string intermediateDir, bool hasVertex, string vertexSpv, string fragmentSpv)
+    private void CompileGlsl(string inputFile, string outputDir, string baseName, string intermediateDir, bool hasVertex, string vertexSpv, string fragmentSpv, string parameters)
     {
         // The varyings (location 0 = Color, location 1 = TextureCoordinate, location 2 =
         // ShaderData) are given the same names in both stages so they link.
@@ -235,7 +241,7 @@ internal sealed partial class ShaderCompiler
             ? $"#ifdef VERTEX\n{ReadGlsl(vertexGlsl)}\n\n#endif\n#ifdef FRAGMENT\n{fragmentSource}\n\n#endif\n"
             // A fragment-only shader is paired with the sprite batch's vertex shader at runtime.
             : $"#ifdef FRAGMENT\n{fragmentSource}\n\n#endif\n";
-        File.WriteAllText(Path.Combine(outputDir, $"{baseName}.glsl"), output);
+        File.WriteAllText(Path.Combine(outputDir, $"{baseName}.glsl"), parameters + output);
     }
 
     private static string ReadGlsl(string path) =>

@@ -98,7 +98,7 @@ public sealed class AllocationTests : IDisposable
         var graphics = new GraphicsService(CreateServices().Graphics);
         using var batch = graphics.CreateSpriteBatch();
         var target = new RenderTexture(new Strategy<ITextureStrategy>(new SizedTexture()));
-        var shader = new Shader(new Strategy<IShaderStrategy>(new ScopeShader()));
+        var shader = new Shader(new Strategy<IShaderStrategy>(new ScopeShader()), ShaderParameterSet.Parse("// Parameters:", "test"));
 
         for (int i = 0; i < WarmUpFrames; i++)
         {

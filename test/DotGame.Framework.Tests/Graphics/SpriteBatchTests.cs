@@ -328,7 +328,7 @@ public sealed class SpriteBatchTests : IDisposable
 
     private static Shader NewShader()
     {
-        return new Shader(new Strategy<IShaderStrategy>(new FakeShader()));
+        return new Shader(new Strategy<IShaderStrategy>(new FakeShader()), ShaderParameterSet.Parse("// Parameters:", "test"));
     }
 
     private sealed class FakeShader : IShaderStrategy

@@ -29,9 +29,9 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
     public async Task<Shader> LoadAsync(
         string contentKey)
     {
-        var shaderStrategy = await this.LoadShaderStrategy(contentKey).ConfigureAwait(false);
+        var (shaderStrategy, parameters) = await this.LoadShaderStrategy(contentKey).ConfigureAwait(false);
 
-        var shader = new Shader(new Strategy<IShaderStrategy>(shaderStrategy));
+        var shader = new Shader(new Strategy<IShaderStrategy>(shaderStrategy), parameters);
 
         this._trackedShaders.Add((contentKey, new WeakReference<Shader>(shader)));
 
@@ -40,7 +40,7 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
 
     internal async Task ReloadAll()
     {
-        var reloadEntries = new List<(WeakReference<Shader> WeakRef, ShaderStrategy OldStrategy, Task<ShaderStrategy> LoadTask)>();
+        var reloadEntries = new List<(WeakReference<Shader> WeakRef, ShaderStrategy OldStrategy, Task<(ShaderStrategy Strategy, ShaderParameterSet Parameters)> LoadTask)>();
 
         for (int i = this._trackedShaders.Count - 1; i >= 0; i--)
         {
@@ -70,7 +70,7 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
         // Apply results
         foreach (var (weakRef, oldStrategy, loadTask) in reloadEntries)
         {
-            var newStrategy = loadTask.Result;
+            var newStrategy = loadTask.Result.Strategy;
 
             if (weakRef.TryGetTarget(out var shader) && !shader.IsDisposed)
             {
@@ -84,7 +84,7 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
         }
     }
 
-    private async Task<ShaderStrategy> LoadShaderStrategy(
+    private async Task<(ShaderStrategy Strategy, ShaderParameterSet Parameters)> LoadShaderStrategy(
         string contentKey)
     {
         // Resolve the logical content key (no codec extension) to the
@@ -95,6 +95,8 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
         var url = this._contentService.GetVersionedUrl(resolvedPath);
 
         string shaderSource = await WebGLBindings.LoadShaderSource(url).ConfigureAwait(false);
+
+        var parameters = ShaderParameterSet.Parse(shaderSource, contentKey);
 
         // Parse vertex and fragment shaders from the source
         string vertexShaderSource = ExtractShaderSection(shaderSource, "VERTEX")
@@ -114,7 +116,7 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
             {
                 var jsShader = WebGLBindings.CompileShaderProgram(glContext, vertexShaderSource, fragmentShaderSource);
 
-                return new ShaderStrategy(jsShader, this._graphicsService);
+                return (new ShaderStrategy(jsShader, this._graphicsService), parameters);
             }
             catch (System.Runtime.InteropServices.JavaScript.JSException) when (WebGLBindings.IsContextLost(glContext))
             {

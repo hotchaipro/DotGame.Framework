@@ -73,6 +73,18 @@ protected override void OnDraw()
 }
 ```
 
+A parameter is a `uniform` at the top level of the shader, and both its name and its type are checked,
+the same on every platform:
+
+- `GetParameter` throws an `ArgumentException` for a name the shader doesn't declare. Case matters.
+- `SetValue` takes a `float`, `int`, `Vector2` or `Vector4`, for a parameter declared as `float`, `int`,
+  `float2` or `float4`, and throws an `InvalidOperationException` for any other. Nothing is converted:
+  `SetValue(1)` passes an `int`, so a `float` parameter needs `SetValue(1f)`.
+- A parameter the shader declares but doesn't use can be set, and does nothing. So you can comment out
+  the code that uses one without touching the game's.
+
+Setting a value costs nothing extra for this, and allocates nothing.
+
 Scopes nest, and cost nothing until a sprite needs the change. Sprites either
 side of a change can't share a draw, as with a change of texture.
 

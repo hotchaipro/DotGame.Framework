@@ -348,7 +348,7 @@ public sealed class DrawingStateRulesTests
     public void ABatchUsingATarget_DrawsToItClean_AndComesBackAsItWas()
     {
         var transform = Matrix3x2.CreateScale(2f);
-        var shader = new Shader(new Strategy<IShaderStrategy>(new FakeShader()));
+        var shader = new Shader(new Strategy<IShaderStrategy>(new FakeShader()), ShaderParameterSet.Parse("// Parameters:", "test"));
         using var batch = this._batch.Begin(new SpriteBatchSettings { Transform = transform, Blend = BlendMode.Additive });
         using var outerShader = this._batch.UseShader(shader);
 

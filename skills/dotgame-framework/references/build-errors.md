@@ -44,6 +44,9 @@ Find the message or code below. Content pipeline messages name the item or file 
 
 | Symptom | Cause and fix |
 |---|---|
+| "The shader has no parameter named ..." (`ArgumentException`) | `GetParameter` got a name the shader's source doesn't declare as a `uniform`. The message lists the ones it does; case matters. |
+| "The shader declares the parameter ... as ..., and the value given is ..." (`InvalidOperationException`) | `SetValue` got a value of another type, often `SetValue(1)` for a `float`: pass `1f`. |
+| "The shader ... doesn't list its parameters" (`InvalidDataException`) | The compiled shader is from an older content pipeline. Rebuild the content, or update the package it came in to match the framework. |
 | "No content loader is registered for ..." | Your own types need `Content.RegisterLoader`; a library's types need the call that registers its loaders, in `OnInitialize` or `OnStart`. |
 | "Content key ... is already loaded as X and cannot be loaded as Y" | One key, one type. Load it with the type it was first loaded as, or use a different key. |
 | A content key isn't found | Use the path under `Content/` with no extension (data files keep it). Check the item's `Link` and the output folder. A stale key from a removed asset only fails at load time. |

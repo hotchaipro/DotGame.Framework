@@ -16,6 +16,8 @@ Represents a handle to a shader uniform parameter.
 
 Obtain instances via [`Shader.GetParameter`](Shader.md#getparameter).
 
+Each `SetValue` sets one type of parameter, `float`, `int`, `float2` or `float4`, and nothing is converted: `SetValue(1)` passes an `int`, so a `float` parameter needs `SetValue(1f)`. A parameter of any other type can't be set.
+
 ## Methods
 
 ### SetValue
@@ -24,22 +26,30 @@ Obtain instances via [`Shader.GetParameter`](Shader.md#getparameter).
 public void SetValue(float value)
 ```
 
-Sets the parameter, for everything drawn from now on.
+Sets a `float` parameter, for everything drawn from now on.
+
+**Throws `InvalidOperationException`:** The shader declares the parameter with another type.
 
 ```csharp
 public void SetValue(int value)
 ```
 
-Sets the parameter, for everything drawn from now on.
+Sets an `int` parameter, for everything drawn from now on.
+
+**Throws `InvalidOperationException`:** The shader declares the parameter with another type.
 
 ```csharp
 public void SetValue(Vector2 value)
 ```
 
-Sets the parameter, for everything drawn from now on.
+Sets a `float2` parameter, for everything drawn from now on.
+
+**Throws `InvalidOperationException`:** The shader declares the parameter with another type.
 
 ```csharp
 public void SetValue(Vector4 value)
 ```
 
-Sets the parameter, for everything drawn from now on.
+Sets a `float4` parameter, for everything drawn from now on.
+
+**Throws `InvalidOperationException`:** The shader declares the parameter with another type.

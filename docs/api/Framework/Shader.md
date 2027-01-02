@@ -32,12 +32,16 @@ public ShaderParameter GetParameter(string name)
 
 Types: [`ShaderParameter`](ShaderParameter.md)
 
-Gets a handle to a named shader uniform parameter.
+Gets a handle to one of the parameters the shader declares: a `uniform` in its source.
 
 | Parameter | |
 |---|---|
-| `name` | The name of the uniform parameter in the shader source. |
+| `name` | The parameter's name in the shader's source. Case matters. |
 
 **Returns:** A [`ShaderParameter`](ShaderParameter.md) handle that can be used to set the parameter value.
 
+**Throws `ArgumentException`:** The shader doesn't declare a parameter with this name.
+
 The returned [`ShaderParameter`](ShaderParameter.md) is a lightweight handle and does not own resources independently. Its lifetime is tied to this `Shader` instance; disposing the shader invalidates all associated parameter handles.
+
+A parameter that's declared but that the shader never uses is fine: setting it does nothing.

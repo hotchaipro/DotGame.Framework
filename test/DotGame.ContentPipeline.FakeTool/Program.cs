@@ -30,7 +30,7 @@ namespace DotGame.ContentPipeline.FakeTool;
 /// writes the primary output first, <c>hang</c> writes half an output and then waits to be
 /// killed. <c>text.&lt;name&gt;=path</c> makes a tool write that file's text to an output named
 /// <c>name</c> (spirv-cross), and <c>spirv.&lt;name&gt;=path</c> makes slangc write that file's
-/// bytes. <c>duration.&lt;file name&gt;=seconds</c> sets those durations (1.5 by default): of the
+/// bytes. <c>reflection=path</c> is the reflection JSON slangc writes, when asked for it. <c>duration.&lt;file name&gt;=seconds</c> sets those durations (1.5 by default): of the
 /// input for ffmpeg, of the output for <c>music</c>; one that isn't a number makes a file that
 /// isn't audio. <c>copy.ffmpeg=1</c> makes an ffmpeg encode copy its input to its output, so a
 /// test can read what the build tool handed the encoder. Every
@@ -101,6 +101,11 @@ internal static class Program
                 return WriteShader(args, input, failure);
             case "slangc":
                 WriteSpirV(output!, config);
+                if (Option(args, "-reflection-json") is { } reflection)
+                {
+                    File.WriteAllText(reflection, config.TryGetValue("reflection", out string? path) ? File.ReadAllText(path) : "{ \"parameters\": [] }");
+                }
+
                 return 0;
             case "spirv2dxil":
                 WriteDxil(output!, Describe(kind, input, args));

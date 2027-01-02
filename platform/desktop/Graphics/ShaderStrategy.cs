@@ -18,7 +18,7 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
     private readonly bool _ownsVertexShader;
     private readonly uint _fragmentUniformBufferCount;
     private readonly Dictionary<string, uint> _uniformLayout;
-    private readonly Dictionary<string, ShaderParameterStrategy> _cachedParameters = new();
+    private readonly Dictionary<string, IShaderParameterStrategy> _cachedParameters = new();
     private byte[] _uniforms = new byte[64];
     private int _uniformSize;
 
@@ -122,13 +122,10 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
     {
         if (!this._cachedParameters.TryGetValue(name, out var parameter))
         {
-            if (!this._uniformLayout.TryGetValue(name, out uint byteOffset))
-            {
-                throw new InvalidOperationException(
-                    $"Shader parameter '{name}' not found in reflected uniform layout.");
-            }
-
-            parameter = new ShaderParameterStrategy(this, name, byteOffset);
+            // NOTE: The shader declares it, as Shader checks: one not in the layout was removed as unused
+            parameter = this._uniformLayout.TryGetValue(name, out uint byteOffset)
+                ? new ShaderParameterStrategy(this, name, byteOffset)
+                : new UnusedShaderParameterStrategy();
             this._cachedParameters.Add(name, parameter);
         }
 
