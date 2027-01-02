@@ -36,7 +36,7 @@
         property in the consuming project before importing this file.
 
         Tool paths are resolved by ExternalTools.props.  Override individual
-        tool locations by setting AstcEncExe, SlangCExe, or SpirvCrossExe
+        tool locations by setting DotGameAstcEncExe, DotGameSlangCExe, or DotGameSpirvCrossExe
         before import.
     -->
 
@@ -181,8 +181,8 @@
                     DependsOnTargets="BuildContent;_ValidateContentPipeline"
                     Condition="'$(AppBundleDir)' != ''">
         <ItemGroup>
-            <_ContentPipelineBundleOutput Include="$(ContentOutputDir)**\*.*"
-                                                                        Exclude="$(ContentOutputDir)**\*.spv" />
+            <_ContentPipelineBundleOutput Include="$(DotGameContentOutputDir)**\*.*"
+                                                                        Exclude="$(DotGameContentOutputDir)**\*.spv" />
         </ItemGroup>
         <Copy Condition="'@(_ContentPipelineBundleOutput)' != ''"
                     SourceFiles="@(_ContentPipelineBundleOutput)"
@@ -220,14 +220,14 @@
         or re-encoded to a different extension was never in any clean list.
 
         Runs BEFORE _CleanContent because the directory names are derived from
-        $(ContentOutputDir), which _CleanContent deletes.
+        $(DotGameContentOutputDir), which _CleanContent deletes.
     -->
     <Target Name="_CleanContentFromAppBundle"
                     BeforeTargets="_CleanContent"
                     DependsOnTargets="_ValidateContentPipeline"
-                    Condition="'$(AppBundleDir)' != '' and Exists('$(ContentOutputDir)')">
+                    Condition="'$(AppBundleDir)' != '' and Exists('$(DotGameContentOutputDir)')">
         <ItemGroup>
-            <_ContentPipelineBundleStagedDir Include="$([System.IO.Directory]::GetDirectories('$(ContentOutputDir)'))" />
+            <_ContentPipelineBundleStagedDir Include="$([System.IO.Directory]::GetDirectories('$(DotGameContentOutputDir)'))" />
         </ItemGroup>
         <RemoveDir Condition="'@(_ContentPipelineBundleStagedDir)' != ''"
                               Directories="@(_ContentPipelineBundleStagedDir->'$(AppBundleDir)/%(Filename)%(Extension)')" />

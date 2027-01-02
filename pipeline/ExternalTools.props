@@ -12,20 +12,20 @@
 
         Overridable properties (raw executable path):
 
-            AstcEncExe         Path to Arm's astcenc ASTC encoder.
-            SlangCExe          Path to the slangc compiler.
-            SpirvCrossExe      Path to the spirv-cross tool.
-            Spirv2DxilExe      Path to Mesa's spirv2dxil (SPIR-V to DXIL).
+            DotGameAstcEncExe         Path to Arm's astcenc ASTC encoder.
+            DotGameSlangCExe          Path to the slangc compiler.
+            DotGameSpirvCrossExe      Path to the spirv-cross tool.
+            DotGameSpirv2DxilExe      Path to Mesa's spirv2dxil (SPIR-V to DXIL).
 
         Pre-quoted properties for use in command templates:
 
-            AstcEncPath        "$(AstcEncExe)"  – use in Exec commands.
-            SlangCPath         "$(SlangCExe)"  – use in Exec commands.
-            SpirvCrossPath     "$(SpirvCrossExe)"  – use in Exec commands.
-            Spirv2DxilPath     "$(Spirv2DxilExe)"  – use in Exec commands.
+            AstcEncPath        "$(DotGameAstcEncExe)"  – use in Exec commands.
+            SlangCPath         "$(DotGameSlangCExe)"  – use in Exec commands.
+            SpirvCrossPath     "$(DotGameSpirvCrossExe)"  – use in Exec commands.
+            Spirv2DxilPath     "$(DotGameSpirv2DxilExe)"  – use in Exec commands.
 
         Set the *Exe properties in Directory.Build.props, environment
-        variables, or on the command line (e.g. -p:AstcEncExe=…).
+        variables, or on the command line (e.g. -p:DotGameAstcEncExe=…).
     -->
 
     <PropertyGroup Condition="'$(_ExternalToolsImported)' != 'true'">
@@ -44,10 +44,10 @@
                   invariant across instruction sets), so machines share cache entries.
                   The install scripts put the release on PATH.
         -->
-        <AstcEncExe Condition="'$(AstcEncExe)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">astcenc</AstcEncExe>
-        <AstcEncExe Condition="'$(AstcEncExe)' == '' and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">astcenc-neon$(_ExeExt)</AstcEncExe>
-        <AstcEncExe Condition="'$(AstcEncExe)' == ''">astcenc-avx2$(_ExeExt)</AstcEncExe>
-        <AstcEncPath>&quot;$(AstcEncExe)&quot;</AstcEncPath>
+        <DotGameAstcEncExe Condition="'$(DotGameAstcEncExe)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">astcenc</DotGameAstcEncExe>
+        <DotGameAstcEncExe Condition="'$(DotGameAstcEncExe)' == '' and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">astcenc-neon$(_ExeExt)</DotGameAstcEncExe>
+        <DotGameAstcEncExe Condition="'$(DotGameAstcEncExe)' == ''">astcenc-avx2$(_ExeExt)</DotGameAstcEncExe>
+        <AstcEncPath>&quot;$(DotGameAstcEncExe)&quot;</AstcEncPath>
 
         <!-- ── Vulkan SDK tools ── -->
         <!-- Auto-detect from VULKAN_SDK environment variable (the SDK uses Bin on Windows, bin on macOS and Linux) -->
@@ -55,14 +55,14 @@
         <_VulkanSdkBinDir Condition="'$(VULKAN_SDK)' != '' and '$(_VulkanSdkBinDir)' == ''">$(VULKAN_SDK)/bin</_VulkanSdkBinDir>
 
         <!-- slangc -->
-        <SlangCExe Condition="'$(SlangCExe)' == '' and '$(_VulkanSdkBinDir)' != ''">$(_VulkanSdkBinDir)/slangc$(_ExeExt)</SlangCExe>
-        <SlangCExe Condition="'$(SlangCExe)' == ''">slangc$(_ExeExt)</SlangCExe>
-        <SlangCPath>&quot;$(SlangCExe)&quot;</SlangCPath>
+        <DotGameSlangCExe Condition="'$(DotGameSlangCExe)' == '' and '$(_VulkanSdkBinDir)' != ''">$(_VulkanSdkBinDir)/slangc$(_ExeExt)</DotGameSlangCExe>
+        <DotGameSlangCExe Condition="'$(DotGameSlangCExe)' == ''">slangc$(_ExeExt)</DotGameSlangCExe>
+        <SlangCPath>&quot;$(DotGameSlangCExe)&quot;</SlangCPath>
 
         <!-- spirv-cross -->
-        <SpirvCrossExe Condition="'$(SpirvCrossExe)' == '' and '$(_VulkanSdkBinDir)' != ''">$(_VulkanSdkBinDir)/spirv-cross$(_ExeExt)</SpirvCrossExe>
-        <SpirvCrossExe Condition="'$(SpirvCrossExe)' == ''">spirv-cross$(_ExeExt)</SpirvCrossExe>
-        <SpirvCrossPath>&quot;$(SpirvCrossExe)&quot;</SpirvCrossPath>
+        <DotGameSpirvCrossExe Condition="'$(DotGameSpirvCrossExe)' == '' and '$(_VulkanSdkBinDir)' != ''">$(_VulkanSdkBinDir)/spirv-cross$(_ExeExt)</DotGameSpirvCrossExe>
+        <DotGameSpirvCrossExe Condition="'$(DotGameSpirvCrossExe)' == ''">spirv-cross$(_ExeExt)</DotGameSpirvCrossExe>
+        <SpirvCrossPath>&quot;$(DotGameSpirvCrossExe)&quot;</SpirvCrossPath>
 
         <!-- ── spirv2dxil (Mesa, MIT) ──
                   Converts SPIR-V to DXIL for D3D12; the build tool then signs it with
@@ -75,8 +75,8 @@
         <_Spirv2DxilOS Condition="'$(_Spirv2DxilOS)' == ''">linux</_Spirv2DxilOS>
         <_Spirv2DxilArch>x64</_Spirv2DxilArch>
         <_Spirv2DxilArch Condition="'$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">arm64</_Spirv2DxilArch>
-        <Spirv2DxilExe Condition="'$(Spirv2DxilExe)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../native/spirv2dxil/$(_Spirv2DxilOS)-$(_Spirv2DxilArch)/spirv2dxil$(_ExeExt)'))</Spirv2DxilExe>
-        <Spirv2DxilPath>&quot;$(Spirv2DxilExe)&quot;</Spirv2DxilPath>
+        <DotGameSpirv2DxilExe Condition="'$(DotGameSpirv2DxilExe)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../native/spirv2dxil/$(_Spirv2DxilOS)-$(_Spirv2DxilArch)/spirv2dxil$(_ExeExt)'))</DotGameSpirv2DxilExe>
+        <Spirv2DxilPath>&quot;$(DotGameSpirv2DxilExe)&quot;</Spirv2DxilPath>
     </PropertyGroup>
 
     <!-- The content pipeline build tool that runs the external tools above. -->

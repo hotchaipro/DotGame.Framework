@@ -23,7 +23,7 @@
         in the consuming project before importing this file.
 
         Tool paths are resolved by ExternalTools.props.  Override individual
-        tool locations by setting AstcEncExe, SlangCExe, or SpirvCrossExe
+        tool locations by setting DotGameAstcEncExe, DotGameSlangCExe, or DotGameSpirvCrossExe
         before import.
     -->
 
@@ -131,12 +131,12 @@
     <!--
         The launch screen: drawables, colors and the DotGame.LaunchScreen theme, which the game's
         activity theme inherits (parent="DotGame.LaunchScreen"). Its own parent is
-        $(LaunchScreenAndroidThemeParent).
+        $(DotGameLaunchScreenAndroidThemeParent).
     -->
     <PropertyGroup>
         <LaunchScreenPlatform>android</LaunchScreenPlatform>
-        <LaunchScreenAndroidThemeParent Condition="'$(LaunchScreenAndroidThemeParent)' == ''">@android:style/Theme</LaunchScreenAndroidThemeParent>
-        <LaunchScreenPlatformArguments>--android-theme-parent &quot;$(LaunchScreenAndroidThemeParent)&quot;</LaunchScreenPlatformArguments>
+        <DotGameLaunchScreenAndroidThemeParent Condition="'$(DotGameLaunchScreenAndroidThemeParent)' == ''">@android:style/Theme</DotGameLaunchScreenAndroidThemeParent>
+        <LaunchScreenPlatformArguments>--android-theme-parent &quot;$(DotGameLaunchScreenAndroidThemeParent)&quot;</LaunchScreenPlatformArguments>
     </PropertyGroup>
 
     <!-- Import the shared content pipeline infrastructure -->
@@ -178,7 +178,7 @@
                     DependsOnTargets="BuildContent"
                     BeforeTargets="_GenerateAndroidAssetsDir;_UpdateAndroidAssetsCache;_GeneratePackageManagerJava;BeforeBuild">
         <ItemGroup>
-            <_ContentPipelineAndroidAsset Include="$(ContentOutputDir)**\*.*" />
+            <_ContentPipelineAndroidAsset Include="$(DotGameContentOutputDir)**\*.*" />
             <AndroidAsset Include="@(_ContentPipelineAndroidAsset)">
                 <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
             </AndroidAsset>

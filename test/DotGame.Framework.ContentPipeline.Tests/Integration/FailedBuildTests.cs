@@ -90,6 +90,23 @@ public sealed class FailedBuildTests
         Assert.Empty(build.Calls);
     }
 
+    [Fact]
+    public void APropertySetByItsOldName_IsIgnoredWithAWarning()
+    {
+        using var project = new ContentProject();
+        project.AddContent("SoundContent", "click", ".wav");
+        project.Properties["ContentCacheEnabled"] = "false";
+        project.Properties["ContentOutputDir"] = "assets/";
+
+        BuildResult build = project.Build().ShouldSucceed();
+
+        Assert.Contains("DGBUILD0003", build.Output, StringComparison.Ordinal);
+        Assert.Contains("set DotGameContentCacheEnabled instead", build.Output, StringComparison.Ordinal);
+        Assert.Contains("set DotGameContentOutputDir instead", build.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("DotGameContentCacheDir instead", build.Output, StringComparison.Ordinal);
+        Assert.Contains("Content/click.flac", project.OutputFiles());
+    }
+
     // What the item's own compression or the default says changes nothing, so it isn't an error
     [Theory]
     [InlineData("SoundContent", "Compression", "Lossless")]

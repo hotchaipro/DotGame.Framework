@@ -18,7 +18,7 @@
         property in the consuming project before importing this file.
 
         Tool paths are resolved by ExternalTools.props.  Override individual
-        tool locations by setting AstcEncExe, SlangCExe, or SpirvCrossExe
+        tool locations by setting DotGameAstcEncExe, DotGameSlangCExe, or DotGameSpirvCrossExe
         before import.
     -->
 
@@ -216,12 +216,12 @@
         "wwwroot\Content\Effects\msdf.slang", so the per-item
         OutputRelativeDir the pipeline computes begins with
         "wwwroot/Content/" and encoded assets land under
-        "$(ContentOutputDir)wwwroot\Content\...".
+        "$(DotGameContentOutputDir)wwwroot\Content\...".
 
         Exactly as with a project's physical wwwroot folder, the "wwwroot"
         segment marks the static web root: it defines where URLs start and
         never appears in them.  Static web assets are therefore registered
-        with "$(ContentOutputDir)wwwroot\" as their content root (see
+        with "$(DotGameContentOutputDir)wwwroot\" as their content root (see
         _ResolveContentPipelineStaticWebAssets below), which publishes them
         to "wwwroot/Content/..." and serves them at "Content/...".
 
@@ -347,7 +347,7 @@
 
     <!--
         Always runs (no Inputs/Outputs) because the fingerprint set depends
-        on the full file contents under ContentOutputDir, and the inline
+        on the full file contents under DotGameContentOutputDir, and the inline
         task short-circuits when the generated source file would be byte-
         for-byte identical.
 
@@ -355,8 +355,8 @@
         asset registration target can reuse them without re-hashing.
 
         Runs AfterTargets="BuildContent" so content from extensions (atlases,
-        sound banks) appended to $(BuildContentDependsOn) by targets
-        imported AFTER this file is also enumerated under $(ContentOutputDir).
+        sound banks) appended to $(DotGameBuildContentDependsOn) by targets
+        imported AFTER this file is also enumerated under $(DotGameContentOutputDir).
     -->
     <Target Name="_BuildContentFingerprints"
                     AfterTargets="BuildContent"
@@ -373,7 +373,7 @@
             "Content/Effects/msdf.glsl".
         -->
         <_GenerateContentFingerprints
-            ContentRoot="$(ContentOutputDir)wwwroot\"
+            ContentRoot="$(DotGameContentOutputDir)wwwroot\"
             BasePath="$(ContentFingerprintsBasePath)"
             OutputCsFile="$(ContentFingerprintsCsFile)"
             CacheFile="$(ContentIntermediateDir)ContentFingerprints.hashes">
@@ -428,7 +428,7 @@
             CandidateAssets="@(_FingerprintedContentAsset)"
             SourceType="Computed"
             SourceId="$(PackageId)"
-            ContentRoot="$(ContentOutputDir)wwwroot\"
+            ContentRoot="$(DotGameContentOutputDir)wwwroot\"
             BasePath="$(StaticWebAssetBasePath)"
             AssetKind="All"
             AssetMode="CurrentProject"
@@ -569,7 +569,7 @@
                                             MainModule="_dotgame/main.js"
                                             PageModules="@(WebPageModule)"
                                             PreloadContent="@(_WebPreloadContent)"
-                                            ContentOutputDir="$(ContentOutputDir)"
+                                            ContentOutputDir="$(DotGameContentOutputDir)"
                                             HasLaunchScreen="$(_WebPageHasLaunchScreen)" />
 
         <!-- The images' fingerprinted URLs, from the content fingerprints -->

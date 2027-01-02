@@ -390,9 +390,9 @@ public sealed class RealToolTests
 
         project.Properties["ContentPipelineBuildTool"] = Path.Combine(AppContext.BaseDirectory, "DotGame.Framework.ContentPipeline.BuildTool.dll");
         project.Properties["FFmpegExe"] = ffmpeg;
-        project.Properties["SlangCExe"] = slangc;
-        project.Properties["SpirvCrossExe"] = spirvCross;
-        project.Properties["Spirv2DxilExe"] = spirv2dxil;
+        project.Properties["DotGameSlangCExe"] = slangc;
+        project.Properties["DotGameSpirvCrossExe"] = spirvCross;
+        project.Properties["DotGameSpirv2DxilExe"] = spirv2dxil;
         string png = Path.Combine(project.ProjectDir, "src", "hero.png");
         project.WriteSource("src/hero.png", "");
         Images.Sample().SavePng(png);

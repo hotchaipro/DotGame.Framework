@@ -10,7 +10,7 @@
         <ApplicationVersion>1</ApplicationVersion>
         <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
         <!-- The theme the launch screen's theme (DotGame.LaunchScreen) derives from -->
-        <LaunchScreenAndroidThemeParent>@android:style/Theme.DeviceDefault.NoActionBar</LaunchScreenAndroidThemeParent>
+        <DotGameLaunchScreenAndroidThemeParent>@android:style/Theme.DeviceDefault.NoActionBar</DotGameLaunchScreenAndroidThemeParent>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">

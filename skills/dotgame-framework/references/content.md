@@ -174,14 +174,15 @@ The template keeps content in a `Content` folder at the game's root, and each he
 
 ## Tools and the content cache
 
-- A game's first build restores the build machine's tool package, `DotGame.Framework.Build.Tools.<rid>` (astcenc, slangc, SPIRV-Cross, spirv2dxil), from the game's package sources. Build machines: win-x64, win-arm64, osx-arm64, linux-x64, linux-arm64. Override a tool with `AstcEncExe`, `SlangCExe`, `SpirvCrossExe`, or `Spirv2DxilExe`; `DotGameRestoreTools=false` uses tools from `PATH`. WebP needs no tool.
-- `ContentBuildParallelism` sets how many items encode at once (default: half the processors).
-- Processed content is cached in `.dotgame/contentcache` at the root of the repository holding the game, shared by every head. The first build writes `.dotgame/.gitignore`. `ContentCacheDir` moves it; `ContentCacheEnabled=false` turns it off.
+- A game's first build restores the build machine's tool package, `DotGame.Framework.Build.Tools.<rid>` (astcenc, slangc, SPIRV-Cross, spirv2dxil), from the game's package sources. Build machines: win-x64, win-arm64, osx-arm64, linux-x64, linux-arm64. Override a tool with `DotGameAstcEncExe`, `DotGameSlangCExe`, `DotGameSpirvCrossExe`, or `DotGameSpirv2DxilExe`; `DotGameRestoreTools=false` uses tools from `PATH`. WebP needs no tool.
+- MSBuild properties a game can set start with `DotGame` (but `EnableDefaultContentItems`), and are listed in the content pipeline guide's "Properties". Item types and their metadata have no prefix. Any other property is internal.
+- `DotGameContentBuildParallelism` sets how many items encode at once (default: half the processors).
+- Processed content is cached in `.dotgame/contentcache` at the root of the repository holding the game, shared by every head. The first build writes `.dotgame/.gitignore`. `DotGameContentCacheDir` moves it; `DotGameContentCacheEnabled=false` turns it off.
 - Maintain it (not during a build):
 
 ```sh
 dotnet build -t:PruneContentCache -tl:off                                    # report size and unused entries
-dotnet build -t:PruneContentCache -tl:off -p:ContentCacheUnusedDays=90 -p:ContentCacheWhatIf=true
+dotnet build -t:PruneContentCache -tl:off -p:DotGameContentCacheUnusedDays=90 -p:DotGameContentCacheWhatIf=true
 dotnet build -t:PurgeContentCache -tl:off                                    # delete it all
 ```
 
@@ -189,4 +190,4 @@ dotnet build -t:PurgeContentCache -tl:off                                    # d
 
 ## Your own content items
 
-A game or package can add an item type: a target added to `BuildContentDependsOn` that writes the files, a `ContentOutputFile` item for each file it writes (relative to `ContentOutputDir`; anything unlisted is pruned as stale), and, to load by key, a `ContentManifestEntry` added in a target with `BeforeTargets="BuildContentManifest"`. The repository's `docs/guide/content-pipeline.md` has the full example.
+A game or package can add an item type: a target added to `DotGameBuildContentDependsOn` that writes the files, a `ContentOutputFile` item for each file it writes (relative to `DotGameContentOutputDir`; anything unlisted is pruned as stale), and, to load by key, a `ContentManifestEntry` added in a target with `BeforeTargets="BuildContentManifest"`. The repository's `docs/guide/content-pipeline.md` has the full example.

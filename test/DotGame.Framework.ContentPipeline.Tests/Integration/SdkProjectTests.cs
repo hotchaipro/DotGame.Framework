@@ -40,7 +40,7 @@ public sealed class SdkProjectTests
                 <TargetFramework>net10.0</TargetFramework>
                 <Nullable>enable</Nullable>
                 <ContentPipelinePlatform>desktop</ContentPipelinePlatform>
-                <ContentCacheDir>{project.CacheDir}</ContentCacheDir>
+                <DotGameContentCacheDir>{project.CacheDir}</DotGameContentCacheDir>
                 <TextureContentLosslessProcessorCommand>{ContentProject.Command("texture").Replace("\"", "&quot;", StringComparison.Ordinal)}</TextureContentLosslessProcessorCommand>
                 <UseSharedCompilation>false</UseSharedCompilation>
               </PropertyGroup>

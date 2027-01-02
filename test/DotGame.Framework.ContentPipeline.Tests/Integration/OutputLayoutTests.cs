@@ -146,14 +146,14 @@ public sealed class OutputLayoutTests
         project.WriteSource("src/first.lvl", "level");
         project.ExtraProjectXml = """
               <PropertyGroup>
-                <BuildContentDependsOn>$(BuildContentDependsOn);BuildLevels</BuildContentDependsOn>
+                <DotGameBuildContentDependsOn>$(DotGameBuildContentDependsOn);BuildLevels</DotGameBuildContentDependsOn>
               </PropertyGroup>
               <ItemGroup>
                 <LevelContent Include="src/first.lvl" />
                 <ContentOutputFile Include="@(LevelContent->'Content\%(Filename).level')" />
               </ItemGroup>
               <Target Name="BuildLevels">
-                <Copy SourceFiles="@(LevelContent)" DestinationFiles="@(LevelContent->'$(ContentOutputDir)Content\%(Filename).level')" />
+                <Copy SourceFiles="@(LevelContent)" DestinationFiles="@(LevelContent->'$(DotGameContentOutputDir)Content\%(Filename).level')" />
               </Target>
               <Target Name="AddLevelManifestEntries" BeforeTargets="BuildContentManifest">
                 <ItemGroup>
@@ -194,7 +194,7 @@ public sealed class OutputLayoutTests
     public void Prune_NeverDeletesAFileThePipelineDidNotWrite()
     {
         using var project = new ContentProject();
-        project.Properties["ContentOutputDir"] = "assets/";
+        project.Properties["DotGameContentOutputDir"] = "assets/";
         project.AddContent("TextureContent", "hero", ".png");
         string mine = project.WriteSource("assets/notes.txt", "a developer's own file");
 
@@ -210,10 +210,10 @@ public sealed class OutputLayoutTests
         project.AddContent("TextureContent", "hero", ".png");
         project.ExtraProjectXml = """
               <PropertyGroup>
-                <BuildContentDependsOn>$(BuildContentDependsOn);WriteCustomContent</BuildContentDependsOn>
+                <DotGameBuildContentDependsOn>$(DotGameBuildContentDependsOn);WriteCustomContent</DotGameBuildContentDependsOn>
               </PropertyGroup>
               <Target Name="WriteCustomContent" DependsOnTargets="_ValidateContentPipeline">
-                <WriteLinesToFile File="$(ContentOutputDir)Content/custom.bin" Lines="mine" Overwrite="true" />
+                <WriteLinesToFile File="$(DotGameContentOutputDir)Content/custom.bin" Lines="mine" Overwrite="true" />
               </Target>
             """;
 
@@ -364,7 +364,7 @@ public sealed class OutputLayoutTests
     public void CacheFolderWithSpaces_Works()
     {
         using var project = new ContentProject();
-        project.Properties["ContentCacheDir"] = Path.Combine(project.Root, "my cache é");
+        project.Properties["DotGameContentCacheDir"] = Path.Combine(project.Root, "my cache é");
         project.AddContent("TextureContent", "hero", ".png");
         project.Build().ShouldSucceed();
 

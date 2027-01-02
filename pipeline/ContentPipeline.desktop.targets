@@ -24,8 +24,8 @@
         property in the consuming project before importing this file.
 
         Tool paths are resolved by ExternalTools.props.  Override individual
-        tool locations by setting SlangCExe, SpirvCrossExe, or
-        Spirv2DxilExe before import.
+        tool locations by setting DotGameSlangCExe, DotGameSpirvCrossExe, or
+        DotGameSpirv2DxilExe before import.
     -->
 
     <Import Project="ExternalTools.props" />
@@ -141,9 +141,9 @@
     -->
     <Target Name="_PublishContent"
                     BeforeTargets="ComputeResolvedFilesToPublishList"
-                    Condition="Exists('$(ContentOutputDir)')">
+                    Condition="Exists('$(DotGameContentOutputDir)')">
         <ItemGroup>
-            <_ContentPipelinePublishOutput Include="$(ContentOutputDir)**\*.*" />
+            <_ContentPipelinePublishOutput Include="$(DotGameContentOutputDir)**\*.*" />
             <ResolvedFileToPublish Include="@(_ContentPipelinePublishOutput)"
                                    RelativePath="%(_ContentPipelinePublishOutput.RecursiveDir)%(_ContentPipelinePublishOutput.Filename)%(_ContentPipelinePublishOutput.Extension)"
                                    CopyToPublishDirectory="PreserveNewest"
