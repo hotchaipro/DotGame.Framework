@@ -174,12 +174,13 @@ internal sealed class MusicStrategy : MusicStrategyBase, IPlayerNodeOwner
     {
         this.ReleaseResources();
 
-        if (this.IsDisposed)
-        {
-            this._fileUrl.Dispose();
-        }
-
         return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    protected override void OnDisposed()
+    {
+        this._fileUrl.Dispose();
     }
 
     private void ReleaseResources()

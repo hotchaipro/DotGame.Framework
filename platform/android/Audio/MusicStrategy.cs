@@ -312,14 +312,14 @@ internal sealed class MusicStrategy : MusicStrategyBase
         this._directBufferAddress = nint.Zero;
         directBuffer?.Dispose();
 
-        if (this.IsDisposed)
-        {
-            // Final teardown: the asset itself is going away.
-            this._renderGate.Dispose();
-            this._renderParked.Dispose();
-        }
-
         return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    protected override void OnDisposed()
+    {
+        this._renderGate.Dispose();
+        this._renderParked.Dispose();
     }
 
     private void ReleaseAudioTrack()

@@ -1,0 +1,6 @@
+<Project>
+
+    <!-- Built as a game is, as the sample is (sample/Directory.Build.props) -->
+    <Import Project="..\..\..\sample\Directory.Build.props" />
+
+</Project>

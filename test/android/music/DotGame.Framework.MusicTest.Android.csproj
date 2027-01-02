@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- A game that plays, stops and unloads music over and over on Android, for test/android/music.sh -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net11.0-android</TargetFramework>
+        <RootNamespace>MusicTest</RootNamespace>
+        <ApplicationId>com.dotgame.framework.musictest</ApplicationId>
+        <ApplicationTitle>DotGame Music Test</ApplicationTitle>
+        <ApplicationVersion>1</ApplicationVersion>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <MusicContent Include="..\..\..\sample\Content\Music\loop.wav">
+            <LinkBase>Content\Music</LinkBase>
+        </MusicContent>
+    </ItemGroup>
+
+</Project>

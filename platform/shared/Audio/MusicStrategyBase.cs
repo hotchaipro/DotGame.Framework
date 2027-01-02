@@ -195,9 +195,24 @@ internal abstract class MusicStrategyBase : IMusicStrategy, IDisposable
     /// <remarks>
     /// Always invoked on the background operation queue, so it may
     /// perform blocking native teardown (stopping a device, joining a
-    /// playback thread, releasing a codec). Must be idempotent.
+    /// playback thread, releasing a codec). Must be idempotent: a stop
+    /// and a disposal each queue one, and <see cref="IsDisposed"/> can
+    /// already be <c>true</c> in the first. What the track keeps for its
+    /// whole life goes in <see cref="OnDisposed"/>.
     /// </remarks>
     protected abstract Task OnReleaseAsync();
+
+    /// <summary>
+    /// Disposes what the track keeps for its whole life, such as its
+    /// synchronization handles.
+    /// </summary>
+    /// <remarks>
+    /// Invoked once, on the background operation queue, after the last
+    /// <see cref="OnReleaseAsync"/>. Nothing else is called after it.
+    /// </remarks>
+    protected virtual void OnDisposed()
+    {
+    }
 
     /// <summary>
     /// Begins rendering from the prepared position. Called on the
@@ -701,13 +716,20 @@ internal abstract class MusicStrategyBase : IMusicStrategy, IDisposable
             // discarded, then always queue the final teardown: platform
             // strategies release their metadata-level resources (native
             // decoders, synchronization handles) there, so it must run
-            // even from the Loaded state.
+            // even from the Loaded state. Nothing is queued after it.
             this._epoch++;
 
-            this._queue.Enqueue(this.OnReleaseAsync, ReleaseFailedTag);
+            this._queue.Enqueue(this.ReleaseAndDisposeAsync, ReleaseFailedTag);
 
             this._state = MusicState.Unloaded;
         }
+    }
+
+    private async Task ReleaseAndDisposeAsync()
+    {
+        await this.OnReleaseAsync().ConfigureAwait(false);
+
+        this.OnDisposed();
     }
 
     #endregion
