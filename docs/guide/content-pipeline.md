@@ -98,8 +98,9 @@ duller than the art did where it was made. The build warns with `IMG0001`.
 
 ## Sounds
 
-`SoundContent` is always lossless, and `Compression="Lossy"` on it is an error. For lossy audio,
-use `MusicContent`.
+`SoundContent` is always lossless, so `Compression="Lossy"`, `LossyQuality` or `LossyFormat` on it is
+an error. For lossy audio, use `MusicContent`, which is always lossy: `Compression="Lossless"` or
+`LosslessFormat` on that is an error.
 
 Lossless sounds are FLAC: the same samples in 45 to 85% of WAV's compressed download, and a quarter of
 its size installed on Android, which stores audio uncompressed. On the web, sounds load after the first frame,

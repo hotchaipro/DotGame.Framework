@@ -22,9 +22,9 @@ Find the message or code below. Content pipeline messages name the item or file 
 | "Content item ... is output to ..., outside wwwroot, so it won't be served" (warning) | A web item's `Link` is its full output path. Start it with `wwwroot\`, or keep the files under `wwwroot`. |
 | `TextureContent` with `GpuCompression='true'` and `Compression='Lossless'` | GPU formats are lossy. Remove `Compression` or set it to `Lossy`. |
 | Invalid `Compression`, `PremultiplyAlpha`, or `GpuCompression` | `Compression` is `Lossless` or `Lossy`; the others `true` or `false`. |
-| `SoundContent` asks for `Compression='Lossy'` | A standalone sound is always lossless. Use `MusicContent` for lossy audio. |
 | `SND0002` | `LosslessFormat` must be `Default`, `FLAC` or `WAV`. |
 | `SND0003` | `LossyFormat` must be `Opus`, `Default`, or left out. |
+| `SND0004` | An audio setting that would have no effect. `SoundContent` is always lossless: no `LossyQuality`, `LossyFormat`, or `Compression` but `Lossless`. `MusicContent` is always lossy: no `LosslessFormat`, or `Compression` but `Lossy`. |
 | `IMG0001` (warning) | The PNG has a non-sRGB color profile, which isn't applied. Export it as sRGB. |
 | `TEX0001`, `SHD0001`, `SND0001` | A texture, shader, or sound failed to process; the message has the tool's output. For shaders, it's usually a Slang compile error. |
 | More than one `LaunchScreen` item; logo or branding not found; no `Background` | One `LaunchScreen` per game, with a real logo path and `Background="#rrggbb"`. |

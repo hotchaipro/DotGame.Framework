@@ -223,8 +223,8 @@
 
         MusicContent metadata:
             LossyQuality         (optional, default 5)  Normalised 1..10 scale.
-                                                      Music is always lossy, so there is no Compression
-                                                      metadata.  The default is lower than the 8 used
+                                                      Music is always lossy, so any Compression but
+                                                      Lossy is an error, and so is LosslessFormat.  The default is lower than the 8 used
                                                       for textures and sound because music is usually
                                                       the largest content class and is streamed rather
                                                       than held in memory, so extra bitrate costs more
@@ -595,7 +595,8 @@
         <ItemGroup Condition="'@(SoundContent)' != ''">
             <SoundContent Remove="@(SoundContent)" />
             <SoundContent Include="@(_IndexedSoundContent)" />
-            <_SoundContentCompressed Include="@(SoundContent)" Condition="'%(SoundContent.Compression)' == 'Lossy'" />
+            <_SoundContentCompressed Include="@(SoundContent)" Condition="'%(SoundContent.Compression)' != '' and '%(SoundContent.Compression)' != 'Lossless'" />
+            <_SoundContentLossySetting Include="@(SoundContent)" Condition="'%(SoundContent.LossyQuality)' != '' or ('%(SoundContent.LossyFormat)' != '' and '%(SoundContent.LossyFormat)' != 'Default')" />
             <!--
                 LosslessFormat: FLAC (SoundContentFlacProcessorCommand) unless an item says WAV
                 (SoundContentWavProcessorCommand); Default or none is FLAC. FLAC is 45 to 85% of WAV's
@@ -621,7 +622,11 @@
                       Code="SND0002"
                       Text="SoundContent item '%(_SoundContentBadFormat.Identity)' has LosslessFormat='%(_SoundContentBadFormat.LosslessFormat)': it can be Default, FLAC or WAV." />
         <Error Condition="'@(_SoundContentCompressed)' != ''"
-                      Text="SoundContent item '%(_SoundContentCompressed.Identity)' asks for Compression='Lossy', but a standalone sound is always stored lossless, for playing with no delay.  Use SoundBankContent or MusicContent for lossy audio." />
+                      Code="SND0004"
+                      Text="SoundContent item '%(_SoundContentCompressed.Identity)' asks for Compression='%(_SoundContentCompressed.Compression)', but a standalone sound is always stored lossless, for playing with no delay.  Use SoundBankContent or MusicContent for lossy audio." />
+        <Error Condition="'@(_SoundContentLossySetting)' != ''"
+                      Code="SND0004"
+                      Text="SoundContent item '%(_SoundContentLossySetting.Identity)' sets LossyQuality or LossyFormat, which have no effect: a standalone sound is always stored lossless.  Remove them, or use SoundBankContent or MusicContent for lossy audio." />
         <_AddIndexMetadata InputItems="@(MusicContent)" Condition="'@(MusicContent)' != ''">
             <Output TaskParameter="OutputItems" ItemName="_IndexedMusicContent" />
         </_AddIndexMetadata>
@@ -645,7 +650,15 @@
                 <_OutputExtension Condition="'%(MusicContent._Opus)' != 'true'">$(MusicContentProcessorOutputExtension)</_OutputExtension>
             </MusicContent>
             <_MusicContentBadLossyFormat Include="@(MusicContent)" Condition="'%(MusicContent.LossyFormat)' != '' and '%(MusicContent.LossyFormat)' != 'Default' and '%(MusicContent.LossyFormat)' != 'Opus'" />
+            <_MusicContentUncompressed Include="@(MusicContent)" Condition="'%(MusicContent.Compression)' != '' and '%(MusicContent.Compression)' != 'Lossy'" />
+            <_MusicContentLosslessFormat Include="@(MusicContent)" Condition="'%(MusicContent.LosslessFormat)' != '' and '%(MusicContent.LosslessFormat)' != 'Default'" />
         </ItemGroup>
+        <Error Condition="'@(_MusicContentUncompressed)' != ''"
+                      Code="SND0004"
+                      Text="MusicContent item '%(_MusicContentUncompressed.Identity)' asks for Compression='%(_MusicContentUncompressed.Compression)', but music is always lossy.  Remove it, and raise LossyQuality (1 to 10) for a better copy." />
+        <Error Condition="'@(_MusicContentLosslessFormat)' != ''"
+                      Code="SND0004"
+                      Text="MusicContent item '%(_MusicContentLosslessFormat.Identity)' sets LosslessFormat, which has no effect: music is always lossy.  Remove it." />
         <Error Condition="'@(_MusicContentBadLossyFormat)' != ''"
                       Code="SND0003"
                       Text="MusicContent item '%(_MusicContentBadLossyFormat.Identity)' has LossyFormat='%(_MusicContentBadLossyFormat.LossyFormat)': it can be Opus, or Default (or left out) for the platform's own." />
@@ -1172,7 +1185,7 @@
     <!--
         Sound: Uses target batching for per-file incremental checks.
         Single-file SoundContent always uses the lossless processor;
-        Compression/LossyQuality metadata is honoured only on SoundBankContent.
+        a lossy setting on one is an error (_PrepareContentItems).
     -->
     <Target Name="BuildSound"
                     DependsOnTargets="_BuildContentPipelineTasks"

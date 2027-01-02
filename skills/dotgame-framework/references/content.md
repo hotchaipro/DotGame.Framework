@@ -141,7 +141,7 @@ Two items can't share a key: `foo.png` and `foo.jpg` side by side is a build err
 
 - `GpuCompression="true"` makes Android and iOS textures ASTC, which the GPU samples compressed: a quarter of the memory or less, but larger downloads. `LossyQuality` picks the block size (8-10 is 4x4, 5-7 is 6x6, 1-4 is 8x8). It implies lossy; with `Compression="Lossless"` it's an error. Other platforms use their lossy format. Use it for large, memory-bound art, not pixel art or data textures.
 - A PNG with a color profile other than sRGB is used as is and can look duller; the build warns `IMG0001`.
-- `SoundContent` is always lossless; `Compression="Lossy"` on it is an error. For lossy audio use `MusicContent`.
+- `SoundContent` is always lossless; a lossy setting on it is an error (`SND0004`). For lossy audio use `MusicContent`, which is always lossy.
 - Lossless sounds are FLAC: 45 to 85% of WAV's compressed download and a quarter of its installed size on Android. Decoding costs little (a 111-second bank: 47 ms more than WAV on a Pixel 3a). `LosslessFormat="WAV"` keeps an item WAV.
 - Lossy audio on iOS is AAC from macOS's encoder, so iOS content builds only on a Mac. `LossyFormat="Opus"` gives iOS Opus in a `.caf` file instead: about 56% of AAC's size, buildable anywhere, but about five times the CPU to decode.
 - Safari before 18.4 can't decode Ogg: lossy sounds there stay silent and the game carries on.
