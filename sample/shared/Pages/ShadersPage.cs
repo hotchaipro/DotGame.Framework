@@ -11,7 +11,7 @@ namespace Sample.Pages;
 
 /// <summary>
 /// A custom shader (<c>Content/Shaders/wave.slang</c>): a parameter shared by a batch, set with
-/// <see cref="ShaderParameter.SetValue(float)"/>, and per-sprite values passed with each sprite as
+/// <see cref="ShaderParameter{T}.SetValue"/>, and per-sprite values passed with each sprite as
 /// <see cref="ShaderCustomData"/>.
 /// </summary>
 /// <remarks>
@@ -25,7 +25,7 @@ internal sealed class ShadersPage : SamplePage
 {
     private Texture _sheet = null!;
     private Shader _wave = null!;
-    private ShaderParameter _time = null!;
+    private ShaderParameter<float> _time = null!;
     private bool _useShader = true;
     private RectangleInt _toggleButton;
     private RectangleInt _statsButton;
@@ -44,9 +44,9 @@ internal sealed class ShadersPage : SamplePage
     {
         this._sheet = await this.Game.Content.LoadAsync<Texture>("Textures/spritesheet");
 
-        // A shader's parameters are looked up once, by their names in the shader
+        // A shader's parameters are looked up once, by their names and types in the shader
         this._wave = await this.Game.Content.LoadAsync<Shader>("Shaders/wave");
-        this._time = this._wave.GetParameter("Time");
+        this._time = this._wave.GetParameter<float>("Time");
     }
 
     public override void Draw(

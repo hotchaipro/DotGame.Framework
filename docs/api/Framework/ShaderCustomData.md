@@ -8,7 +8,7 @@
 public readonly record struct ShaderCustomData
 ```
 
-Four custom values that travel with a sprite to its shader, for settings that differ from sprite to sprite in one batch. Settings shared by every sprite in a batch belong in the shader's parameters instead ([`ShaderParameter`](ShaderParameter.md)).
+Four custom values that travel with a sprite to its shader, for settings that differ from sprite to sprite in one batch. Settings shared by every sprite in a batch belong in the shader's parameters instead ([`ShaderParameter<T>`](ShaderParameter-1.md)).
 
 ## Remarks
 

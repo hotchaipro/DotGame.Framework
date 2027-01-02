@@ -150,8 +150,8 @@ Two items can't share a key: `foo.png` and `foo.jpg` side by side is a build err
 
 Shaders are Slang. Most effects need only a pixel shader; the sprite batch's vertex shader runs before it. The pixel shader receives `float4 Color : COLOR0`, `float2 TextureCoordinate : TEXCOORD0`, and per-sprite `float4 CustomData : TEXCOORD1`.
 
-- Load with `Content.LoadAsync<Shader>(key)`, look parameters up once with `shader.GetParameter("Name")`, and draw in a `using (spriteBatch.UseShader(shader))` scope.
-- Parameters are checked against the shader's source on every platform: `GetParameter` throws `ArgumentException` for a name that isn't a declared `uniform`, and `SetValue` throws `InvalidOperationException` unless the value's type matches (`float`, `int`, `Vector2` for `float2`, `Vector4` for `float4`). Nothing is converted, so a `float` parameter needs `SetValue(1f)`, not `SetValue(1)`. Other types (`float3`, `bool`, matrices, arrays) can't be set. A declared but unused parameter is fine.
+- Load with `Content.LoadAsync<Shader>(key)`, look parameters up once with `shader.GetParameter<float>("Name")`, and draw in a `using (spriteBatch.UseShader(shader))` scope.
+- `GetParameter<T>` takes `float`, `int`, `Vector2` or `Vector4`, matching the shader's `float`, `int`, `float2` or `float4`; another type is build error DG0008. It checks the shader's source on every platform: `ArgumentException` for a name that isn't a declared `uniform`, `InvalidOperationException` for a declared type that isn't `T`. A declared parameter the shader doesn't use can be set, and does nothing.
 - Textures are premultiplied: divide color by alpha before changing it, and multiply back.
 - **Take `ddx`/`ddy` (and implicit-derivative samples) at the top of the pixel shader, and return once at the end.** An early return compiles to a loop in GLSL, where WebGL's derivatives can be zero, so antialiased edges turn hard on the web alone.
 

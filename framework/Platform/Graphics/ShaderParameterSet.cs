@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 namespace DotGame.Framework.Platform.Graphics;
@@ -19,22 +20,20 @@ internal sealed class ShaderParameterSet
 {
     private const string Prefix = "// Parameters:";
 
-    private readonly Dictionary<string, Declaration> _declarations;
+    private readonly Dictionary<string, string> _declarations;
 
     private ShaderParameterSet(
-        Dictionary<string, Declaration> declarations)
+        Dictionary<string, string> declarations)
     {
         this._declarations = declarations;
     }
 
-    /// <summary>A parameter's type, and its name in Slang.</summary>
-    internal readonly record struct Declaration(ShaderParameterType Type, string TypeName);
-
+    /// <summary>Gets a parameter's type, by its name in Slang, such as <c>float2</c>.</summary>
     internal bool TryGet(
         string name,
-        out Declaration declaration)
+        [NotNullWhen(true)] out string? typeName)
     {
-        return this._declarations.TryGetValue(name, out declaration);
+        return this._declarations.TryGetValue(name, out typeName);
     }
 
     /// <summary>The names, for an error message.</summary>
@@ -67,7 +66,7 @@ internal sealed class ShaderParameterSet
                 $"The shader '{contentKey}' doesn't list its parameters, so it was compiled by an older content pipeline. Build it again with this version's.");
         }
 
-        var declarations = new Dictionary<string, Declaration>(StringComparer.Ordinal);
+        var declarations = new Dictionary<string, string>(StringComparer.Ordinal);
         var rest = line[Prefix.Length..].Trim();
         while (!rest.IsEmpty)
         {
@@ -81,16 +80,7 @@ internal sealed class ShaderParameterSet
                 throw new InvalidDataException($"The shader '{contentKey}' has a parameter that can't be read: '{item}'.");
             }
 
-            string typeName = item[..space].ToString();
-            var type = typeName switch
-            {
-                "float" => ShaderParameterType.Float,
-                "int" => ShaderParameterType.Int,
-                "float2" => ShaderParameterType.Float2,
-                "float4" => ShaderParameterType.Float4,
-                _ => ShaderParameterType.Other,
-            };
-            declarations[item[(space + 1)..].ToString()] = new Declaration(type, typeName);
+            declarations[item[(space + 1)..].ToString()] = item[..space].ToString();
         }
 
         return new ShaderParameterSet(declarations);

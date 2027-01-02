@@ -27,10 +27,10 @@ Whether it has been released.
 ### GetParameter
 
 ```csharp
-public ShaderParameter GetParameter(string name)
+public ShaderParameter<T> GetParameter<T>(string name) where T : unmanaged
 ```
 
-Types: [`ShaderParameter`](ShaderParameter.md)
+Types: [`ShaderParameter&lt;T&gt;`](ShaderParameter-1.md)
 
 Gets a handle to one of the parameters the shader declares: a `uniform` in its source.
 
@@ -38,10 +38,14 @@ Gets a handle to one of the parameters the shader declares: a `uniform` in its s
 |---|---|
 | `name` | The parameter's name in the shader's source. Case matters. |
 
-**Returns:** A [`ShaderParameter`](ShaderParameter.md) handle that can be used to set the parameter value.
+**Returns:** A [`ShaderParameter<T>`](ShaderParameter-1.md) handle that can be used to set the parameter value.
 
 **Throws `ArgumentException`:** The shader doesn't declare a parameter with this name.
 
-The returned [`ShaderParameter`](ShaderParameter.md) is a lightweight handle and does not own resources independently. Its lifetime is tied to this `Shader` instance; disposing the shader invalidates all associated parameter handles.
+**Throws `InvalidOperationException`:** The shader declares the parameter with another type.
+
+**Throws `NotSupportedException`:** `T` isn't a type a parameter can have.
+
+The returned [`ShaderParameter<T>`](ShaderParameter-1.md) is a lightweight handle and does not own resources independently. Its lifetime is tied to this `Shader` instance; disposing the shader invalidates all associated parameter handles.
 
 A parameter that's declared but that the shader never uses is fine: setting it does nothing.

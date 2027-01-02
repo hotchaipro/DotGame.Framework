@@ -20,6 +20,12 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
     private readonly Dictionary<string, uint> _uniformLayout;
     private readonly Dictionary<string, IShaderParameterStrategy> _cachedParameters = new();
     private byte[] _uniforms = new byte[64];
+
+    // Where a parameter the compiler removed as unused is: past any buffer, so WriteUniform finds it on
+    // the path that grows one. A class of its own for it would cost every SetValue an interface call,
+    // which NativeAOT makes directly while there's only one.
+    private const uint UnusedOffset = int.MaxValue / 2;
+
     private int _uniformSize;
 
     internal ShaderStrategy(
@@ -101,6 +107,12 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
         int end = (int)byteOffset + Unsafe.SizeOf<T>();
         if (end > this._uniforms.Length)
         {
+            // NOTE: Checked here, where a parameter the shader uses seldom comes
+            if (byteOffset == UnusedOffset)
+            {
+                return;
+            }
+
             Array.Resize(ref this._uniforms, end);
         }
 
@@ -123,9 +135,7 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
         if (!this._cachedParameters.TryGetValue(name, out var parameter))
         {
             // NOTE: The shader declares it, as Shader checks: one not in the layout was removed as unused
-            parameter = this._uniformLayout.TryGetValue(name, out uint byteOffset)
-                ? new ShaderParameterStrategy(this, name, byteOffset)
-                : new UnusedShaderParameterStrategy();
+            parameter = new ShaderParameterStrategy(this, name, this._uniformLayout.GetValueOrDefault(name, UnusedOffset));
             this._cachedParameters.Add(name, parameter);
         }
 

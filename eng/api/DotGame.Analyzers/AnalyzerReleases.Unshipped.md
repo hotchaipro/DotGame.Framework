@@ -10,3 +10,4 @@ DG0004 | DotGame.Usage | Error | DiscardedValueResultAnalyzer
 DG0005 | DotGame.Usage | Error | FixedUpdateRateAnalyzer
 DG0006 | DotGame.Usage | Error | DiscardedScopeAnalyzer
 DG0007 | DotGame.Usage | Error | ColorNumberAnalyzer
+DG0008 | DotGame.Usage | Error | ShaderParameterTypeAnalyzer

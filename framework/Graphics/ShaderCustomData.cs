@@ -7,7 +7,7 @@ namespace DotGame.Framework.Graphics;
 /// <summary>
 /// Four custom values that travel with a sprite to its shader, for settings that differ from sprite
 /// to sprite in one batch. Settings shared by every sprite in a batch belong in the shader's
-/// parameters instead (<see cref="ShaderParameter"/>).
+/// parameters instead (<see cref="ShaderParameter{T}"/>).
 /// </summary>
 /// <remarks>
 /// <para>

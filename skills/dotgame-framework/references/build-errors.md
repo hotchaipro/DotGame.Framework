@@ -39,13 +39,14 @@ Find the message or code below. Content pipeline messages name the item or file 
 | `DG0005` | `OnFixedUpdate` is overridden but nothing sets `FixedUpdateRate` | Set `FixedUpdateRate` in the game's constructor |
 | `DG0006` | A scope (`spriteBatch.Begin()`, `UseShader`, `UseScissor`, `UseRenderTarget`, or any library's `...Scope`) is discarded and never ends | `using var batch = spriteBatch.Begin();` or a `using (...) { }` block |
 | `DG0007` | `Color.FromRgb` gets a number that can't be meant: decimal (`FromRgb(255)` is blue, as it reads `0xRRGGBB`), or one that would throw | Write it as `0xRRGGBB`, with alpha as a separate 0-1 value |
+| `DG0008` | `GetParameter<T>` has a type no shader parameter can have, such as `double` | Use `float`, `int`, `Vector2` or `Vector4`, as the shader declares it |
 
 ## Run time
 
 | Symptom | Cause and fix |
 |---|---|
 | "The shader has no parameter named ..." (`ArgumentException`) | `GetParameter` got a name the shader's source doesn't declare as a `uniform`. The message lists the ones it does; case matters. |
-| "The shader declares the parameter ... as ..., and the value given is ..." (`InvalidOperationException`) | `SetValue` got a value of another type, often `SetValue(1)` for a `float`: pass `1f`. |
+| "The shader declares the parameter ... as ..., and it was asked for as ..." (`InvalidOperationException`) | `GetParameter<T>` got a `T` that isn't the declared type: `float2` is `Vector2` and `float4` is `Vector4`. |
 | "The shader ... doesn't list its parameters" (`InvalidDataException`) | The compiled shader is from an older content pipeline. Rebuild the content, or update the package it came in to match the framework. |
 | "No content loader is registered for ..." | Your own types need `Content.RegisterLoader`; a library's types need the call that registers its loaders, in `OnInitialize` or `OnStart`. |
 | "Content key ... is already loaded as X and cannot be loaded as Y" | One key, one type. Load it with the type it was first loaded as, or use a different key. |

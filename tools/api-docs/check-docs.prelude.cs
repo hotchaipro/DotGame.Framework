@@ -7,7 +7,7 @@ internal abstract class Prelude : Game
     protected Texture texture = null!, sheet = null!;
     protected RenderTexture canvas = null!;
     protected Shader wave = null!, textShader = null!;
-    protected ShaderParameter time = null!;
+    protected ShaderParameter<float> time = null!;
     protected SpriteBatch spriteBatch = null!;
     protected Vector2 position, previousPosition, velocity, start, end, playerPosition;
     protected RectangleInt pageBounds, button;

@@ -17,29 +17,23 @@ public sealed class ShaderParameterTests
 
     private sealed class FakeParameter : IShaderParameterStrategy
     {
-        public object? Value { get; private set; }
+        public List<float> Floats { get; } = new(2000);
 
-        public int Calls { get; private set; }
+        public List<int> Ints { get; } = new(2000);
 
-        public float LastFloat { get; private set; }
+        public List<Vector2> Vector2s { get; } = new(2000);
 
-        public void SetValue(float value)
-        {
-            this.Calls++;
-            this.LastFloat = value;
-        }
+        public List<Vector4> Vector4s { get; } = new(2000);
 
-        public void SetValue(int value) => this.Set(value);
+        public int Calls => this.Floats.Count + this.Ints.Count + this.Vector2s.Count + this.Vector4s.Count;
 
-        public void SetValue(Vector2 value) => this.Set(value);
+        public void SetValue(float value) => this.Floats.Add(value);
 
-        public void SetValue(Vector4 value) => this.Set(value);
+        public void SetValue(int value) => this.Ints.Add(value);
 
-        private void Set(object value)
-        {
-            this.Calls++;
-            this.Value = value;
-        }
+        public void SetValue(Vector2 value) => this.Vector2s.Add(value);
+
+        public void SetValue(Vector4 value) => this.Vector4s.Add(value);
     }
 
     private sealed class FakeShader : IShaderStrategy
@@ -60,32 +54,13 @@ public sealed class ShaderParameterTests
     private Shader NewShader(string text = Declared) =>
         new(new Strategy<IShaderStrategy>(this._platform), ShaderParameterSet.Parse(text, "Shaders/test"));
 
-    private static void Set(ShaderParameter parameter, string type)
-    {
-        switch (type)
-        {
-            case "float":
-                parameter.SetValue(1f);
-                break;
-            case "int":
-                parameter.SetValue(1);
-                break;
-            case "float2":
-                parameter.SetValue(Vector2.One);
-                break;
-            case "float4":
-                parameter.SetValue(Vector4.One);
-                break;
-        }
-    }
-
     [Theory]
     [InlineData("Missing")]
     [InlineData("time")]
     [InlineData("")]
     public void GetParameter_OfANameTheShaderDoesntDeclare_Throws(string name)
     {
-        var error = Assert.Throws<ArgumentException>(() => this.NewShader().GetParameter(name));
+        var error = Assert.Throws<ArgumentException>(() => this.NewShader().GetParameter<float>(name));
 
         Assert.Equal("name", error.ParamName);
         Assert.Contains($"'{name}'", error.Message, StringComparison.Ordinal);
@@ -96,7 +71,7 @@ public sealed class ShaderParameterTests
     [Fact]
     public void GetParameter_OfAShaderWithNone_SaysSo()
     {
-        var error = Assert.Throws<ArgumentException>(() => this.NewShader("// Parameters:\n").GetParameter("Time"));
+        var error = Assert.Throws<ArgumentException>(() => this.NewShader("// Parameters:\n").GetParameter<float>("Time"));
 
         Assert.Contains("It has none.", error.Message, StringComparison.Ordinal);
     }
@@ -104,7 +79,7 @@ public sealed class ShaderParameterTests
     [Fact]
     public void GetParameter_OfNull_Throws()
     {
-        Assert.Throws<ArgumentNullException>(() => this.NewShader().GetParameter(null!));
+        Assert.Throws<ArgumentNullException>(() => this.NewShader().GetParameter<float>(null!));
     }
 
     [Fact]
@@ -113,7 +88,32 @@ public sealed class ShaderParameterTests
         var shader = this.NewShader();
         ((IDisposable)shader).Dispose();
 
-        Assert.Throws<ObjectDisposedException>(() => shader.GetParameter("Time"));
+        Assert.Throws<ObjectDisposedException>(() => shader.GetParameter<float>("Time"));
+    }
+
+    [Fact]
+    public void SetValue_PassesTheValueToThePlatformAsItsType()
+    {
+        var shader = this.NewShader();
+
+        shader.GetParameter<float>("Time").SetValue(1.5f);
+        shader.GetParameter<int>("Count").SetValue(-7);
+        shader.GetParameter<Vector2>("Origin").SetValue(new Vector2(1, 2));
+        shader.GetParameter<Vector4>("Tint").SetValue(new Vector4(1, 2, 3, 4));
+
+        Assert.Equal([1.5f], this._platform.Parameters["Time"].Floats);
+        Assert.Equal([-7], this._platform.Parameters["Count"].Ints);
+        Assert.Equal([new Vector2(1, 2)], this._platform.Parameters["Origin"].Vector2s);
+        Assert.Equal([new Vector4(1, 2, 3, 4)], this._platform.Parameters["Tint"].Vector4s);
+        Assert.All(this._platform.Parameters.Values, parameter => Assert.Equal(1, parameter.Calls));
+    }
+
+    [Fact]
+    public void SetValue_OfAWholeNumber_SetsAFloatParameter()
+    {
+        this.NewShader().GetParameter<float>("Time").SetValue(1);
+
+        Assert.Equal([1f], this._platform.Parameters["Time"].Floats);
     }
 
     [Theory]
@@ -125,44 +125,72 @@ public sealed class ShaderParameterTests
     [InlineData("Enabled", "bool")]
     [InlineData("Transform", "float4x4")]
     [InlineData("Steps", "float[3]")]
-    public void SetValue_TakesOnlyTheDeclaredType(string name, string declared)
+    public void GetParameter_TakesOnlyTheDeclaredType(string name, string declared)
     {
-        var parameter = this.NewShader().GetParameter(name);
-        var platform = this._platform.Parameters[name];
+        Check<float>("float");
+        Check<int>("int");
+        Check<Vector2>("float2");
+        Check<Vector4>("float4");
 
-        int expected = 0;
-        foreach (string passed in new[] { "float", "int", "float2", "float4" })
+        void Check<T>(string asked)
+            where T : unmanaged
         {
-            if (passed == declared)
+            var shader = this.NewShader();
+            if (asked == declared)
             {
-                Set(parameter, passed);
-                expected++;
-            }
-            else
-            {
-                var error = Assert.Throws<InvalidOperationException>(() => Set(parameter, passed));
-                Assert.Contains($"'{name}'", error.Message, StringComparison.Ordinal);
-                Assert.Contains(declared, error.Message, StringComparison.Ordinal);
+                Assert.NotNull(shader.GetParameter<T>(name));
+                return;
             }
 
-            Assert.Equal(expected, platform.Calls);
+            var error = Assert.Throws<InvalidOperationException>(() => shader.GetParameter<T>(name));
+            Assert.Contains($"'{name}' as {declared},", error.Message, StringComparison.Ordinal);
+            Assert.Contains($"as {asked}.", error.Message, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void GetParameter_OfATypeNoParameterHas_Throws()
+    {
+        // A type argument the build can't see, as rule DG0008 stops one that it can
+        Check<double>("Time");
+        Check<uint>("Count");
+        Check<Vector3>("Axis");
+        Check<Matrix4x4>("Transform");
+
+        void Check<T>(string name)
+            where T : unmanaged
+        {
+            var error = Assert.Throws<NotSupportedException>(() => this.NewShader().GetParameter<T>(name));
+            Assert.Contains("use float, int, Vector2 or Vector4", error.Message, StringComparison.Ordinal);
         }
     }
 
     [Fact]
     public void SetValue_AllocatesNothing()
     {
-        var parameter = this.NewShader().GetParameter("Time");
-        parameter.SetValue(0f);
+        var shader = this.NewShader();
+        var time = shader.GetParameter<float>("Time");
+        var count = shader.GetParameter<int>("Count");
+        var origin = shader.GetParameter<Vector2>("Origin");
+        var tint = shader.GetParameter<Vector4>("Tint");
+        SetAll(0);
 
         long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        for (int i = 1; i <= 1000; i++)
         {
-            parameter.SetValue((float)i);
+            SetAll(i);
         }
 
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
-        Assert.Equal(999f, this._platform.Parameters["Time"].LastFloat);
+        Assert.Equal(1000f, this._platform.Parameters["Time"].Floats[^1]);
+
+        void SetAll(int value)
+        {
+            time.SetValue(value);
+            count.SetValue(value);
+            origin.SetValue(new Vector2(value));
+            tint.SetValue(new Vector4(value));
+        }
     }
 
     [Theory]
@@ -173,8 +201,8 @@ public sealed class ShaderParameterTests
     {
         var set = ShaderParameterSet.Parse(text, "key");
 
-        Assert.True(set.TryGet("Time", out var declaration));
-        Assert.Equal(new ShaderParameterSet.Declaration(ShaderParameterType.Float, "float"), declaration);
+        Assert.True(set.TryGet("Time", out string? type));
+        Assert.Equal("float", type);
         Assert.False(set.TryGet("rest", out _));
     }
 

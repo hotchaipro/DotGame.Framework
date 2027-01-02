@@ -175,17 +175,14 @@ DotGame.Framework.Graphics.ScissorScope
 DotGame.Framework.Graphics.ScissorScope.Dispose() -> void
 DotGame.Framework.Graphics.ScissorScope.ScissorScope() -> void
 DotGame.Framework.Graphics.Shader
-DotGame.Framework.Graphics.Shader.GetParameter(string! name) -> DotGame.Framework.Graphics.ShaderParameter!
+DotGame.Framework.Graphics.Shader.GetParameter<T>(string! name) -> DotGame.Framework.Graphics.ShaderParameter<T>!
 DotGame.Framework.Graphics.Shader.IsDisposed.get -> bool
 DotGame.Framework.Graphics.ShaderCustomData
 DotGame.Framework.Graphics.ShaderCustomData.Equals(DotGame.Framework.Graphics.ShaderCustomData other) -> bool
 DotGame.Framework.Graphics.ShaderCustomData.ShaderCustomData() -> void
 DotGame.Framework.Graphics.ShaderCustomData.ShaderCustomData(float x, float y, float z, float w) -> void
-DotGame.Framework.Graphics.ShaderParameter
-DotGame.Framework.Graphics.ShaderParameter.SetValue(float value) -> void
-DotGame.Framework.Graphics.ShaderParameter.SetValue(int value) -> void
-DotGame.Framework.Graphics.ShaderParameter.SetValue(System.Numerics.Vector2 value) -> void
-DotGame.Framework.Graphics.ShaderParameter.SetValue(System.Numerics.Vector4 value) -> void
+DotGame.Framework.Graphics.ShaderParameter<T>
+DotGame.Framework.Graphics.ShaderParameter<T>.SetValue(T value) -> void
 DotGame.Framework.Graphics.ShaderScope
 DotGame.Framework.Graphics.ShaderScope.Dispose() -> void
 DotGame.Framework.Graphics.ShaderScope.ShaderScope() -> void
