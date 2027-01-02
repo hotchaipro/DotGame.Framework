@@ -47,7 +47,7 @@ public static class TestShaders
     public static Shader Create()
     {
         var fake = new FakeShader();
-        var shader = new Shader(new Strategy<IShaderStrategy>(fake));
+        var shader = new Shader(new Strategy<IShaderStrategy>(fake), ShaderParameterSet.Parse("// Parameters:", "test"));
         fake.Owner = shader;
         return shader;
     }

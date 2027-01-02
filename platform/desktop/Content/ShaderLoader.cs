@@ -79,10 +79,20 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
 
         var fragmentSpirv = File.ReadAllBytes(fragmentSpirvPath);
 
+        // The pixel shader's MSL lists the shader's parameters, whichever format the device takes
+        string? parameterList;
+        using (var reader = File.OpenText(this._contentService.GetFullPath(
+            this._contentService.ResolveContentPath(contentKey, subKey: "frag.msl"))))
+        {
+            parameterList = reader.ReadLine();
+        }
+
+        var parameters = ShaderParameterSet.Parse(parameterList, contentKey);
+
         // Engine-restricted phase: SDL GPU shader creation on the game thread
         // (synchronous fast path when already on it).
         var shader = await GameThread.InvokeAsync(
-            () => this.CreateShader(hasCustomVertex, vertexCode, vertexSpirv, fragmentCode, fragmentSpirv, format));
+            () => this.CreateShader(hasCustomVertex, vertexCode, vertexSpirv, fragmentCode, fragmentSpirv, format, parameters));
 
         Trace.Write(0xceb15397, $"[ShaderLoader] Loaded shader '{contentKey}'");
 
@@ -95,7 +105,8 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
         byte[]? vertexSpirv,
         byte[] fragmentCode,
         byte[] fragmentSpirv,
-        SDL.GPUShaderFormat format)
+        SDL.GPUShaderFormat format,
+        ShaderParameterSet parameters)
     {
         var entrypoint = (format == SDL.GPUShaderFormat.MSL) ? "main0" : "main";
 
@@ -160,7 +171,7 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
         var fragmentUniformBufferCount = CountSpirVUniformBuffers(fragmentSpirv);
         var uniformLayout = ReflectSpirVUniformMembers(fragmentSpirv);
         var sdlShader = new ShaderStrategy(this._graphicsService, vertexShader, fragmentShader, fragmentUniformBufferCount, uniformLayout, hasCustomVertex);
-        return new Shader(new Strategy<IShaderStrategy>(sdlShader));
+        return new Shader(new Strategy<IShaderStrategy>(sdlShader), parameters);
     }
 
     /// <summary>

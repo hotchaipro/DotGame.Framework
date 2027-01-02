@@ -65,7 +65,7 @@ The core of every game: lifecycle, graphics, audio, input, content and time.
 | [ScissorScope](ScissorScope.md) | struct | Goes back to the limit on drawing that was in use when disposed. |
 | [Shader](Shader.md) | class | A custom way to draw sprites, compiled by the content pipeline from Slang. |
 | [ShaderCustomData](ShaderCustomData.md) | record struct | Four custom values that travel with a sprite to its shader, for settings that differ from sprite to sprite in one batch. |
-| [ShaderParameter](ShaderParameter.md) | class | Represents a handle to a shader uniform parameter. |
+| [ShaderParameter&lt;T&gt;](ShaderParameter-1.md) | class | Represents a handle to a shader uniform parameter. |
 | [ShaderScope](ShaderScope.md) | struct | Goes back to the shader that was in use when disposed. |
 | [SpriteBatch](SpriteBatch.md) | class | Draws sprites, and triangles, efficiently: while the scope from [`Begin`](SpriteBatch.md#begin) lasts, draws that can share state are combined. |
 | [SpriteBatchScope](SpriteBatchScope.md) | struct | Ends a sprite batch when disposed. |

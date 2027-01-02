@@ -49,14 +49,14 @@ its alpha, and multiplies the alpha back in.
 ## Using one
 
 Load it like any content, and draw with it in a `UseShader` scope, which goes back to the shader before
-it when it ends. Look up parameters once, by their names in the shader, and set them before drawing, as
+it when it ends. Look up parameters once, by their names and types in the shader, and set them before drawing, as
 they apply to everything drawn with it:
 
 ```csharp
 protected override async Task OnStart()
 {
     this.wave = await this.Content.LoadAsync<Shader>("Shaders/wave");
-    this.time = this.wave.GetParameter("Time");
+    this.time = this.wave.GetParameter<float>("Time");
 }
 
 protected override void OnDraw()
@@ -72,6 +72,19 @@ protected override void OnDraw()
     }
 }
 ```
+
+A parameter is a `uniform` at the top level of the shader, and both its name and its type are checked,
+the same on every platform:
+
+- `GetParameter<T>` takes a `float`, `int`, `Vector2` or `Vector4`, for a parameter declared as `float`,
+  `int`, `float2` or `float4`. Any other type is a build error (rule DG0008).
+- It throws an `ArgumentException` for a name the shader doesn't declare, where case matters, and an
+  `InvalidOperationException` if the shader declares another type.
+- `SetValue` then takes that type alone, so a value of the wrong one doesn't compile.
+- A parameter the shader declares but doesn't use can be set, and does nothing. So you can comment out
+  the code that uses one without touching the game's.
+
+The checks are all in `GetParameter`. Setting a value costs nothing extra, and allocates nothing.
 
 Scopes nest, and cost nothing until a sprite needs the change. Sprites either
 side of a change can't share a draw, as with a change of texture.
@@ -112,5 +125,5 @@ returning from them.
 
 ## See also
 
-- [`Shader`](../api/Framework/Shader.md), [`ShaderParameter`](../api/Framework/ShaderParameter.md)
+- [`Shader`](../api/Framework/Shader.md), [`ShaderParameter<T>`](../api/Framework/ShaderParameter-1.md)
 - The framework sample's Shaders page

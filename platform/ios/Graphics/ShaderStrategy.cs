@@ -92,7 +92,7 @@ internal sealed class ShaderStrategy : IShaderStrategy, IDisposable
         T value)
         where T : unmanaged, IEquatable<T>
     {
-        // NOTE: A name the shader doesn't have, or that its compile removed, is ignored, as on GL
+        // NOTE: A parameter the compiler removed as unused has no offset, and setting it does nothing
         if ((offset < 0) || ((offset + Unsafe.SizeOf<T>()) > this._uniforms.Length))
         {
             return;

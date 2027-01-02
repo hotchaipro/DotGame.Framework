@@ -91,7 +91,7 @@ vertices when it's drawn.
 them as a `float4` with the semantic `TEXCOORD1`. The default sprite shader ignores them, and sprites
 drawn without them, and all triangles, pass zeros.
 
-Shader parameters (`ShaderParameter`) hold values shared by every sprite drawn with a shader, and a
+Shader parameters (`ShaderParameter<T>`) hold values shared by every sprite drawn with a shader, and a
 change of value splits the draw. Shader data holds values that differ per sprite and splits nothing, so
 sprites with different data draw together: a dissolve amount per sprite, a wave phase, or a game's
 text shader that reads each glyph's outline width and font settings from it.

@@ -50,13 +50,14 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
 
         Trace.Write(0xb020e82d, $"[ShaderLoader] Loading fragment shader '{fragmentPath}'");
         var fragmentSource = File.ReadAllText(fragmentPath);
+        var parameters = ShaderParameterSet.Parse(fragmentSource, contentKey);
 
         // NOTE: Metal compiles on any thread, so a load stays on the thread it runs on, where a
         // cold compile doesn't hold up a frame
         var metalShader = this._graphicsService.CompileShaderFromMSL(
             vertexSource,
             fragmentSource);
-        var shader = new Shader(new Strategy<IShaderStrategy>(metalShader));
+        var shader = new Shader(new Strategy<IShaderStrategy>(metalShader), parameters);
 
         Trace.Write(0x19b5fc88, $"[ShaderLoader] Loaded shader '{contentKey}'");
 

@@ -14,8 +14,8 @@ internal sealed class ShaderParameterStrategy : IShaderParameterStrategy, IDispo
     private readonly ShaderStrategy _shader;
     private readonly string _name;
 
-    // Null for a uniform the shader doesn't have or the driver optimized out: setting it does
-    // nothing, as on the other platforms, since what's optimized out varies by GPU
+    // Null for a parameter the compiler or the driver removed as unused: setting it does nothing, as
+    // on the other platforms, since what's removed varies by GPU
     private JSObject? _location;
     private bool _isDisposed;
     private CachedShaderValue _value;

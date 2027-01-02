@@ -32,9 +32,9 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
     public async Task<Shader> LoadAsync(
         string contentKey)
     {
-        var shaderStrategy = await this.LoadShaderStrategy(contentKey).ConfigureAwait(false);
+        var (shaderStrategy, parameters) = await this.LoadShaderStrategy(contentKey).ConfigureAwait(false);
 
-        var shader = new Shader(new Strategy<IShaderStrategy>(shaderStrategy));
+        var shader = new Shader(new Strategy<IShaderStrategy>(shaderStrategy), parameters);
         lock (this._trackedShadersLock)
         {
             this._trackedShaders.Add((contentKey, new WeakReference<Shader>(shader)));
@@ -59,7 +59,7 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
             if (weakRef.TryGetTarget(out var shader) && !shader.IsDisposed)
             {
                 var trackedShader = shader.Strategy.ToConcrete<ShaderStrategy>();
-                var newShaderStrategy = await this.LoadShaderStrategy(contentKey).ConfigureAwait(false);
+                var (newShaderStrategy, _) = await this.LoadShaderStrategy(contentKey).ConfigureAwait(false);
                 shader.Strategy.Reset(newShaderStrategy);
                 newShaderStrategy.CopyShaderParameters(trackedShader);
             }
@@ -73,7 +73,7 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
         }
     }
 
-    private async Task<ShaderStrategy> LoadShaderStrategy(
+    private async Task<(ShaderStrategy Strategy, ShaderParameterSet Parameters)> LoadShaderStrategy(
         string contentKey)
     {
         // Background-safe phase: read shader source from assets on the worker pool.
@@ -87,6 +87,8 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
             shaderSource = await reader.ReadToEndAsync().ConfigureAwait(false);
         }
 
+        var parameters = ShaderParameterSet.Parse(shaderSource, contentKey);
+
         // Parse vertex and fragment shaders from the source
         string vertexShaderSource = ExtractShaderSection(shaderSource, "VERTEX")
             ?? DefaultShaderSource.VertexShader;
@@ -95,11 +97,13 @@ internal sealed class ShaderLoader : IContentLoader<Shader>
             ?? DefaultShaderSource.FragmentShader;
 
         // Engine-restricted phase: GL shader compilation on the GL context (game) thread.
-        return await GameThread.InvokeAsync(() =>
+        var strategy = await GameThread.InvokeAsync(() =>
         {
             int programId = GraphicsServiceStrategy.CompileShaderProgram(vertexShaderSource, fragmentShaderSource);
             return new ShaderStrategy(programId, vertexShaderSource, fragmentShaderSource, this._graphicsService);
         });
+
+        return (strategy, parameters);
     }
 
     /// <summary>
