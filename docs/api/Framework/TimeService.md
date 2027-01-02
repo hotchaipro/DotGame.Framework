@@ -94,7 +94,7 @@ Schedules an action to be executed on the game thread after the specified delay.
 
 | Parameter | |
 |---|---|
-| `delay` | The amount of game time to wait before executing the action. |
+| `delay` | The amount of game time to wait before executing the action. Zero or less is due at the next update, so a delay you work out can land just below zero. |
 | `action` | The action to execute. |
 
 **Returns:** A handle that can be used to cancel the delayed action.
@@ -109,7 +109,7 @@ Returns a task that completes on the game thread after the specified game-time d
 
 | Parameter | |
 |---|---|
-| `delay` | The amount of game time to wait. |
+| `delay` | The amount of game time to wait. Zero or less is due at the next update, so a delay you work out can land just below zero. |
 | `cancellationToken` | An optional token to cancel the delay. |
 
 **Returns:** A task that completes on the game thread after the delay has elapsed.

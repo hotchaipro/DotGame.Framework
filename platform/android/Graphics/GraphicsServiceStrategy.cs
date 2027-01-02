@@ -18,6 +18,7 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
     private ShaderStrategy? _defaultShader;
     private readonly List<WeakReference<Strategy<ISpriteBatchStrategy>>> _trackedSpriteBatches = new();
     private readonly List<WeakReference<Strategy<ITextureStrategy>>> _trackedRenderTextures = new();
+    private readonly List<WeakReference<Strategy<ITextureStrategy>>> _trackedDataTextures = new();
 
     // Currently-open sprite batch with deferred End() pending sprites.
     // External GL state changes (render target, clear, scissor) must
@@ -292,6 +293,7 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
         this._spriteStateConfigured = false;
         this._spriteIndexBuffer = 0;
         this._renderState = 0;
+        this._isScissorEnabled = false;
         Array.Clear(this._samplerObjects);
     }
 
@@ -308,6 +310,9 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
 
         // Recreate tracked render textures
         this.RecreateTrackedRenderTextures();
+
+        // And those made from pixels, from the copies kept of them
+        this.RecreateTrackedDataTextures();
 
         // All resources recreated; allow rendering to resume
         this._isDeviceLost = false;
@@ -340,7 +345,13 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
 
         int textureId = CreateTextureFromData(size.X, size.Y, data);
 
-        return new Strategy<ITextureStrategy>(new TextureStrategy(textureId, size) { Owner = this });
+        var strategy = new Strategy<ITextureStrategy>(new TextureStrategy(textureId, size) { Owner = this, Pixels = data.ToArray() });
+
+        // The list would otherwise keep an entry for each texture ever made this way
+        this._trackedDataTextures.RemoveAll(static entry => !entry.TryGetTarget(out var target) || target.IsDisposed);
+        this._trackedDataTextures.Add(new WeakReference<Strategy<ITextureStrategy>>(strategy));
+
+        return strategy;
     }
 
     public Strategy<ITextureStrategy> CreateRenderTexture(
@@ -425,9 +436,22 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
         // Flush so pending sprites aren't wiped by the upcoming clear.
         this._activeBatch?.FlushPending();
 
+        // NOTE: GL clears only inside the scissor, and a clear is the whole target's
+        if (this._isScissorEnabled)
+        {
+            glDisable(GLES20.GlScissorTest);
+        }
+
         glClearColor(color.R, color.G, color.B, color.A);
         glClear(GLES20.GlColorBufferBit);
+
+        if (this._isScissorEnabled)
+        {
+            glEnable(GLES20.GlScissorTest);
+        }
     }
+
+    private bool _isScissorEnabled;
 
     public void SetScissorRectangle(
         RectangleInt? rectangle)
@@ -439,6 +463,7 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
         if (rectangle is null)
         {
             glDisable(GLES20.GlScissorTest);
+            this._isScissorEnabled = false;
         }
         else
         {
@@ -450,6 +475,7 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
             var r = rectangle.Value;
             int glY = this.IsRenderTextureBound ? r.Y : (this.RenderTargetSize.Y - r.Y - r.Height);
             glEnable(GLES20.GlScissorTest);
+            this._isScissorEnabled = true;
             glScissor(r.X, glY, r.Width, r.Height);
         }
     }
@@ -574,8 +600,14 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
     {
         for (int i = this._trackedRenderTextures.Count - 1; i >= 0; i--)
         {
-            if (this._trackedRenderTextures[i].TryGetTarget(out var strategy))
+            if (this._trackedRenderTextures[i].TryGetTarget(out var strategy) && !strategy.IsDisposed)
             {
+                // One made since the context was restored is in it already
+                if (strategy.ToConcrete<TextureStrategy>().IsCurrent)
+                {
+                    continue;
+                }
+
                 strategy.ToConcrete<TextureStrategy>().Invalidate();
 
                 var size = strategy.Interface.Size;
@@ -585,6 +617,31 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
             else
             {
                 this._trackedRenderTextures.RemoveAt(i);
+            }
+        }
+    }
+
+    private void RecreateTrackedDataTextures()
+    {
+        for (int i = this._trackedDataTextures.Count - 1; i >= 0; i--)
+        {
+            if (this._trackedDataTextures[i].TryGetTarget(out var strategy) && !strategy.IsDisposed)
+            {
+                var lost = strategy.ToConcrete<TextureStrategy>();
+                if (lost.IsCurrent)
+                {
+                    continue;
+                }
+
+                var pixels = lost.Pixels!;
+                lost.Invalidate();
+
+                int textureId = CreateTextureFromData(lost.Size.X, lost.Size.Y, pixels);
+                strategy.Reset(new TextureStrategy(textureId, lost.Size) { Owner = this, Pixels = pixels });
+            }
+            else
+            {
+                this._trackedDataTextures.RemoveAt(i);
             }
         }
     }
@@ -641,10 +698,26 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
     // NOTE: Color32 is laid out as R, G, B, A bytes, so the pixels upload from where they are, with no
     // copy through a Java buffer
     internal unsafe void UpdateTexture(
-        int textureId,
+        TextureStrategy texture,
         RectangleInt region,
         ReadOnlySpan<Color32> pixels)
     {
+        int textureId = texture.TextureId;
+
+        // The copy kept for after a lost context
+        var kept = texture.Pixels.AsSpan();
+        for (int row = 0; row < region.Height; row++)
+        {
+            pixels.Slice(row * region.Width, region.Width).CopyTo(kept.Slice(((region.Y + row) * texture.Size.X) + region.X));
+        }
+
+        // NOTE: A texture from a lost context is made again from the copy, and until then its name
+        // could be another's in the new context
+        if (!texture.IsCurrent)
+        {
+            return;
+        }
+
         // NOTE: GL runs in order, so what was drawn with it so far goes first
         this.FlushPendingSprites();
 

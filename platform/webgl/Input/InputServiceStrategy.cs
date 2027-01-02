@@ -426,44 +426,44 @@ internal sealed partial class InputServiceStrategy : IInputServiceStrategy
         }
     }
 
-    private static PointerButton MapPointerButton(
+    private static PointerButtons MapPointerButton(
         int button)
     {
         return button switch
         {
-            0 => PointerButton.Left,
-            1 => PointerButton.Middle,
-            2 => PointerButton.Right,
-            3 => PointerButton.X1,
-            4 => PointerButton.X2,
-            _ => PointerButton.None,
+            0 => PointerButtons.Left,
+            1 => PointerButtons.Middle,
+            2 => PointerButtons.Right,
+            3 => PointerButtons.X1,
+            4 => PointerButtons.X2,
+            _ => PointerButtons.None,
         };
     }
 
-    private static PointerButton MapHeldButtons(
+    private static PointerButtons MapHeldButtons(
         int buttons)
     {
-        var result = PointerButton.None;
+        var result = PointerButtons.None;
 
         if ((buttons & 1) != 0)
         {
-            result |= PointerButton.Left;
+            result |= PointerButtons.Left;
         }
         if ((buttons & 2) != 0)
         {
-            result |= PointerButton.Right;
+            result |= PointerButtons.Right;
         }
         if ((buttons & 4) != 0)
         {
-            result |= PointerButton.Middle;
+            result |= PointerButtons.Middle;
         }
         if ((buttons & 8) != 0)
         {
-            result |= PointerButton.X1;
+            result |= PointerButtons.X1;
         }
         if ((buttons & 16) != 0)
         {
-            result |= PointerButton.X2;
+            result |= PointerButtons.X2;
         }
 
         return result;

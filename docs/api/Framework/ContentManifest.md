@@ -35,7 +35,7 @@ Creates a new, empty manifest with the given `identity`. The identity uniquely n
 | Parameter | |
 |---|---|
 | `identity` | Stable identifier for this manifest. We recommend a reverse-DNS or organization-prefixed name to avoid clashes across content packs from different authors — for example `"MyStudio.MyGame"` or `"AcmeMods.WinterPack"`. |
-| `basePath` | The build-time content root that the pipeline stripped from every key/path in this manifest (e.g. `"Content/"`). This is a build-time fact emitted by the content pipeline; the platform combines it with its own runtime root (application base directory, app bundle path, or base URL) to locate the physical assets. Pass `null` or an empty string for hand-authored manifests (mods, DLC) that do not declare a content root; such manifests do not contribute a base path when merged into a snapshot. Normalized to forward slashes with a trailing `/` and no leading `/`. |
+| `basePath` | The build-time content root that the pipeline stripped from every key/path in this manifest (e.g. `"Content/"`). This is a build-time fact emitted by the content pipeline; the platform combines it with its own runtime root (application base directory, app bundle path, or base URL) to locate the physical assets. Pass `null` or an empty string for hand-authored manifests that do not declare a content root; such manifests do not contribute a base path when merged into a snapshot. Normalized to forward slashes with a trailing `/` and no leading `/`. |
 
 ## Methods
 
@@ -45,7 +45,7 @@ Creates a new, empty manifest with the given `identity`. The identity uniquely n
 public void Add(string key, string path, string? subKey = null, IEnumerable<KeyValuePair<string, string>>? properties = null)
 ```
 
-Registers (or overwrites) the entry for the given `key` (and optional `subKey`). The last registration wins, which allows mods / DLC layered on top of the build-pipeline manifest to override base content.
+Adds the entry for the given `key` (and optional `subKey`), replacing one that this manifest already has.
 
 | Parameter | |
 |---|---|
@@ -54,15 +54,21 @@ Registers (or overwrites) the entry for the given `key` (and optional `subKey`).
 | `subKey` | Optional single-token sub-identifier for asset types that produce a set of related files (e.g. `"vert.spv"` / `"frag.spv"` for a shader). When non-null, must be non-empty and must not contain `:`, `/`, or `\`. |
 | `properties` | What a loader should know before it opens the file, read with [`TryGetProperty`](#trygetproperty), or `null` for nothing. |
 
+It can't replace another manifest's entry: see [`Register`](#register). Add entries before the game starts, as it reads each manifest then.
+
 ### Register
 
 ```csharp
 public static void Register(ContentManifest manifest)
 ```
 
-Adds a manifest to the content the game can load by key, before the game starts. A key in a manifest registered later replaces the same key in one registered earlier.
+Adds a manifest to the content the game can load by key, before the game starts.
 
-**Throws `InvalidOperationException`:** A manifest with the same identity is already registered.
+**Throws `InvalidOperationException`:** A manifest with the same identity is already registered, or a game has already started in this process.
+
+Two manifests can have the same key only for the same file. A key with two different files is an error, which the game reports as it starts.
+
+A game reads the manifests once, as its engine starts it and before its `OnInitialize`. Be careful with a library that registers one in a module initializer: .NET runs that when the game first uses the library's code, which can be later. Call something in the library from the game's `Main`, or its activity or app delegate, before running the engine.
 
 ### TryGetProperty
 

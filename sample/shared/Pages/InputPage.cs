@@ -144,8 +144,8 @@ internal sealed class InputPage : SamplePage
         {
             var color = e.Button switch
             {
-                PointerButton.Right => Color.FromRgb(0xF0785A),
-                PointerButton.Middle => Color.FromRgb(0xF0DC5A),
+                PointerButtons.Right => Color.FromRgb(0xF0785A),
+                PointerButtons.Middle => Color.FromRgb(0xF0DC5A),
                 _ => Color.FromRgb(0x5AB4F0),
             };
             spriteBatch.Draw(this._circle, e.Position, color * 0.7f, Angle.Zero, (Vector2)this._circle.Size * 0.5f, new Vector2(1.2f));

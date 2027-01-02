@@ -52,6 +52,7 @@ private Task LeaveForest() => this.Content.Bundles["forest"].UnloadAsync();
 
 - Content loaded by key is shared and belongs to the content service. Release it with `Content.UnloadAsync(key)` or by unloading its bundle. A key another loaded bundle uses stays until that bundle unloads too.
 - `Dispose` on a texture loaded by key throws.
+- `Content.UnloadAsync(content)` takes the object instead of the key. A second unload does nothing; content the service didn't load throws `ArgumentException`.
 - What you create is yours to dispose: textures from `Graphics.CreateTexture`, render textures, run-time image textures.
 
 ## Data files
@@ -61,6 +62,8 @@ private Task LeaveForest() => this.Content.Bundles["forest"].UnloadAsync();
 ```csharp
 using var stream = await this.Content.OpenStreamAsync("Data/notes.txt");
 ```
+
+A missing file throws `FileNotFoundException` when awaited, on every platform. Don't seek: not every platform's stream can.
 
 ## Your own content types
 

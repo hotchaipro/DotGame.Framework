@@ -271,7 +271,51 @@ public sealed class ContentServiceTests
     public async Task Unload_OfWhatIsNotLoaded_DoesNothing()
     {
         await this._content.UnloadAsync("never");
-        await this._content.UnloadAsync(new FakeContent("never"));
+
+        var disposed = new FakeContent("never");
+        ((IDisposable)disposed).Dispose();
+        await this._content.UnloadAsync(disposed);
+    }
+
+    [Fact]
+    public void Unload_OfWhatTheServiceDidntLoad_Throws_AndLeavesIt()
+    {
+        var made = new FakeContent("made");
+
+        var error = Assert.Throws<ArgumentException>(() => { _ = this._content.UnloadAsync(made); });
+
+        Assert.Equal("content", error.ParamName);
+        Assert.False(((IContent)made).IsDisposed);
+    }
+
+    [Fact]
+    public async Task Unload_ASecondTime_DoesNothing_AndLeavesALaterLoad()
+    {
+        this.AddLoader();
+        var first = await this._content.LoadAsync<FakeContent>("a");
+        await this._content.UnloadAsync(first);
+        var second = await this._content.LoadAsync<FakeContent>("a");
+
+        await this._content.UnloadAsync(first);
+
+        Assert.False(((IContent)second).IsDisposed);
+    }
+
+    [Fact]
+    public async Task Unload_Twice_BeforeTheFirstIsDone_Works()
+    {
+        this.AddLoader();
+        var content = await this._content.LoadAsync<FakeContent>("a");
+
+        await Task.WhenAll(this._content.UnloadAsync(content), this._content.UnloadAsync(content));
+
+        Assert.True(((IContent)content).IsDisposed);
+    }
+
+    [Fact]
+    public void RegisterLoader_RefusesNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => this._content.RegisterLoader<FakeContent>(null!));
     }
 
     [Fact]
@@ -492,6 +536,39 @@ public sealed class ContentServiceTests
 
         Assert.Same(stream, await content.OpenStreamAsync("Data/Level1.json"));
         Assert.Equal("Data/Level1.json", asked);
+    }
+
+    // The platforms differ: some throw from the call, and a missing folder is another exception
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task OpenStream_OfAMissingFile_FailsTheTask_NamingTheContent(
+        bool isThrownFromTheCall,
+        bool isFolderMissing)
+    {
+        var content = new ContentService(CreateContentStrategy(new ContentManifest("tests"), _ =>
+        {
+            Exception e = isFolderMissing ? new DirectoryNotFoundException("/app/Data") : new FileNotFoundException("/app/Data/No.json");
+            return isThrownFromTheCall ? throw e : Task.FromException<Stream>(e);
+        }));
+
+        var task = content.OpenStreamAsync("Data/No.json");
+
+        var error = await Assert.ThrowsAsync<FileNotFoundException>(() => task);
+        Assert.Equal("Data/No.json", error.FileName);
+        Assert.Contains("Data/No.json", error.Message);
+    }
+
+    [Fact]
+    public async Task OpenStream_PassesOnOtherFailures_ThroughTheTask()
+    {
+        var content = new ContentService(CreateContentStrategy(new ContentManifest("tests"), _ => throw new UnauthorizedAccessException()));
+
+        var task = content.OpenStreamAsync("Data/Level1.json");
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => task);
     }
 
     // ── Bundles ────────────────────────────────────────────────────────

@@ -15,7 +15,7 @@ internal sealed class InputServiceStrategy : IInputServiceStrategy
 {
     private readonly GameHost _host;
     private readonly nint _window;
-    private PointerButton _mouseHeldButtons;
+    private PointerButtons _mouseHeldButtons;
 
     // Keep references alive for the lifetime of this service so the GC
     // does not collect the delegate that the OS holds via SetWindowLongPtr.
@@ -631,17 +631,17 @@ internal sealed class InputServiceStrategy : IInputServiceStrategy
         return current;
     }
 
-    private static PointerButton MapMouseButton(
+    private static PointerButtons MapMouseButton(
         byte button)
     {
         return button switch
         {
-            1 => PointerButton.Left,
-            2 => PointerButton.Middle,
-            3 => PointerButton.Right,
-            4 => PointerButton.X1,
-            5 => PointerButton.X2,
-            _ => PointerButton.None,
+            1 => PointerButtons.Left,
+            2 => PointerButtons.Middle,
+            3 => PointerButtons.Right,
+            4 => PointerButtons.X1,
+            5 => PointerButtons.X2,
+            _ => PointerButtons.None,
         };
     }
 
@@ -659,29 +659,29 @@ internal sealed class InputServiceStrategy : IInputServiceStrategy
         SDL.SetTextInputArea(this._window, in area, 0);
     }
 
-    private static PointerButton MapMouseButtonMask(SDL.MouseButtonFlags sdlMask)
+    private static PointerButtons MapMouseButtonMask(SDL.MouseButtonFlags sdlMask)
     {
         uint mask = (uint)sdlMask;
-        var result = PointerButton.None;
+        var result = PointerButtons.None;
         if ((mask & (1u << 0)) != 0)
         {
-            result |= PointerButton.Left;
+            result |= PointerButtons.Left;
         }
         if ((mask & (1u << 1)) != 0)
         {
-            result |= PointerButton.Middle;
+            result |= PointerButtons.Middle;
         }
         if ((mask & (1u << 2)) != 0)
         {
-            result |= PointerButton.Right;
+            result |= PointerButtons.Right;
         }
         if ((mask & (1u << 3)) != 0)
         {
-            result |= PointerButton.X1;
+            result |= PointerButtons.X1;
         }
         if ((mask & (1u << 4)) != 0)
         {
-            result |= PointerButton.X2;
+            result |= PointerButtons.X2;
         }
         return result;
     }

@@ -66,7 +66,7 @@ public sealed class VolumeControl : IDisposable
     /// Gradually changes the volume to a specified value over a duration.
     /// </summary>
     /// <param name="toVolume">The target volume level, from 0 (silent) to 1 (full volume). A value outside that is clamped to it.</param>
-    /// <param name="duration">The total time over which the fade occurs. Must be a positive value.</param>
+    /// <param name="duration">The total time over which the fade occurs. Zero changes the volume at once.</param>
     /// <param name="curve">
     /// The shape the fade follows, or <see langword="null"/> to use
     /// <see cref="FadeCurve.Exponential"/>.
@@ -79,13 +79,14 @@ public sealed class VolumeControl : IDisposable
     /// falling.
     /// </remarks>
     /// <exception cref="ObjectDisposedException">The control has been disposed.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The volume is not a number.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The volume is not a number, or the duration is negative.</exception>
     public void FadeTo(
         float toVolume,
         TimeSpan duration,
         FadeCurve? curve = null)
     {
         ObjectDisposedException.ThrowIf(this._isDisposed, this);
+        ArgumentOutOfRangeException.ThrowIfLessThan(duration, TimeSpan.Zero);
 
         this.Strategy.Interface.FadeTo(ClampVolume(toVolume), duration, curve ?? FadeCurve.Exponential);
     }

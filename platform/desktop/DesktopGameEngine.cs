@@ -136,20 +136,18 @@ public sealed class DesktopGameEngine
     }
 
     /// <summary>
-    /// The native OS window handle for the engine's host window, or
-    /// <see cref="nint.Zero"/> if the window has not been created yet
-    /// (or the current OS is unsupported). On Windows this is the
-    /// HWND, on macOS the NSWindow*, and on Linux the X11 Window id
-    /// or the Wayland wl_surface* depending on the active video
-    /// driver.
+    /// The system's handle for the game's window, from <see cref="WindowCreated"/> until
+    /// <see cref="RunAsync"/> completes. Otherwise its <see cref="NativeWindowHandle.Kind"/> is
+    /// <see cref="NativeWindowKind.None"/>.
     /// </summary>
-    public nint NativeWindow { get; private set; }
+    public NativeWindowHandle NativeWindow { get; private set; }
 
     /// <summary>
-    /// Raised once during <see cref="RunAsync"/> after the host window has
-    /// been created, but before the game is initialized.
+    /// Raised once during <see cref="RunAsync"/>, when the window has been created and
+    /// <see cref="NativeWindow"/> is set. The window isn't showing yet, and the game hasn't been
+    /// initialized.
     /// </summary>
-    public event EventHandler? Initialized;
+    public event EventHandler? WindowCreated;
 
     /// <summary>Opens the window and runs the game. The task completes when the game has stopped.</summary>
     public Task RunAsync(
@@ -194,14 +192,11 @@ public sealed class DesktopGameEngine
 
             WindowOpening opening = this.SizeWindowForDisplay(window);
 
-            // Resolve the native OS window handle and expose it via
-            // NativeWindow so subscribers of Initialized (and any
-            // later consumers) can publish it to platform services
-            // (passkeys, native dialogs, etc.) without taking a
-            // dependency on SDL.
-            this.NativeWindow = GetNativeWindowHandle(window);
+            // For native code that needs the window (native dialogs, passkeys), with no
+            // dependency on SDL
+            this.NativeWindow = GetNativeWindow(window);
 
-            this.Initialized?.Invoke(this, EventArgs.Empty);
+            this.WindowCreated?.Invoke(this, EventArgs.Empty);
 
             try
             {
@@ -345,7 +340,7 @@ public sealed class DesktopGameEngine
             {
                 this.SaveWindowState(window);
                 SDL.DestroyWindow(window);
-                this.NativeWindow = nint.Zero;
+                this.NativeWindow = default;
             }
         }
         finally
@@ -747,45 +742,45 @@ public sealed class DesktopGameEngine
     }
 
     /// <summary>
-    /// Resolves the native OS window handle from the SDL window.
-    /// Returns <see cref="nint.Zero"/> if the OS is unsupported or
-    /// the underlying property is unavailable (e.g. a Wayland
-    /// session when SDL is built without Wayland support).
+    /// The system's handle for the SDL window, or none if SDL doesn't know it (a video driver with
+    /// no window system, say).
     /// </summary>
-    private static nint GetNativeWindowHandle(nint window)
+    private static NativeWindowHandle GetNativeWindow(nint window)
     {
         var props = SDL.GetWindowProperties(window);
         if (props == 0)
         {
-            return nint.Zero;
+            return default;
         }
 
-        if (OperatingSystem.IsWindows())
+        // NOTE: SDL sets only its current video driver's properties
+        if (SDL.GetPointerProperty(props, SDL.Props.WindowWin32HWNDPointer, nint.Zero) is var hwnd and not 0)
         {
-            return SDL.GetPointerProperty(props, SDL.Props.WindowWin32HWNDPointer, nint.Zero);
+            return new NativeWindowHandle(NativeWindowKind.Win32, hwnd);
         }
 
-        if (OperatingSystem.IsMacOS())
+        if (SDL.GetPointerProperty(props, SDL.Props.WindowCocoaWindowPointer, nint.Zero) is var nsWindow and not 0)
         {
-            return SDL.GetPointerProperty(props, SDL.Props.WindowCocoaWindowPointer, nint.Zero);
+            return new NativeWindowHandle(NativeWindowKind.Cocoa, nsWindow);
         }
 
-        if (OperatingSystem.IsLinux())
+        if (SDL.GetNumberProperty(props, SDL.Props.WindowX11WindowNumber, 0) is var x11Window and not 0)
         {
-            // Prefer X11 when available; fall back to the Wayland
-            // wl_surface pointer. SDL only populates the property
-            // matching the active video driver, so the unused branch
-            // returns zero.
-            var x11Window = SDL.GetNumberProperty(props, SDL.Props.WindowX11WindowNumber, 0);
-            if (x11Window != 0)
-            {
-                return (nint)x11Window;
-            }
-
-            return SDL.GetPointerProperty(props, SDL.Props.WindowWaylandSurfacePointer, nint.Zero);
+            return new NativeWindowHandle(
+                NativeWindowKind.X11,
+                (nint)x11Window,
+                SDL.GetPointerProperty(props, SDL.Props.WindowX11DisplayPointer, nint.Zero));
         }
 
-        return nint.Zero;
+        if (SDL.GetPointerProperty(props, SDL.Props.WindowWaylandSurfacePointer, nint.Zero) is var surface and not 0)
+        {
+            return new NativeWindowHandle(
+                NativeWindowKind.Wayland,
+                surface,
+                SDL.GetPointerProperty(props, SDL.Props.WindowWaylandDisplayPointer, nint.Zero));
+        }
+
+        return default;
     }
 
     private void RunGameLoop(

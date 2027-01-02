@@ -21,7 +21,7 @@ For the threads this runs on and the continuation pump, see [threading.md](threa
 | `Strategy<T>` | Both | The box between a framework object and the platform object behind it |
 | `PlatformServices` | Platform to framework | The four service strategies, passed to `BeginStartup` |
 | `DisplayInfo`, `PointerEventData`, `KeyEventData` | Platform to framework | The values a host reports |
-| `[PlatformContract]` members | Platform calls framework | The few internals of public framework types a platform needs: the strategy field behind `Texture`, `Sound`, `Music`, `Shader`, `SpriteBatch` and `VolumeControl`, the constructors that wrap one, and a handful of helpers such as `ContentManifestEntry.TryGetMusicDuration` |
+| `[PlatformContract]` members | Platform calls framework | The few internals of public framework types a platform needs: the strategy field behind `Texture`, `Sound`, `Music`, `Shader`, `SpriteBatch` and `VolumeControl`, the constructors that wrap one, `GamepadEvent`'s constructor, and a handful of helpers such as `ContentManifestEntry.TryGetMusicDuration` |
 
 Every type in it is internal. The framework gives its internals to the four platform assemblies
 (`DotGame.Framework.Desktop`, `.WebGL`, `.Android`, `.iOS`) and its test assemblies through
@@ -238,7 +238,7 @@ services exist are dropped, and events that arrive while starting are discarded 
 frames.
 
 Pointer and key events are readonly structs with `init` properties and `required` fields, not
-methods with long parameter lists, whose adjacent `PointerButton` and `float` parameters are easy to
+methods with long parameter lists, whose adjacent `PointerButtons` and `float` parameters are easy to
 pass in the wrong order; a field added later doesn't change every host's call. Their names end in
 `Data` to stay clear of the public `PointerEvent` and `KeyEvent` games see. `PointerEventData.AgeMs`
 lets a platform that delivers events late say how late.
@@ -295,7 +295,8 @@ platform object behind each framework object:
   `InvalidCastException`, since a wrong type would otherwise be silent memory corruption.
 - `IsDisposed` and `Dispose` give every framework object the same disposal state.
 - `Reset(newValue)` swaps in a new platform object and disposes the old one. Android and the web use
-  it after a lost context, to recover textures, render textures and shaders (and on Android, sprite
+  it after a lost context, to recover textures (loaded ones, and those made from pixels, from a copy of
+  them), render textures and shaders (and on Android, sprite
   batches; on the web, shader parameters), while the game's `Texture`, `Shader` and `SpriteBatch`
   references stay valid.
 

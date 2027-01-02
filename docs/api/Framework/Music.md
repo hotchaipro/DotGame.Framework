@@ -76,7 +76,7 @@ Pauses playback of this music, retaining all of its buffers and its playback pos
 
 A subsequent [`Resume`](#resume) carries on exactly where playback left off. Pausing never releases memory; use [`Stop`](#stop) for that.
 
-Returns immediately, never blocks the calling thread, and is safe to call on music that is not playing or has been disposed. Pausing music that is still loading to play keeps it from starting until [`Resume`](#resume), and [`IsPaused`](#ispaused) is `true` at once.
+Returns immediately, never blocks the calling thread, and is safe to call on music that is not playing. On music that has been unloaded, it does nothing. Pausing music that is still loading to play keeps it from starting until [`Resume`](#resume), and [`IsPaused`](#ispaused) is `true` at once.
 
 ### Play
 
@@ -90,14 +90,18 @@ Starts this music playing.
 |---|---|
 | `start` | The time offset within the music to start playback, or if not specified, the start of the music. |
 | `end` | The time offset within the music to end playback, or if not specified, the end of the music. |
-| `loopPoint` | The time offset within the music to loop back to, or if not specified, the start of the music. |
+| `loopPoint` | The time offset within the music to loop back to, or if not specified, the start of the music. It's used only when `loop` is `true`. |
 | `loop` | `true` if playback should loop back to `loopPoint` when `end` is reached, or `false` if playback should stop there. |
+
+**Throws `ObjectDisposedException`:** The music has been unloaded.
+
+**Throws `ArgumentOutOfRangeException`:** A time is negative, `end` isn't after `start`, `start` is past the end of the music, or `loopPoint` isn't before `end`, or the end of the music if that's sooner.
 
 Returns immediately and never blocks the calling thread. The fetch, decode, and buffer allocation it requires, unless [`PrepareAsync`](#prepareasync) did them, are performed on a background thread and playback begins as soon as they complete. [`IsPlaying`](#isplaying) is `true` from this call.
 
 Starts from the beginning of the range, whatever the music was doing, as a voice does: [`Resume`](#resume) carries on from a pause. If it's already loading to play, that carries on, and it starts once.
 
-Playing retains the music's buffers until [`Stop`](#stop) is called or playback reaches its natural end. On music that has been disposed, it does nothing.
+Playing retains the music's buffers until [`Stop`](#stop) is called or playback reaches its natural end.
 
 ### PrepareAsync
 
@@ -107,13 +111,24 @@ public Task PrepareAsync(TimeSpan? start = default, TimeSpan? end = default, Tim
 
 Primes this music for playback: performs the fetch, buffer, decode, and seek work that [`Play`](#play) would otherwise incur on demand, without producing any audio. A subsequent [`Play`](#play) with the same parameters then starts with minimal latency; with others, it prepares again for those.
 
+| Parameter | |
+|---|---|
+| `start` | As for [`Play`](#play). |
+| `end` | As for [`Play`](#play). |
+| `loopPoint` | As for [`Play`](#play): used only when `loop` is `true`. |
+| `loop` | As for [`Play`](#play). |
+
 **Returns:** A task that completes when the music is ready to start at once (immediately when its buffers are already resident).
+
+**Throws `ObjectDisposedException`:** The music has been unloaded.
+
+**Throws `ArgumentOutOfRangeException`:** A time is negative, `end` isn't after `start`, `start` is past the end of the music, or `loopPoint` isn't before `end`, or the end of the music if that's sooner.
 
 Trades memory for latency: the music holds its decode and playback buffers from the moment this is called until [`Unprepare`](#unprepare) releases them, instead of only for the duration of playback. The default (never calling this) keeps music optimized for low memory overhead.
 
 All of the work happens on a background thread. This method does not block the calling thread, and awaiting the returned task is optional: [`Play`](#play) may be called at any point before, during, or after preparation and behaves correctly in every case.
 
-Safe to call repeatedly and in any order relative to [`Play`](#play), [`Pause`](#pause), and [`Stop`](#stop). Preparing music that is already prepared for the same range, playing, or paused simply takes the retain and completes. On music that has been disposed, it does nothing.
+Safe to call repeatedly and in any order relative to [`Play`](#play), [`Pause`](#pause), and [`Stop`](#stop). Preparing music that is already prepared for the same range, playing, or paused simply takes the retain and completes.
 
 ### Resume
 
@@ -133,7 +148,7 @@ Stops playback of this music and releases the retain taken by [`Play`](#play).
 
 If [`PrepareAsync`](#prepareasync) still holds a retain, the buffers stay resident and the music stays prepared, so the next [`Play`](#play) is still latency-free. Otherwise the buffers are released on a background thread.
 
-Returns immediately, never blocks the calling thread, and is safe to call on music that is not playing or has been disposed.
+Returns immediately, never blocks the calling thread, and is safe to call on music that is not playing. On music that has been unloaded, it does nothing.
 
 ### Unprepare
 
@@ -145,4 +160,4 @@ Releases the retain taken by [`PrepareAsync`](#prepareasync), returning the musi
 
 Does not stop or interrupt playback. If the music is currently playing or paused, its buffers stay resident and are freed by the eventual [`Stop`](#stop) (or by playback reaching its natural end). Otherwise they are freed on a background thread.
 
-Returns immediately, never blocks the calling thread, and is safe to call repeatedly, in any order, and on music that was never prepared or has been disposed.
+Returns immediately, never blocks the calling thread, and is safe to call repeatedly, in any order, and on music that was never prepared. On music that has been unloaded, it does nothing.

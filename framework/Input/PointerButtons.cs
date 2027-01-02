@@ -6,7 +6,7 @@ namespace DotGame.Framework.Input;
 
 /// <summary>A mouse or pen's buttons, as flags.</summary>
 [Flags]
-public enum PointerButton
+public enum PointerButtons
 {
     /// <summary>No button.</summary>
     None = 0,

@@ -33,12 +33,12 @@ internal readonly struct PointerEventData
     /// <summary>
     /// The button whose press or release this event reports, if any.
     /// </summary>
-    public PointerButton Button { get; init; }
+    public PointerButtons Button { get; init; }
 
     /// <summary>
     /// The buttons held down during this event.
     /// </summary>
-    public PointerButton HeldButtons { get; init; }
+    public PointerButtons HeldButtons { get; init; }
 
     /// <summary>
     /// The scroll wheel's movement, for a scroll event.

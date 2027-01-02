@@ -16,10 +16,12 @@ internal sealed partial class ContentBindings
     internal static partial string GetBaseUrl();
 
     // Resolves to the content's bytes as a JavaScript Uint8Array; copy them out with
-    // CopyContent. (A Task can't carry a byte[] across the interop boundary.)
+    // CopyContent. (A Task can't carry a byte[] across the interop boundary.) Null for a file the
+    // host doesn't have, unless the build published it: see content.js.
     [JSImport("content.fetchContent", ModuleName)]
-    internal static partial Task<JSObject> FetchContentAsync(
-        string contentPath);
+    internal static partial Task<JSObject?> FetchContentAsync(
+        string contentPath,
+        bool isPublished);
 
     [JSImport("content.copyContent", ModuleName)]
     internal static partial void CopyContent(

@@ -31,10 +31,12 @@ Makes an engine with these options; it does nothing until [`RunAsync`](#runasync
 ### NativeWindow
 
 ```csharp
-public nint NativeWindow { get; }
+public NativeWindowHandle NativeWindow { get; }
 ```
 
-The native OS window handle for the engine's host window, or `nint.Zero` if the window has not been created yet (or the current OS is unsupported). On Windows this is the HWND, on macOS the NSWindow*, and on Linux the X11 Window id or the Wayland wl_surface* depending on the active video driver.
+Types: [`NativeWindowHandle`](NativeWindowHandle.md)
+
+The system's handle for the game's window, from [`WindowCreated`](#windowcreated) until [`RunAsync`](#runasync) completes. Otherwise its [`NativeWindowHandle.Kind`](NativeWindowHandle.md#kind) is [`NativeWindowKind.None`](NativeWindowKind.md#none).
 
 ### WindowMode
 
@@ -48,13 +50,13 @@ The state the window is in. Setting it asks for a change, from any thread, which
 
 ## Events
 
-### Initialized
+### WindowCreated
 
 ```csharp
-public event EventHandler? Initialized;
+public event EventHandler? WindowCreated;
 ```
 
-Raised once during [`RunAsync`](#runasync) after the host window has been created, but before the game is initialized.
+Raised once during [`RunAsync`](#runasync), when the window has been created and [`NativeWindow`](#nativewindow) is set. The window isn't showing yet, and the game hasn't been initialized.
 
 ## Methods
 

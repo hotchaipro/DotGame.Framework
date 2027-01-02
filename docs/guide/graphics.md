@@ -107,7 +107,12 @@ made.SetData(pixels);
 made.Dispose();
 ```
 
-To fill a rectangle with a color, tint and scale a 1x1 white texture.
+On Android and the web, the framework keeps a copy of the pixels until you dispose the texture, to make
+it again if the [graphics device is lost](#render-textures).
+
+To fill a rectangle with a color, tint and scale a 1x1 white texture. To erase one to transparent, draw
+it with `Color.Transparent` in a batch begun with `BlendMode.Opaque`. `Graphics.Clear` always fills the
+whole target, even inside a [scissor](#clipping).
 
 ## Transforms
 
@@ -224,8 +229,9 @@ phone, and this changes it twice. A few a frame are fine; one a sprite isn't. Re
 when it changes, or before the frame's main batch, costs less.
 
 **Render textures can lose their contents.** On mobile and on the web, the graphics device can be
-lost and come back. The platform restores textures and shaders loaded through content, but what you
-drew is gone, so rebuild it when [`DeviceReset`](../api/Framework/GraphicsService.md#devicereset) fires.
+lost and come back. The platform restores textures and shaders loaded through content, and textures you
+made from pixels, with the pixels last set. What you drew into a render texture is gone, so draw it again when
+[`DeviceReset`](../api/Framework/GraphicsService.md#devicereset) fires.
 
 To read the pixels back, use
 [`ReadPixelsAsync`](../api/Framework/GraphicsService.md#readpixelsasync). It finishes later, once the

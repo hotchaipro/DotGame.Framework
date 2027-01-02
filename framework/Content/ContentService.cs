@@ -5,6 +5,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using DotGame.Framework.Platform.Content;
 
@@ -13,7 +14,7 @@ namespace DotGame.Framework.Content;
 /// <summary>Loads content by key, shares what's already loaded, and releases it. Reach it as <c>Game.Content</c>.</summary>
 public sealed class ContentService
 {
-    private readonly Dictionary<Type, IContentLoader> _loaders;
+    private readonly Dictionary<Type, ContentLoaderAdapter> _loaders;
     private readonly ContentBundleCollection _bundles;
     private readonly ConcurrentDictionary<string, Task<Object>> _loadedContent;
     private readonly ContentManifest _manifest;
@@ -43,6 +44,10 @@ public sealed class ContentService
     private readonly Dictionary<string, int> _bundleHolds;
     private readonly HashSet<string> _keptContent;
 
+    // Everything a loader gave this service, until it's collected: what it's given to unload is either
+    // here, or a mistake
+    private readonly ConditionalWeakTable<Object, Object?> _ownContent = new();
+
     internal Task Initialize()
     {
         this.RegisterLoader(this.Strategy.Interface.TextureLoader);
@@ -58,11 +63,14 @@ public sealed class ContentService
     /// already has, for what's loaded from then on, such as a built-in one that can't read another
     /// content pipeline's textures.
     /// </summary>
+    /// <exception cref="ArgumentNullException">The loader is null.</exception>
     public void RegisterLoader<TContent>(
         IContentLoader<TContent> contentLoader)
         where TContent : class, IContent
     {
-        this._loaders[typeof(TContent)] = contentLoader;
+        ArgumentNullException.ThrowIfNull(contentLoader);
+
+        this._loaders[typeof(TContent)] = new ContentLoaderAdapter<TContent>(contentLoader);
     }
 
     /// <summary>The game's content bundles.</summary>
@@ -92,10 +100,32 @@ public sealed class ContentService
     /// <summary>Opens a content file's bytes, for a loader or for data the game reads itself.</summary>
     /// <param name="contentPath">The file's path under <c>Content/</c>, with its extension. This is a
     /// path rather than a key, as it names a file rather than a piece of content.</param>
+    /// <returns>
+    /// A task for the stream, which you dispose. Don't rely on the stream being able to seek: see
+    /// <see cref="Stream.CanSeek"/>.
+    /// </returns>
+    /// <exception cref="FileNotFoundException">
+    /// There's no such file. Like any other failure to open it, the task reports it, not the call.
+    /// </exception>
     public Task<Stream> OpenStreamAsync(
         string contentPath)
     {
-        return this.Strategy.Interface.OpenStreamAsync(contentPath);
+        ArgumentNullException.ThrowIfNull(contentPath);
+
+        return this.OpenStreamCoreAsync(contentPath);
+    }
+
+    private async Task<Stream> OpenStreamCoreAsync(
+        string contentPath)
+    {
+        try
+        {
+            return await this.Strategy.Interface.OpenStreamAsync(contentPath).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            throw new FileNotFoundException($"There's no content file '{contentPath}'.", contentPath, e);
+        }
     }
 
     /// <summary>
@@ -213,7 +243,7 @@ public sealed class ContentService
         {
             var loader = this.GetLoaderForType(contentType);
 
-            Trace.Write(0x7c8b1041, $"[ContentService] Loading '{contentKey}' using '{DiagnosticInfo.FullTypeName(loader)}'");
+            Trace.Write(0x7c8b1041, $"[ContentService] Loading '{contentKey}' using '{loader.Name}'");
 
             var stopWatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -228,6 +258,8 @@ public sealed class ContentService
             {
                 texture.IsOwnedByContent = true;
             }
+
+            this._ownContent.TryAdd(result, null);
 
             completion.TrySetResult(result);
         }
@@ -268,7 +300,16 @@ public sealed class ContentService
         return this.ReleaseAsync(key);
     }
 
-    /// <inheritdoc cref="UnloadAsync(string)"/>
+    /// <summary>
+    /// Releases content, for every caller that shares it, unless a loaded bundle
+    /// still uses it, in which case it goes when the last such bundle is unloaded. Content that's
+    /// already released is left alone.
+    /// </summary>
+    /// <param name="content">Content this service loaded.</param>
+    /// <returns>A task that completes once it's released.</returns>
+    /// <exception cref="ArgumentException">
+    /// The content wasn't loaded by this service, such as a texture you made, which you dispose.
+    /// </exception>
     public Task UnloadAsync(
         IContent content)
     {
@@ -280,6 +321,13 @@ public sealed class ContentService
             {
                 return this.UnloadAsync(entry.Key);
             }
+        }
+
+        if (!content.IsDisposed && !this._ownContent.TryGetValue(content, out _))
+        {
+            throw new ArgumentException(
+                $"This {DiagnosticInfo.TypeName(content)} wasn't loaded by the content service, so it isn't the service's to unload. Dispose what you make yourself.",
+                nameof(content));
         }
 
         return Task.CompletedTask;
@@ -339,7 +387,7 @@ public sealed class ContentService
         }
     }
 
-    private IContentLoader GetLoaderForType(
+    private ContentLoaderAdapter GetLoaderForType(
         Type contentType)
     {
         if (!this._loaders.TryGetValue(contentType, out var loader))

@@ -50,15 +50,21 @@ Opens a content file's bytes, for a loader or for data the game reads itself.
 |---|---|
 | `contentPath` | The file's path under `Content/`, with its extension. This is a path rather than a key, as it names a file rather than a piece of content. |
 
+**Returns:** A task for the stream, which you dispose. Don't rely on the stream being able to seek: see `Stream.CanSeek`.
+
+**Throws `FileNotFoundException`:** There's no such file. Like any other failure to open it, the task reports it, not the call.
+
 ### RegisterLoader
 
 ```csharp
 public void RegisterLoader<TContent>(IContentLoader<TContent> contentLoader) where TContent : class, IContent
 ```
 
-Types: [`IContentLoader`](IContentLoader.md), [`IContent`](IContent.md)
+Types: [`IContentLoader&lt;TContent&gt;`](IContentLoader-1.md), [`IContent`](IContent.md)
 
 Adds a loader for a type of content, your own or a library's. It replaces any loader the type already has, for what's loaded from then on, such as a built-in one that can't read another content pipeline's textures.
+
+**Throws `ArgumentNullException`:** The loader is null.
 
 ### ResolveContentPath
 
@@ -106,6 +112,12 @@ public Task UnloadAsync(IContent content)
 
 Types: [`IContent`](IContent.md)
 
-Releases content, for every caller that shares it, unless a loaded bundle still uses it, in which case it goes when the last such bundle is unloaded.
+Releases content, for every caller that shares it, unless a loaded bundle still uses it, in which case it goes when the last such bundle is unloaded. Content that's already released is left alone.
 
-**Returns:** A task that completes once it's released, at once unless it's still loading.
+| Parameter | |
+|---|---|
+| `content` | Content this service loaded. |
+
+**Returns:** A task that completes once it's released.
+
+**Throws `ArgumentException`:** The content wasn't loaded by this service, such as a texture you made, which you dispose.

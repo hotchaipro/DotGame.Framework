@@ -97,8 +97,6 @@ DotGame.Framework.Content.ContentService.UnloadAsync(DotGame.Framework.Content.I
 DotGame.Framework.Content.ContentService.UnloadAsync(string! contentKey) -> System.Threading.Tasks.Task!
 DotGame.Framework.Content.IContent
 DotGame.Framework.Content.IContent.IsDisposed.get -> bool
-DotGame.Framework.Content.IContentLoader
-DotGame.Framework.Content.IContentLoader.LoadAsync(string! contentKey) -> System.Threading.Tasks.Task<object!>!
 DotGame.Framework.Content.IContentLoader<TContent>
 DotGame.Framework.Content.IContentLoader<TContent>.LoadAsync(string! contentKey) -> System.Threading.Tasks.Task<TContent!>!
 DotGame.Framework.Diagnostics.DiagnosticsService
@@ -260,7 +258,6 @@ DotGame.Framework.Input.GamepadEvent.Axis.get -> DotGame.Framework.Input.Gamepad
 DotGame.Framework.Input.GamepadEvent.Button.get -> DotGame.Framework.Input.GamepadButton
 DotGame.Framework.Input.GamepadEvent.Equals(DotGame.Framework.Input.GamepadEvent other) -> bool
 DotGame.Framework.Input.GamepadEvent.GamepadEvent() -> void
-DotGame.Framework.Input.GamepadEvent.GamepadEvent(DotGame.Framework.Input.GamepadEventKind kind, int index, DotGame.Framework.Input.GamepadButton button = DotGame.Framework.Input.GamepadButton.South, DotGame.Framework.Input.GamepadAxis axis = DotGame.Framework.Input.GamepadAxis.LeftX, float value = 0) -> void
 DotGame.Framework.Input.GamepadEvent.Index.get -> int
 DotGame.Framework.Input.GamepadEvent.Kind.get -> DotGame.Framework.Input.GamepadEventKind
 DotGame.Framework.Input.GamepadEvent.Value.get -> float
@@ -406,22 +403,22 @@ DotGame.Framework.Input.ModifierKeys.Meta = 8 -> DotGame.Framework.Input.Modifie
 DotGame.Framework.Input.ModifierKeys.None = 0 -> DotGame.Framework.Input.ModifierKeys
 DotGame.Framework.Input.ModifierKeys.NumLock = 32 -> DotGame.Framework.Input.ModifierKeys
 DotGame.Framework.Input.ModifierKeys.Shift = 1 -> DotGame.Framework.Input.ModifierKeys
-DotGame.Framework.Input.PointerButton
-DotGame.Framework.Input.PointerButton.Left = 1 -> DotGame.Framework.Input.PointerButton
-DotGame.Framework.Input.PointerButton.Middle = 4 -> DotGame.Framework.Input.PointerButton
-DotGame.Framework.Input.PointerButton.None = 0 -> DotGame.Framework.Input.PointerButton
-DotGame.Framework.Input.PointerButton.Right = 2 -> DotGame.Framework.Input.PointerButton
-DotGame.Framework.Input.PointerButton.X1 = 8 -> DotGame.Framework.Input.PointerButton
-DotGame.Framework.Input.PointerButton.X2 = 16 -> DotGame.Framework.Input.PointerButton
+DotGame.Framework.Input.PointerButtons
+DotGame.Framework.Input.PointerButtons.Left = 1 -> DotGame.Framework.Input.PointerButtons
+DotGame.Framework.Input.PointerButtons.Middle = 4 -> DotGame.Framework.Input.PointerButtons
+DotGame.Framework.Input.PointerButtons.None = 0 -> DotGame.Framework.Input.PointerButtons
+DotGame.Framework.Input.PointerButtons.Right = 2 -> DotGame.Framework.Input.PointerButtons
+DotGame.Framework.Input.PointerButtons.X1 = 8 -> DotGame.Framework.Input.PointerButtons
+DotGame.Framework.Input.PointerButtons.X2 = 16 -> DotGame.Framework.Input.PointerButtons
 DotGame.Framework.Input.PointerDevice
 DotGame.Framework.Input.PointerDevice.Mouse = 0 -> DotGame.Framework.Input.PointerDevice
 DotGame.Framework.Input.PointerDevice.Pen = 2 -> DotGame.Framework.Input.PointerDevice
 DotGame.Framework.Input.PointerDevice.Touch = 1 -> DotGame.Framework.Input.PointerDevice
 DotGame.Framework.Input.PointerEvent
-DotGame.Framework.Input.PointerEvent.Button.get -> DotGame.Framework.Input.PointerButton
+DotGame.Framework.Input.PointerEvent.Button.get -> DotGame.Framework.Input.PointerButtons
 DotGame.Framework.Input.PointerEvent.Device.get -> DotGame.Framework.Input.PointerDevice
 DotGame.Framework.Input.PointerEvent.Equals(DotGame.Framework.Input.PointerEvent other) -> bool
-DotGame.Framework.Input.PointerEvent.HeldButtons.get -> DotGame.Framework.Input.PointerButton
+DotGame.Framework.Input.PointerEvent.HeldButtons.get -> DotGame.Framework.Input.PointerButtons
 DotGame.Framework.Input.PointerEvent.Id.get -> int
 DotGame.Framework.Input.PointerEvent.Kind.get -> DotGame.Framework.Input.PointerEventKind
 DotGame.Framework.Input.PointerEvent.PointerEvent() -> void

@@ -12,8 +12,8 @@ public readonly record struct PointerEvent
         int id,
         Vector2 position,
         PointerDevice device = PointerDevice.Mouse,
-        PointerButton button = PointerButton.None,
-        PointerButton heldButtons = PointerButton.None,
+        PointerButtons button = PointerButtons.None,
+        PointerButtons heldButtons = PointerButtons.None,
         Vector2 scrollWheelDelta = default,
         int touchCount = 1,
         int touchIndex = 0,
@@ -41,10 +41,10 @@ public readonly record struct PointerEvent
     public PointerDevice Device { get; }
 
     /// <summary>The button this event is about, for a press or release.</summary>
-    public PointerButton Button { get; }
+    public PointerButtons Button { get; }
 
     /// <summary>All the buttons held during this event.</summary>
-    public PointerButton HeldButtons { get; }
+    public PointerButtons HeldButtons { get; }
 
     /// <summary>Where it is, in the window's pixels.</summary>
     public Vector2 Position { get; }

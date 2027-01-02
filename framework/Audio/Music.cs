@@ -71,7 +71,7 @@ public sealed class Music : IContent
     /// </summary>
     /// <param name="start">The time offset within the music to start playback, or if not specified, the start of the music.</param>
     /// <param name="end">The time offset within the music to end playback, or if not specified, the end of the music.</param>
-    /// <param name="loopPoint">The time offset within the music to loop back to, or if not specified, the start of the music.</param>
+    /// <param name="loopPoint">The time offset within the music to loop back to, or if not specified, the start of the music. It's used only when <paramref name="loop"/> is <c>true</c>.</param>
     /// <param name="loop"><c>true</c> if playback should loop back to
     /// <paramref name="loopPoint"/> when <paramref name="end"/> is
     /// reached, or <c>false</c> if playback should stop there.</param>
@@ -89,17 +89,23 @@ public sealed class Music : IContent
     /// </para>
     /// <para>
     /// Playing retains the music's buffers until <see cref="Stop"/> is
-    /// called or playback reaches its natural end. On music that has been
-    /// disposed, it does nothing.
+    /// called or playback reaches its natural end.
     /// </para>
     /// </remarks>
+    /// <exception cref="ObjectDisposedException">The music has been unloaded.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// A time is negative, <paramref name="end"/> isn't after <paramref name="start"/>,
+    /// <paramref name="start"/> is past the end of the music, or <paramref name="loopPoint"/> isn't
+    /// before <paramref name="end"/>, or the end of the music if that's sooner.
+    /// </exception>
     public void Play(
         TimeSpan? start = default,
         TimeSpan? end = default,
         TimeSpan? loopPoint = null,
         bool loop = false)
     {
-        AudioService.ValidateRange(start, end, loopPoint);
+        ObjectDisposedException.ThrowIf(this.IsDisposed, this);
+        AudioService.ValidateRange(start, end, loopPoint, this.Duration);
 
         // NOTE: A platform's music carries on when playing or paused
         if ((this.State == MusicState.Playing) || this.IsPaused)
@@ -130,6 +136,10 @@ public sealed class Music : IContent
     /// <see cref="Play"/> with the same parameters then starts with
     /// minimal latency; with others, it prepares again for those.
     /// </summary>
+    /// <param name="start">As for <see cref="Play"/>.</param>
+    /// <param name="end">As for <see cref="Play"/>.</param>
+    /// <param name="loopPoint">As for <see cref="Play"/>: used only when <paramref name="loop"/> is <c>true</c>.</param>
+    /// <param name="loop">As for <see cref="Play"/>.</param>
     /// <remarks>
     /// <para>
     /// Trades memory for latency: the music holds its decode and
@@ -149,21 +159,27 @@ public sealed class Music : IContent
     /// Safe to call repeatedly and in any order relative to
     /// <see cref="Play"/>, <see cref="Pause"/>, and <see cref="Stop"/>.
     /// Preparing music that is already prepared for the same range, playing, or paused
-    /// simply takes the retain and completes. On music that has been
-    /// disposed, it does nothing.
+    /// simply takes the retain and completes.
     /// </para>
     /// </remarks>
     /// <returns>
     /// A task that completes when the music is ready to start at once
     /// (immediately when its buffers are already resident).
     /// </returns>
+    /// <exception cref="ObjectDisposedException">The music has been unloaded.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// A time is negative, <paramref name="end"/> isn't after <paramref name="start"/>,
+    /// <paramref name="start"/> is past the end of the music, or <paramref name="loopPoint"/> isn't
+    /// before <paramref name="end"/>, or the end of the music if that's sooner.
+    /// </exception>
     public Task PrepareAsync(
         TimeSpan? start = default,
         TimeSpan? end = default,
         TimeSpan? loopPoint = null,
         bool loop = false)
     {
-        AudioService.ValidateRange(start, end, loopPoint);
+        ObjectDisposedException.ThrowIf(this.IsDisposed, this);
+        AudioService.ValidateRange(start, end, loopPoint, this.Duration);
 
         return this.Strategy.Interface.Prepare(start, end, loopPoint, loop);
     }
@@ -183,12 +199,15 @@ public sealed class Music : IContent
     /// <para>
     /// Returns immediately, never blocks the calling thread, and is
     /// safe to call repeatedly, in any order, and on music that was
-    /// never prepared or has been disposed.
+    /// never prepared. On music that has been unloaded, it does nothing.
     /// </para>
     /// </remarks>
     public void Unprepare()
     {
-        this.Strategy.Interface.Unprepare();
+        if (!this.IsDisposed)
+        {
+            this.Strategy.Interface.Unprepare();
+        }
     }
 
     /// <summary>
@@ -204,12 +223,16 @@ public sealed class Music : IContent
     /// </para>
     /// <para>
     /// Returns immediately, never blocks the calling thread, and is
-    /// safe to call on music that is not playing or has been disposed.
+    /// safe to call on music that is not playing. On music that has been
+    /// unloaded, it does nothing.
     /// </para>
     /// </remarks>
     public void Stop()
     {
-        this.Strategy.Interface.Stop();
+        if (!this.IsDisposed)
+        {
+            this.Strategy.Interface.Stop();
+        }
     }
 
     /// <summary>
@@ -224,14 +247,17 @@ public sealed class Music : IContent
     /// </para>
     /// <para>
     /// Returns immediately, never blocks the calling thread, and is
-    /// safe to call on music that is not playing or has been disposed.
-    /// Pausing music that is still loading to play keeps it from starting
+    /// safe to call on music that is not playing. On music that has been
+    /// unloaded, it does nothing. Pausing music that is still loading to play keeps it from starting
     /// until <see cref="Resume"/>, and <see cref="IsPaused"/> is <c>true</c> at once.
     /// </para>
     /// </remarks>
     public void Pause()
     {
-        this.Strategy.Interface.Pause();
+        if (!this.IsDisposed)
+        {
+            this.Strategy.Interface.Pause();
+        }
     }
 
     private VolumeControl? _volumeControl;

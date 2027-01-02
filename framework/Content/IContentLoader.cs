@@ -1,20 +1,8 @@
 // Copyright (c) 2026 Hot Chai Games LLC. Licensed under the MIT License.
 
-using System;
 using System.Threading.Tasks;
 
 namespace DotGame.Framework.Content;
-
-/// <summary>
-/// Non-generic content loader entry point. See
-/// <see cref="IContentLoader{TContent}"/> for the threading contract.
-/// </summary>
-public interface IContentLoader
-{
-    /// <summary>Loads the content with a key.</summary>
-    /// <param name="contentKey">The content's key: its path under <c>Content/</c>, with no extension.</param>
-    Task<Object> LoadAsync(string contentKey);
-}
 
 /// <summary>
 /// Loads a piece of content of type <typeparamref name="TContent"/> from
@@ -58,11 +46,10 @@ public interface IContentLoader
 /// </list>
 /// <para>See <c>docs/architecture/threading.md</c> for the full threading model.</para>
 /// </remarks>
-public interface IContentLoader<TContent> : IContentLoader
+public interface IContentLoader<TContent>
     where TContent : class, IContent
 {
-    /// <summary>Loads the content with a key, as its type.</summary>
+    /// <summary>Loads the content with a key.</summary>
     /// <param name="contentKey">The content's key: its path under <c>Content/</c>, with no extension.</param>
-    new Task<TContent> LoadAsync(string contentKey);
-    async Task<Object> IContentLoader.LoadAsync(string contentKey) => await this.LoadAsync(contentKey).ConfigureAwait(false);
+    Task<TContent> LoadAsync(string contentKey);
 }

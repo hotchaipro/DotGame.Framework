@@ -5,10 +5,8 @@
 [Framework](README.md) · `DotGame.Framework.Content` · interface
 
 ```csharp
-public interface IContentLoader<TContent> : IContentLoader
+public interface IContentLoader<TContent>
 ```
-
-Types: [`IContentLoader`](IContentLoader.md)
 
 Loads a piece of content of type `TContent` from the configured content source.
 
@@ -29,10 +27,10 @@ See `docs/architecture/threading.md` for the full threading model.
 ### LoadAsync
 
 ```csharp
-new Task<TContent> LoadAsync(string contentKey)
+Task<TContent> LoadAsync(string contentKey)
 ```
 
-Loads the content with a key, as its type.
+Loads the content with a key.
 
 | Parameter | |
 |---|---|

@@ -372,6 +372,7 @@ export function setupGraphics() {
                 this.defaultProgram = defaultProgram;
                 this.resources = [];
                 this.indexCapacity = 0; // sprites
+                this.isScissorEnabled = false; // kept from frame to frame, as GL's is
 
                 // Each render target's projection; a program has it once its version matches
                 this.projection = new Float32Array(16);
@@ -585,19 +586,28 @@ export function setupGraphics() {
                         }
 
                         case CMD_CLEAR:
+                            // NOTE: GL clears only inside the scissor, and a clear is the whole target's
+                            if (this.isScissorEnabled) {
+                                gl.disable(gl.SCISSOR_TEST);
+                            }
                             gl.clearColor(commands[i + 1], commands[i + 2], commands[i + 3], commands[i + 4]);
                             gl.clear(gl.COLOR_BUFFER_BIT);
+                            if (this.isScissorEnabled) {
+                                gl.enable(gl.SCISSOR_TEST);
+                            }
                             i += 5;
                             break;
 
                         case CMD_SET_SCISSOR:
                             gl.enable(gl.SCISSOR_TEST);
+                            this.isScissorEnabled = true;
                             graphics._setScissor(gl, commands[i + 1], commands[i + 2], commands[i + 3], commands[i + 4]);
                             i += 5;
                             break;
 
                         case CMD_DISABLE_SCISSOR:
                             gl.disable(gl.SCISSOR_TEST);
+                            this.isScissorEnabled = false;
                             i += 1;
                             break;
 

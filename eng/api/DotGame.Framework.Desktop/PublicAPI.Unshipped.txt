@@ -1,8 +1,7 @@
 #nullable enable
 DotGame.Framework.Desktop.DesktopGameEngine
 DotGame.Framework.Desktop.DesktopGameEngine.DesktopGameEngine(DotGame.Framework.Desktop.DesktopGameEngine.Options! options) -> void
-DotGame.Framework.Desktop.DesktopGameEngine.Initialized -> System.EventHandler?
-DotGame.Framework.Desktop.DesktopGameEngine.NativeWindow.get -> nint
+DotGame.Framework.Desktop.DesktopGameEngine.NativeWindow.get -> DotGame.Framework.Desktop.NativeWindowHandle
 DotGame.Framework.Desktop.DesktopGameEngine.Options
 DotGame.Framework.Desktop.DesktopGameEngine.Options.GraphicsDebug.get -> bool
 DotGame.Framework.Desktop.DesktopGameEngine.Options.GraphicsDebug.set -> void
@@ -19,8 +18,21 @@ DotGame.Framework.Desktop.DesktopGameEngine.Options.WindowSize.get -> DotGame.Fr
 DotGame.Framework.Desktop.DesktopGameEngine.Options.WindowSize.set -> void
 DotGame.Framework.Desktop.DesktopGameEngine.RunAsync(DotGame.Framework.Game! game) -> System.Threading.Tasks.Task!
 DotGame.Framework.Desktop.DesktopGameEngine.Stop() -> void
+DotGame.Framework.Desktop.DesktopGameEngine.WindowCreated -> System.EventHandler?
 DotGame.Framework.Desktop.DesktopGameEngine.WindowMode.get -> DotGame.Framework.Desktop.WindowMode
 DotGame.Framework.Desktop.DesktopGameEngine.WindowMode.set -> void
+DotGame.Framework.Desktop.NativeWindowHandle
+DotGame.Framework.Desktop.NativeWindowHandle.Display.get -> nint
+DotGame.Framework.Desktop.NativeWindowHandle.Equals(DotGame.Framework.Desktop.NativeWindowHandle other) -> bool
+DotGame.Framework.Desktop.NativeWindowHandle.Handle.get -> nint
+DotGame.Framework.Desktop.NativeWindowHandle.Kind.get -> DotGame.Framework.Desktop.NativeWindowKind
+DotGame.Framework.Desktop.NativeWindowHandle.NativeWindowHandle() -> void
+DotGame.Framework.Desktop.NativeWindowKind
+DotGame.Framework.Desktop.NativeWindowKind.Cocoa = 2 -> DotGame.Framework.Desktop.NativeWindowKind
+DotGame.Framework.Desktop.NativeWindowKind.None = 0 -> DotGame.Framework.Desktop.NativeWindowKind
+DotGame.Framework.Desktop.NativeWindowKind.Wayland = 4 -> DotGame.Framework.Desktop.NativeWindowKind
+DotGame.Framework.Desktop.NativeWindowKind.Win32 = 1 -> DotGame.Framework.Desktop.NativeWindowKind
+DotGame.Framework.Desktop.NativeWindowKind.X11 = 3 -> DotGame.Framework.Desktop.NativeWindowKind
 DotGame.Framework.Desktop.PresentMode
 DotGame.Framework.Desktop.PresentMode.Immediate = 2 -> DotGame.Framework.Desktop.PresentMode
 DotGame.Framework.Desktop.PresentMode.Mailbox = 1 -> DotGame.Framework.Desktop.PresentMode
@@ -30,6 +42,11 @@ DotGame.Framework.Desktop.WindowMode.FullScreen = 2 -> DotGame.Framework.Desktop
 DotGame.Framework.Desktop.WindowMode.Maximized = 1 -> DotGame.Framework.Desktop.WindowMode
 DotGame.Framework.Desktop.WindowMode.Windowed = 0 -> DotGame.Framework.Desktop.WindowMode
 DotGame.Framework.Desktop.WindowSize
+override DotGame.Framework.Desktop.NativeWindowHandle.GetHashCode() -> int
 static DotGame.Framework.Desktop.DesktopGameEngine.ResetWindow() -> void
+static DotGame.Framework.Desktop.NativeWindowHandle.operator !=(DotGame.Framework.Desktop.NativeWindowHandle left, DotGame.Framework.Desktop.NativeWindowHandle right) -> bool
+static DotGame.Framework.Desktop.NativeWindowHandle.operator ==(DotGame.Framework.Desktop.NativeWindowHandle left, DotGame.Framework.Desktop.NativeWindowHandle right) -> bool
 static DotGame.Framework.Desktop.WindowSize.Default.get -> DotGame.Framework.Desktop.WindowSize!
 static DotGame.Framework.Desktop.WindowSize.Fit(float aspectRatio, int maxScreenPercent = 100, DotGame.Framework.Vector2Int? maxSize = null) -> DotGame.Framework.Desktop.WindowSize!
+~override DotGame.Framework.Desktop.NativeWindowHandle.Equals(object obj) -> bool
+~override DotGame.Framework.Desktop.NativeWindowHandle.ToString() -> string

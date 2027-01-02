@@ -38,7 +38,6 @@ The core of every game: lifecycle, graphics, audio, input, content and time.
 | [ContentManifest](ContentManifest.md) | class | Maps content keys, the names the game loads content by, to the files a content pipeline produced for them. |
 | [ContentService](ContentService.md) | class | Loads content by key, shares what's already loaded, and releases it. |
 | [IContent](IContent.md) | interface | Defines the contract for content types that are loaded and cached by the [`ContentService`](ContentService.md), which owns them, since everyone who loads a key shares one object: release them with [`ContentService.UnloadAsync`](ContentService.md#unloadasync). |
-| [IContentLoader](IContentLoader.md) | interface | Non-generic content loader entry point. |
 | [IContentLoader&lt;TContent&gt;](IContentLoader-1.md) | interface | Loads a piece of content of type `TContent` from the configured content source. |
 
 ## DotGame.Framework.Diagnostics
@@ -90,7 +89,7 @@ The core of every game: lifecycle, graphics, audio, input, content and time.
 | [KeyEventKind](KeyEventKind.md) | enum | The state transition represented by a [`KeyEvent`](KeyEvent.md). |
 | [KeyboardState](KeyboardState.md) | struct | A snapshot of the current keyboard state, for code that prefers polling over the event queue (e.g. continuous movement during update). |
 | [ModifierKeys](ModifierKeys.md) | enum | Modifier keys held at the time a [`KeyEvent`](KeyEvent.md) was produced. |
-| [PointerButton](PointerButton.md) | enum | A mouse or pen's buttons, as flags. |
+| [PointerButtons](PointerButtons.md) | enum | A mouse or pen's buttons, as flags. |
 | [PointerDevice](PointerDevice.md) | enum | What kind of device a pointer is. |
 | [PointerEvent](PointerEvent.md) | record struct | A touch, mouse or pen event. |
 | [PointerEventKind](PointerEventKind.md) | enum | What a pointer event reports. |

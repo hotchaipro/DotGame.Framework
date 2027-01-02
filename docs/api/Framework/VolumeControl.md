@@ -47,11 +47,11 @@ Gradually changes the volume to a specified value over a duration.
 | Parameter | |
 |---|---|
 | `toVolume` | The target volume level, from 0 (silent) to 1 (full volume). A value outside that is clamped to it. |
-| `duration` | The total time over which the fade occurs. Must be a positive value. |
+| `duration` | The total time over which the fade occurs. Zero changes the volume at once. |
 | `curve` | The shape the fade follows, or `null` to use [`FadeCurve.Exponential`](FadeCurve.md#exponential). |
 
 **Throws `ObjectDisposedException`:** The control has been disposed.
 
-**Throws `ArgumentOutOfRangeException`:** The volume is not a number.
+**Throws `ArgumentOutOfRangeException`:** The volume is not a number, or the duration is negative.
 
 The default fade is exponential (a constant number of decibels per second), so it is perceived as changing at a steady rate rather than dropping away abruptly at the end of a fade-out. [`FadeCurve`](FadeCurve.md) offers other built-in shapes, and custom shapes are supported by deriving from it. The same curve is applied whether the volume is rising or falling.
