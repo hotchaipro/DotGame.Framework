@@ -12,6 +12,13 @@ namespace DotGame.Framework.ContentPipeline.Tests.Integration;
 [Trait(Traits.Category, Traits.Slow)]
 public sealed class OutputLayoutTests
 {
+    private static ContentProject WebProject()
+    {
+        var project = new ContentProject();
+        project.Properties["ContentPipelinePlatform"] = "webgl";
+        return project;
+    }
+
     private const string Shader = "[shader(\"vertex\")] Out vs() {}\n[shader(\"pixel\")] float4 ps() {}\n";
 
     [Fact]
@@ -53,6 +60,63 @@ public sealed class OutputLayoutTests
 
         Assert.Equal(["wwwroot/Content/hero.ktx2"], project.OutputFiles());
         Assert.Equal("hero", Assert.Single(project.Manifest()).Key);
+    }
+
+    [Theory]
+    [InlineData("Content\\Sprites\\hero.png")]
+    [InlineData("Content/Sprites/hero.png")]
+    [InlineData("wwwroot\\Content\\Sprites\\hero.png")]
+    public void OnTheWeb_ContentGoesUnderWwwroot_HoweverItsNamed(string link)
+    {
+        using ContentProject project = WebProject();
+        project.WriteSource("art/hero.png", "source");
+        project.AddItem("TextureContent", "art/hero.png", link);
+
+        project.Build().ShouldSucceed();
+
+        Assert.Equal(["wwwroot/Content/Sprites/hero.webp"], project.OutputFiles());
+        Assert.Equal("Sprites/hero", Assert.Single(project.Manifest()).Key);
+    }
+
+    [Fact]
+    public void OnTheWeb_AProjectsOwnContentFolder_GoesUnderWwwroot()
+    {
+        using ContentProject project = WebProject();
+        project.WriteSource("Content/Sprites/hero.png", "source");
+        project.AddItem("TextureContent", "Content/Sprites/hero.png", null);
+
+        project.Build().ShouldSucceed();
+
+        Assert.Equal(["wwwroot/Content/Sprites/hero.webp"], project.OutputFiles());
+    }
+
+    [Fact]
+    public void OnTheWeb_OneNameInBothForms_IsTheSameName()
+    {
+        using ContentProject project = WebProject();
+        project.WriteSource("a/hero.png", "a");
+        project.WriteSource("b/hero.png", "b");
+        project.AddItem("TextureContent", "a/hero.png", "Content\\hero.png");
+        project.AddItem("TextureContent", "b/hero.png", "wwwroot\\Content\\hero.png");
+
+        BuildResult build = project.Build().ShouldFail();
+
+        Assert.Contains("a/hero.png", build.Output, StringComparison.Ordinal);
+        Assert.Contains("b/hero.png", build.Output, StringComparison.Ordinal);
+        Assert.Contains("Two content items have the output", build.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void OnTheWeb_ContentOutsideWwwroot_FailsTheBuild()
+    {
+        using ContentProject project = WebProject();
+        project.WriteSource("art/hero.png", "source");
+        project.AddItem("TextureContent", "art/hero.png", "Sprites\\hero.png");
+
+        BuildResult build = project.Build().ShouldFail();
+
+        Assert.Contains("DGBUILD0004", build.Output, StringComparison.Ordinal);
+        Assert.Contains("hero.png", build.Output, StringComparison.Ordinal);
     }
 
     [Fact]

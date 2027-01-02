@@ -142,16 +142,16 @@ partial class Program
 }
 ```
 
-A web project's content goes in `wwwroot`, so that it's served. Content shared with other projects is
-named there with `LinkBase` ([Multiple platforms](multiple-platforms.md#linkbase)):
+A web project names its content as the other platforms' projects do, and the build puts it under `wwwroot`, so
+that it's served ([Multiple platforms](multiple-platforms.md#linkbase)):
 
 ```xml
 <TextureContent Include="..\Content\Textures\*.png">
-  <LinkBase>wwwroot\Content\Textures</LinkBase>
+  <LinkBase>Content\Textures</LinkBase>
 </TextureContent>
 ```
 
-Content kept in the web project itself goes in `wwwroot\Content`. Only the processed file is published,
+Content kept in the web project itself goes in its `Content` folder, or `wwwroot\Content`. Only the processed file is published,
 not the source.
 
 ### The page

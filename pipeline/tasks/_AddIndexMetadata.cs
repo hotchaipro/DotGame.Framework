@@ -14,6 +14,10 @@ public sealed class _AddIndexMetadata : Task
     [Required]
     public ITaskItem[] InputItems { get; set; }
 
+    // The web's "wwwroot\", or nothing. Content\... goes below it, so a web project names its content as the
+    // other platforms' projects do. The item's own Link stays as written, for Solution Explorer.
+    public string WebRoot { get; set; }
+
     [Output]
     public ITaskItem[] OutputItems { get; set; }
 
@@ -33,7 +37,7 @@ public sealed class _AddIndexMetadata : Task
             {
                 int lastSep = link.LastIndexOfAny(new[] { '\\', '/' });
                 string dir = lastSep >= 0 ? link.Substring(0, lastSep + 1) : "";
-                this.OutputItems[i].SetMetadata("OutputRelativeDir", dir);
+                this.OutputItems[i].SetMetadata("OutputRelativeDir", this.BelowWebRoot(dir));
 
                 // NOTE: From the name alone, as a link's backslash isn't a separator to Path on Unix
                 this.OutputItems[i].SetMetadata("OutputName", Path.GetFileNameWithoutExtension(link.Substring(lastSep + 1)));
@@ -48,11 +52,18 @@ public sealed class _AddIndexMetadata : Task
                       this.InputItems[i].ItemSpec);
                 }
 
-                this.OutputItems[i].SetMetadata("OutputRelativeDir", relativeDir);
+                this.OutputItems[i].SetMetadata("OutputRelativeDir", this.BelowWebRoot(relativeDir));
                 this.OutputItems[i].SetMetadata("OutputName", this.OutputItems[i].GetMetadata("Filename"));
             }
         }
 
         return !this.Log.HasLoggedErrors;
+    }
+
+    private string BelowWebRoot(string dir)
+    {
+        return !string.IsNullOrEmpty(this.WebRoot) && dir.Replace('/', '\\').StartsWith("Content\\", StringComparison.OrdinalIgnoreCase)
+            ? this.WebRoot + dir
+            : dir;
     }
 }

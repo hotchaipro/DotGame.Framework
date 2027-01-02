@@ -212,10 +212,11 @@
         WebGL / WASM content root.
 
         WebGL / WASM projects place their processed content under wwwroot/
-        (the static web root) via Link metadata such as
-        "wwwroot\Content\Effects\msdf.slang", so the per-item
-        OutputRelativeDir the pipeline computes begins with
-        "wwwroot/Content/" and encoded assets land under
+        (the static web root). An item's Link can say so, as in
+        "wwwroot\Content\Effects\msdf.slang", or start with "Content\" as on
+        the other platforms: $(_ContentWebRoot) is added to the per-item
+        OutputRelativeDir the pipeline computes (_AddIndexMetadata). Either way it
+        begins with "wwwroot\Content\", and encoded assets land under
         "$(DotGameContentOutputDir)wwwroot\Content\...".
 
         Exactly as with a project's physical wwwroot folder, the "wwwroot"
@@ -239,6 +240,7 @@
         earlier still).
     -->
     <PropertyGroup>
+        <_ContentWebRoot>wwwroot\</_ContentWebRoot>
         <ContentFingerprintsBasePath Condition="'$(ContentFingerprintsBasePath)' == ''">Content/</ContentFingerprintsBasePath>
         <!-- Link prefix for content items injected by the pipeline itself
                   (e.g. a library's precompiled shader) so they land under the web root. -->
@@ -294,14 +296,14 @@
     </Target>
 
     <!--
-        _WarnWebContentOutsideWebRoot – content whose Link doesn't start with
-        "wwwroot\" is encoded outside the web root, so it is never registered as
-        a static web asset: it isn't served, preloaded, or published, and the
-        game fails only when it loads it.  Warn at build time instead, naming the
+        _CheckWebContentInWebRoot – content whose Link starts with neither
+        "Content\" nor "wwwroot\" is encoded outside the web root, so it is never
+        registered as a static web asset: it isn't served, preloaded, or published,
+        and the game fails only when it loads it.  Fail the build instead, naming the
         item.  Runs after BuildContent, when every item type (including
         extensions') has its OutputRelativeDir.
     -->
-    <Target Name="_WarnWebContentOutsideWebRoot"
+    <Target Name="_CheckWebContentInWebRoot"
                     AfterTargets="BuildContent"
                     Condition="'$(DesignTimeBuild)' != 'true'">
         <ItemGroup>
@@ -309,8 +311,9 @@
             <_WebContentOutsideWebRoot Include="@(_WebContentItem)"
                                                                   Condition="!$([System.String]::Copy('%(_WebContentItem.OutputRelativeDir)').Replace('/', '\').ToLowerInvariant().StartsWith('wwwroot\'))" />
         </ItemGroup>
-        <Warning Condition="'@(_WebContentOutsideWebRoot)' != ''"
-                          Text="Content item '%(_WebContentOutsideWebRoot.Identity)' is output to '%(_WebContentOutsideWebRoot.OutputRelativeDir)', outside wwwroot, so it won't be served. Start its Link with 'wwwroot', as in '$(ContentLinkBasePath)...'." />
+        <Error Condition="'@(_WebContentOutsideWebRoot)' != ''"
+                          Code="DGBUILD0004"
+                          Text="Content item '%(_WebContentOutsideWebRoot.Identity)' is output to '%(_WebContentOutsideWebRoot.OutputRelativeDir)', outside wwwroot, so it wouldn't be served. Start its Link or LinkBase with 'Content\'." />
     </Target>
 
     <!-- ─────── Content filename fingerprinting (web SDK projects) ─────── -->

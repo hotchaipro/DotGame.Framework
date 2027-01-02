@@ -518,7 +518,7 @@
         target-batched build targets can display [m/n] progress counters.
     -->
     <Target Name="_PrepareContentItems" DependsOnTargets="_BuildContentPipelineTasks;_ValidateContentPipeline">
-        <_AddIndexMetadata InputItems="@(TextureContent)" Condition="'@(TextureContent)' != ''">
+        <_AddIndexMetadata WebRoot="$(_ContentWebRoot)" InputItems="@(TextureContent)" Condition="'@(TextureContent)' != ''">
             <Output TaskParameter="OutputItems" ItemName="_IndexedTextureContent" />
         </_AddIndexMetadata>
         <ItemGroup Condition="'@(TextureContent)' != ''">
@@ -608,14 +608,14 @@
             </TextureContent>
         </ItemGroup>
 
-        <_AddIndexMetadata InputItems="@(ShaderContent)" Condition="'@(ShaderContent)' != ''">
+        <_AddIndexMetadata WebRoot="$(_ContentWebRoot)" InputItems="@(ShaderContent)" Condition="'@(ShaderContent)' != ''">
             <Output TaskParameter="OutputItems" ItemName="_IndexedShaderContent" />
         </_AddIndexMetadata>
         <ItemGroup Condition="'@(ShaderContent)' != ''">
             <ShaderContent Remove="@(ShaderContent)" />
             <ShaderContent Include="@(_IndexedShaderContent)" />
         </ItemGroup>
-        <_AddIndexMetadata InputItems="@(SoundContent)" Condition="'@(SoundContent)' != ''">
+        <_AddIndexMetadata WebRoot="$(_ContentWebRoot)" InputItems="@(SoundContent)" Condition="'@(SoundContent)' != ''">
             <Output TaskParameter="OutputItems" ItemName="_IndexedSoundContent" />
         </_AddIndexMetadata>
         <ItemGroup Condition="'@(SoundContent)' != ''">
@@ -653,7 +653,7 @@
         <Error Condition="'@(_SoundContentLossySetting)' != ''"
                       Code="SND0004"
                       Text="SoundContent item '%(_SoundContentLossySetting.Identity)' sets LossyQuality or LossyFormat, which have no effect: a standalone sound is always stored lossless.  Remove them, or use SoundBankContent or MusicContent for lossy audio." />
-        <_AddIndexMetadata InputItems="@(MusicContent)" Condition="'@(MusicContent)' != ''">
+        <_AddIndexMetadata WebRoot="$(_ContentWebRoot)" InputItems="@(MusicContent)" Condition="'@(MusicContent)' != ''">
             <Output TaskParameter="OutputItems" ItemName="_IndexedMusicContent" />
         </_AddIndexMetadata>
         <ItemGroup Condition="'@(MusicContent)' != ''">
@@ -714,7 +714,7 @@
             describes the actual encoded `.ogg` rather than the source, which
             the encoder may resample or re-channel.
         -->
-        <_AddIndexMetadata InputItems="@(DataContent)" Condition="'@(DataContent)' != ''">
+        <_AddIndexMetadata WebRoot="$(_ContentWebRoot)" InputItems="@(DataContent)" Condition="'@(DataContent)' != ''">
             <Output TaskParameter="OutputItems" ItemName="_IndexedDataContent" />
         </_AddIndexMetadata>
         <ItemGroup Condition="'@(DataContent)' != ''">
