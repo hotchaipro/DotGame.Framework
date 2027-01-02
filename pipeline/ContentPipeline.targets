@@ -211,10 +211,10 @@
                                  Setting one quality on an item of the other
                                  compression is an error.
             PremultiplyAlpha     (optional, default true)  Whether to premultiply
-                                                      the colour channels by alpha at build time, the
+                                                      the color channels by alpha at build time, the
                                                       convention for textures drawn with premultiplied
                                                       alpha blending.  Set it to false for textures
-                                                      whose channels hold data rather than colour, such
+                                                      whose channels hold data rather than color, such
                                                       as the distance fields in an MSDF / MTSDF font
                                                       atlas; the channels are then stored exactly as in
                                                       the source.  The runtime texture loaders upload
@@ -222,7 +222,7 @@
                                                       in the content manifest as PremultipliedAlpha.
 
         MusicContent metadata:
-            LossyQuality         (optional, default 5)  Normalised 1..10 scale.
+            LossyQuality         (optional, default 5)  Normalized 1..10 scale.
                                                       Music is always lossy, so any Compression but
                                                       Lossy is an error, and so is LosslessFormat.  The default is lower than the 8 used
                                                       for textures and sound because music is usually
@@ -436,7 +436,7 @@
     </Target>
 
     <!--
-        _ValidateContentPipeline – normalises relative paths to absolute so
+        _ValidateContentPipeline – normalizes relative paths to absolute so
         targets work regardless of where the Import directive appears in the
         consuming project file.
     -->
@@ -1191,7 +1191,7 @@
 
         Without this the incremental check below compares only source timestamps
         against output timestamps, so re-encoding at a different sample rate would
-        leave every previously built artefact untouched at its old rate: the
+        leave every previously built artifact untouched at its old rate: the
         build would report success while shipping stale audio.  (The content cache
         already keys on the command template, but the cache is consulted only after
         the target's own up-to-date check has decided to run at all.)
@@ -1308,7 +1308,7 @@
         Android, where the decoder is constructed from manifest metadata.
 
         The task reads the encoded files itself (no ffprobe).  CacheFile
-        memoises the results across builds keyed by the output path +
+        memoizes the results across builds keyed by the output path +
         last-write time, so an up-to-date incremental build reads none.  The
         cache lives under the intermediate directory and is removed by
         _CleanContent along with everything else.

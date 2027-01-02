@@ -142,7 +142,7 @@ public sealed class WebPageTaskTests
     }
 
     [Fact]
-    public void Preload_FindsAStemsFileAndPages_AndNotItsNeighbours()
+    public void Preload_FindsAStemsFileAndPages_AndNotItsNeighbors()
     {
         using var directory = new TestDirectory();
         WriteContent(directory, "Fonts/base.spritefont", "Fonts/base_0.webp", "Fonts/base_1.webp", "Fonts/baseline.spritefont", "Fonts/base.ru.spritefont", "Fonts/base.ru_0.webp", "Shaders/glow.frag.glsl");

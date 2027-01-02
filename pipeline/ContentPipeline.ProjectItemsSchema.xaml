@@ -28,11 +28,12 @@
   <!-- File extension associations.
        DataContent handles arbitrary extensions so no mappings are registered. -->
   <FileExtension Name=".png"   ContentType="TextureContent" />
+  <FileExtension Name=".jpg"   ContentType="TextureContent" />
+  <FileExtension Name=".jpeg"  ContentType="TextureContent" />
+  <FileExtension Name=".webp"  ContentType="TextureContent" />
   <FileExtension Name=".slang" ContentType="ShaderContent" />
   <FileExtension Name=".wav"   ContentType="SoundContent" />
   <FileExtension Name=".flac"  ContentType="MusicContent" />
-  <FileExtension Name=".mp3"   ContentType="MusicContent" />
-  <FileExtension Name=".aac"   ContentType="MusicContent" />
   <FileExtension Name=".ogg"   ContentType="MusicContent" />
 
 </ProjectSchemaDefinitions>

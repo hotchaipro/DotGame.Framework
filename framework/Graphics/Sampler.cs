@@ -3,18 +3,18 @@
 namespace DotGame.Framework.Graphics;
 
 /// <summary>
-/// How a sprite batch reads its textures: blending neighbouring pixels or taking the nearest (for
+/// How a sprite batch reads its textures: blending neighboring pixels or taking the nearest (for
 /// pixel art), and clamping at the edges or repeating (for tiled backgrounds).
 /// </summary>
 public enum Sampler
 {
-    /// <summary>Blends neighbouring pixels, and stops at the texture's edges.</summary>
+    /// <summary>Blends neighboring pixels, and stops at the texture's edges.</summary>
     LinearClamp,
 
     /// <summary>Takes the nearest pixel, and stops at the texture's edges.</summary>
     PointClamp,
 
-    /// <summary>Blends neighbouring pixels, and repeats past the texture's edges.</summary>
+    /// <summary>Blends neighboring pixels, and repeats past the texture's edges.</summary>
     LinearRepeat,
 
     /// <summary>Takes the nearest pixel, and repeats past the texture's edges.</summary>

@@ -45,7 +45,7 @@ internal sealed class MusicStrategy : MusicStrategyBase
     private readonly int _channels;
     private readonly TimeSpan _duration;
 
-    // Signalled while the decode thread should fill the stream
+    // Signaled while the decode thread should fill the stream
     private readonly ManualResetEventSlim _renderGate = new(false);
 
     // Set while the decode thread is parked at the gate or gone, when it can't be using the reader

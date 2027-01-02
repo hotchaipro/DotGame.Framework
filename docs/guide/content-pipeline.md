@@ -199,7 +199,7 @@ that builds your items, and tell the pipeline about what it writes:
 <PropertyGroup>
   <DotGameBuildContentDependsOn>$(DotGameBuildContentDependsOn);BuildLevels</DotGameBuildContentDependsOn>
   <!-- Metadata to copy from manifest entries into the generated manifest -->
-  <DotGameContentManifestProperties>Difficulty</DotGameContentManifestProperties>
+  <DotGameContentManifestProperties>$(DotGameContentManifestProperties);Difficulty</DotGameContentManifestProperties>
 </PropertyGroup>
 
 <Target Name="BuildLevels" Inputs="@(LevelContent)" Outputs="@(LevelContent->'$(DotGameContentOutputDir)Content\%(Filename).level')">

@@ -53,7 +53,7 @@
         <ProjectReference Include="..\..\framework\DotGame.Framework.csproj" />
     </ItemGroup>
 
-    <!-- The framework's Debug behaviour in a Debug build, as a game's build sets it -->
+    <!-- The framework's Debug behavior in a Debug build, as a game's build sets it -->
     <Import Project="..\..\packaging\build\DotGame.Framework.Switches.targets" Condition="'$(_DotGameSwitchesImported)' != 'true'" />
     <Import Project="..\..\eng\DotGame.AudioCodecs.targets" />
 </Project>

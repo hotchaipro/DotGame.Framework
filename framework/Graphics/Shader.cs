@@ -6,7 +6,7 @@ using DotGame.Framework.Platform.Graphics;
 
 namespace DotGame.Framework.Graphics;
 
-/// <summary>A custom way to draw sprites, compiled by the content pipeline from Slang. Load it from content, and begin a batch with it.</summary>
+/// <summary>A custom way to draw sprites, compiled by the content pipeline from Slang. Load it from content, and draw with it in a batch's <see cref="SpriteBatch.UseShader(Shader)"/>.</summary>
 public sealed class Shader : IContent
 {
     [PlatformContract]

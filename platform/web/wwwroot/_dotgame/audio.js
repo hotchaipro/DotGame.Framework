@@ -149,7 +149,7 @@ export function setupAudio() {
     // 'TypeError: Type error', with no indication of which call failed -- or
     // constructs a stray AudioContext that the rebuild immediately discards.
     //
-    // Cues are dropped for the duration instead. That is the same judgement the
+    // Cues are dropped for the duration instead. That is the same judgment the
     // rebuild already makes for the voices it rewires but deliberately does not
     // restart: a sound effect is tied to a moment, and by the time the graph is
     // back the moment has passed. Handles created in the window are registered
@@ -167,7 +167,7 @@ export function setupAudio() {
     // A content load is the case that matters: it is a request for an asset the
     // game is about to need, so discarding it would leave the sound permanently
     // missing, and it must not be served either -- decoding against a context
-    // built mid-rebuild normalises the samples to a rate the replacement does
+    // built mid-rebuild normalizes the samples to a rate the replacement does
     // not run at, which costs a resample on the audio thread on every play for
     // the rest of the session. The rebuild reconciles rates only for buffers
     // already decoded when it took its snapshot, so one decoded after that
@@ -207,7 +207,7 @@ export function setupAudio() {
     // and reassigned underneath us.
     //
     // 30s matches Howler's autoSuspend dwell -- the same "nothing has been
-    // driving this device for long enough to stop trusting it" judgement, from
+    // driving this device for long enough to stop trusting it" judgment, from
     // the one reference implementation that had to solve it for the whole web.
     let pageHiddenAtMs = 0;
     const HIDDEN_REBUILD_THRESHOLD_MS = 30000;
@@ -240,7 +240,7 @@ export function setupAudio() {
     // a rate the hardware may not be running at, which makes the platform
     // resample the entire mixed output on the audio thread for the lifetime of
     // the page. Omitting it lets the context adopt the device's native rate,
-    // and decoded sounds are normalised to whatever that turns out to be at
+    // and decoded sounds are normalized to whatever that turns out to be at
     // load time (see resampleToContextRate).
     const AUDIO_CONTEXT_OPTIONS = null;
 
@@ -381,7 +381,7 @@ export function setupAudio() {
     //
     // Compared against the live context's own rate rather than against a value
     // captured at construction. The context's rate is the rate every decoded
-    // buffer is actually normalised to, so it is the only figure a divergence
+    // buffer is actually normalized to, so it is the only figure a divergence
     // has any consequence relative to -- and unlike a stored baseline it
     // cannot go stale or be lost across a rebuild.
     //
@@ -417,7 +417,7 @@ export function setupAudio() {
     // the session back with a different device after an interruption. The live
     // context therefore keeps reporting the rate it was born with, while the
     // hardware is running at another. Every buffer decoded from then on is
-    // normalised to a stale rate, which the AudioBufferSourceNode then has to
+    // normalized to a stale rate, which the AudioBufferSourceNode then has to
     // resample on the audio thread on every single play.
     //
     // A fresh context is the only way to ask what the hardware is actually
@@ -725,7 +725,7 @@ export function setupAudio() {
             // second one issued from inside the repair.
 
             // The new context may have landed on a different sample rate, in
-            // which case every decoded buffer must be renormalised -- otherwise
+            // which case every decoded buffer must be renormalized -- otherwise
             // each one would be resampled on the audio thread on every single
             // play, which is the very latency this repair exists to remove.
             for (const [buf, decoded] of decodedByBuffer) {
@@ -1123,7 +1123,7 @@ export function setupAudio() {
         }
 
         // A resume arrived while this suspend was settling, so the page is
-        // back and the most recent request was to be running. Honour it now
+        // back and the most recent request was to be running. Honor it now
         // that the context is no longer mid-transition.
         if (resumeRequestedDuringSuspend) {
             resumeRequestedDuringSuspend = false;
@@ -1221,7 +1221,7 @@ export function setupAudio() {
             // device underneath it is not: switching to or from Bluetooth, or
             // the OS handing the session back on a different device after an
             // interruption, leaves the live context reporting a rate the
-            // hardware is no longer running at. Every buffer is then normalised
+            // hardware is no longer running at. Every buffer is then normalized
             // to a stale rate and the AudioBufferSourceNode resamples it on the
             // audio thread on every single play -- permanent, and unfixable
             // short of a new context.
@@ -1434,7 +1434,7 @@ export function setupAudio() {
 
             // A suspend arrived while this resume was settling, so the page has
             // gone away again and the most recent request was to be stopped.
-            // Honour it now that the context is no longer mid-transition.
+            // Honor it now that the context is no longer mid-transition.
             //
             // In the finally rather than after it, so every exit above -- the
             // autoplay refusal, the unrecoverable device, a failed rebuild --
@@ -1505,7 +1505,7 @@ export function setupAudio() {
     // Guarantees a decoded buffer is at the AudioContext's own sample rate.
     //
     // decodeAudioData is specified to resample to the context rate, so this
-    // is normally a no-op assertion. It is kept as defence in depth because
+    // is normally a no-op assertion. It is kept as defense in depth because
     // the alternative failure is silent and expensive: an AudioBuffer whose
     // rate differs from the context is resampled by the AudioBufferSourceNode
     // on *every* play, on the audio thread, adding latency to a sound effect
@@ -1629,14 +1629,14 @@ export function setupAudio() {
 
         const ctx = getAudioContext();
 
-        // Last line of defence for the no-resampling-on-play guarantee.
+        // Last line of defense for the no-resampling-on-play guarantee.
         //
         // An AudioBufferSourceNode whose buffer rate differs from the
         // context rate is resampled on the audio thread on every single
         // start(), which is precisely the latency this engine removes by
-        // normalising at load. loadAudioBufferFromContent already
+        // normalizing at load. loadAudioBufferFromContent already
         // guarantees the match, so reaching here is impossible by
-        // construction and means that normalisation was bypassed -- every
+        // construction and means that normalization was bypassed -- every
         // play of this cue would silently pay the cost. Surfaced rather
         // than patched over, in keeping with the rest of this module:
         // quietly-degraded audio reaches players as unexplained lag with
@@ -2249,7 +2249,7 @@ export function setupAudio() {
     // wall clock started at play() would not. It counts *output* frames, hence
     // the divide by the context rate rather than the Opus rate.
     //
-    // The elapsed figure is a distance travelled, not a position, so a looping
+    // The elapsed figure is a distance traveled, not a position, so a looping
     // track has to be folded back into its range: the first pass runs from
     // start, and every pass after that from the loop point, which is not
     // necessarily the same place.
@@ -2773,7 +2773,7 @@ export function setupAudio() {
             // The timer re-arms rather than firing once: it only reports when
             // the worker has been completely silent for the whole window, and
             // it never counts time spent hidden, because a backgrounded page
-            // has its timers clamped and its worker's fetch deprioritised --
+            // has its timers clamped and its worker's fetch deprioritized --
             // wall-clock time there says nothing about whether the pipeline is
             // wedged. When it does fire the prepare is settled as well as
             // reported, so the caller is not left awaiting a worker that has
@@ -3147,7 +3147,7 @@ export function setupAudio() {
                 return;
             }
 
-            // A stop, unprepare, or differently-parameterised request can have
+            // A stop, unprepare, or differently-parameterized request can have
             // superseded this prepare while the capability probe was in
             // flight. Building the engine anyway orphans it: the stop ran
             // releaseMusicEngine while stream.engine was still null (it is
@@ -3204,7 +3204,7 @@ export function setupAudio() {
                 }
             }
         })().then(() => {
-            // A stop, unprepare, or differently-parameterised request may
+            // A stop, unprepare, or differently-parameterized request may
             // have superseded this one while it was preparing.
             if (stream.paramsKey !== key || !stream.engine) {
                 return;

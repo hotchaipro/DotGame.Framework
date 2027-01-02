@@ -456,7 +456,7 @@ public sealed class PipelineTaskTests
     }
 
     [Fact]
-    public void Probe_MemoisesWhatItRead()
+    public void Probe_MemoizesWhatItRead()
     {
         using var directory = new TestDirectory();
         string track = WriteAudio(directory, "theme.flac", AudioFiles.Flac(44100, 2, 540225));

@@ -126,7 +126,7 @@ public sealed class _PruneContentOutputs : Task
 
         // NOTE: Only what the pipeline wrote before, and no longer writes, ever goes. The output
         // folder is a public property, and a custom target can write there too: a file the pipeline
-        // doesn't recognise isn't its to delete.
+        // doesn't recognize isn't its to delete.
         if (File.Exists(this.ListFile))
         {
             foreach (string line in File.ReadAllLines(this.ListFile))

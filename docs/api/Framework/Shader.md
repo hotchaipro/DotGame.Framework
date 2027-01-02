@@ -10,7 +10,7 @@ public sealed class Shader : IContent
 
 Types: [`IContent`](IContent.md)
 
-A custom way to draw sprites, compiled by the content pipeline from Slang. Load it from content, and begin a batch with it.
+A custom way to draw sprites, compiled by the content pipeline from Slang. Load it from content, and draw with it in a batch's [`SpriteBatch.UseShader`](SpriteBatch.md#useshader).
 
 ## Properties
 

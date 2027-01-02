@@ -8,7 +8,7 @@ using Microsoft.Build.Utilities;
 
 namespace DotGame.Framework.ContentPipeline.Tasks;
 
-// _SaveToContentGroupCache – stores the artefacts of a freshly built
+// _SaveToContentGroupCache – stores the artifacts of a freshly built
 // composite output into the entry directory computed by
 // _TryRestoreFromContentGroupCache on the preceding miss.
 //
@@ -17,7 +17,7 @@ namespace DotGame.Framework.ContentPipeline.Tasks;
 // share a base name (a plain TextureContent "spritesheet.png" encoded
 // beside a "spritesheet" atlas, say) and must not be swept into the entry:
 //
-//   Suffixes       fixed, always-present artefacts (e.g. ".json").
+//   Suffixes       fixed, always-present artifacts (e.g. ".json").
 //   PageExtension  optional numbered series; "_0", "_1", … are collected
 //                  until the first gap, covering the variable page /
 //                  part count without the caller having to know it.
@@ -60,7 +60,7 @@ public sealed class _SaveToContentGroupCache : Task
 
             try
             {
-                // Collect the artefacts that make up this entry.
+                // Collect the artifacts that make up this entry.
                 var members = new List<string>();
                 if (!string.IsNullOrEmpty(this.Suffixes))
                 {

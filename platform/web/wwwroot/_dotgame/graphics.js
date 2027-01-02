@@ -206,7 +206,7 @@ export function setupGraphics() {
                     return response.blob();
                 });
 
-                // Decode the image without premultiplying its alpha or converting its colour
+                // Decode the image without premultiplying its alpha or converting its color
                 // space, so the texture holds exactly the values the content pipeline stored.
                 // Textures that should be premultiplied were premultiplied at build time, and
                 // data textures such as MSDF font atlases must not be altered. An <img> element

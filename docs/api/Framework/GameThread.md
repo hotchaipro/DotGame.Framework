@@ -54,13 +54,13 @@ Runs work on the game thread, and completes with its result.
 public static void Post(Action action)
 ```
 
-Queues work for the game thread and returns. An exception it throws ends the game, as one in a frame does.
+Queues work for the game thread and returns. An exception it throws ends the game, as one in a frame does, except an `OperationCanceledException`, which is ignored.
 
 ```csharp
 public static void Post(Func<Task> asyncFunction)
 ```
 
-Queues work for the game thread and returns. An exception it throws ends the game, as one in a frame does.
+Queues work for the game thread and returns. An exception it throws ends the game, as one in a frame does, except an `OperationCanceledException`, which is ignored.
 
 ### VerifyCurrent
 

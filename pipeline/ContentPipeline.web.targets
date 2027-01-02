@@ -14,7 +14,7 @@
             Sound Bank *       → *.flac/.opus + *.json  sound      (a sound bank)
             Music      *.flac  → *.opus          music  (Ogg Opus @ 48 kHz)
 
-        Customisation: override any <Type>Content(Lossless|Lossy)ProcessorCommand
+        Customization: override any <Type>Content(Lossless|Lossy)ProcessorCommand
         property in the consuming project before importing this file.
 
         Tool paths are resolved by ExternalTools.props.  Override individual
@@ -123,7 +123,7 @@
         This is deliberately NOT relied upon for correctness.  The device rate
         varies by browser, hardware, and output route (a Bluetooth headset can
         move it), so no single encode rate can match every device.  The runtime
-        therefore normalises every decoded sound buffer to the live context
+        therefore normalizes every decoded sound buffer to the live context
         rate once, at load, in wwwroot/audio.js (see resampleToContextRate).
         That guarantees the play path never resamples regardless of what this
         value is; matching here simply means the common case has no conversion
