@@ -40,18 +40,10 @@ Items can use `Link` to choose their output path and name:
 <TextureContent Include="Art\Bear.png" Link="Content\Textures\bear.png" />
 ```
 
-In a web project, a `Link` is the full output path, so it starts with `wwwroot\`:
-
-```xml
-<TextureContent Include="Art\Bear.png" Link="wwwroot\Content\Textures\bear.png" />
-```
-
-Without it the output lands outside `wwwroot`, and isn't published. The build warns you. A web project's
-content can also simply be kept in `wwwroot`, which needs no `Link`, and only the processed file is published:
-
-```xml
-<TextureContent Include="wwwroot\Content\Textures\*.png" />
-```
+That's the same in every project. A web project's goes under `wwwroot`, where it's served from: the build adds
+that, and a `Link` can also say it, as in `wwwroot\Content\Textures\bear.png`. On the web, a `Link` that
+starts with neither `Content\` nor `wwwroot\` is an error, as its content wouldn't be served. Only the processed
+files are published, wherever the sources are.
 
 ## Sharing content between projects
 
@@ -65,8 +57,7 @@ there, with a `LinkBase` to say where it goes. Each file is named by its path un
 </TextureContent>
 ```
 
-A web project's `LinkBase` starts with `wwwroot\`, as above. [Multiple platforms](multiple-platforms.md)
-has the whole layout, and how to write the items once for every project.
+[Multiple platforms](multiple-platforms.md) has the whole layout, and how to write the items once for every project.
 
 ## Textures
 

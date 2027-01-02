@@ -25,19 +25,19 @@
 
     <ItemGroup Label="Content">
         <TextureContent Include="..\Content\Textures\*.png">
-            <LinkBase>wwwroot\Content\Textures</LinkBase>
+            <LinkBase>Content\Textures</LinkBase>
         </TextureContent>
         <SoundContent Include="..\Content\Sound\*.wav">
-            <LinkBase>wwwroot\Content\Sound</LinkBase>
+            <LinkBase>Content\Sound</LinkBase>
         </SoundContent>
         <MusicContent Include="..\Content\Music\*.wav">
-            <LinkBase>wwwroot\Content\Music</LinkBase>
+            <LinkBase>Content\Music</LinkBase>
         </MusicContent>
         <ShaderContent Include="..\Content\Shaders\*.slang">
-            <LinkBase>wwwroot\Content\Shaders</LinkBase>
+            <LinkBase>Content\Shaders</LinkBase>
         </ShaderContent>
         <DataContent Include="..\Content\Data\*.*">
-            <LinkBase>wwwroot\Content\Data</LinkBase>
+            <LinkBase>Content\Data</LinkBase>
         </DataContent>
     </ItemGroup>
 

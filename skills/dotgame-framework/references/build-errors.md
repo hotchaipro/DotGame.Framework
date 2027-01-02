@@ -20,7 +20,7 @@ Find the message or code below. Content pipeline messages name the item or file 
 | Symptom | Cause and fix |
 |---|---|
 | Two items with the same key (`foo.png` and `foo.jpg`) | Keys have no extension. Rename one, or give one a `Link`. |
-| "Content item ... is output to ..., outside wwwroot, so it won't be served" (warning) | A web item's `Link` is its full output path. Start it with `wwwroot\`, or keep the files under `wwwroot`. |
+| `DGBUILD0004`: content item output outside `wwwroot` | A web item's `Link` or `LinkBase` starts with `Content\`, as on the other platforms (or `wwwroot\Content\`). |
 | `TextureContent` with `GpuCompression='true'` and `Compression='Lossless'` | GPU formats are lossy. Remove `Compression` or set it to `Lossy`. |
 | Invalid `Compression`, `PremultiplyAlpha`, or `GpuCompression` | `Compression` is `Lossless` or `Lossy`; the others `true` or `false`. |
 | `SND0002` | `LosslessFormat` must be `Default`, `FLAC` or `WAV`. |

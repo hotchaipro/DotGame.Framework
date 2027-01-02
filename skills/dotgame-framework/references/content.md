@@ -127,7 +127,7 @@ Common metadata:
 
 | Metadata | On | Meaning |
 |---|---|---|
-| `Link` | All | Output path and name. On the web it's the full path, starting `wwwroot\` |
+| `Link` | All | Output path and name. Starts with `Content\` on every platform (the web also takes `wwwroot\Content\`) |
 | `Compression` | Textures, sound banks | `Lossless` (default) or `Lossy` |
 | `LossyQuality` | Textures, music, sound banks | 1-10 |
 | `GpuCompression` | Textures | `true`: KTX2 of ASTC blocks on Android and iOS |
@@ -167,8 +167,8 @@ The template keeps content in a `Content` folder at the game's root, and each he
 </TextureContent>
 ```
 
-- The web head's `LinkBase` starts with `wwwroot\` (`wwwroot\Content\Textures`). A web item whose output lands outside `wwwroot` isn't served or published; the build warns, naming the item.
-- Each head's items have their own settings (and Visual Studio property pages). Items the heads share can be written once in a props file every head imports, with a property such as `ContentBase` for the part before the folder (the web head sets `wwwroot\Content\` before the import); a setting there changes every platform. The guide's "Multiple platforms" page has both.
+- `LinkBase` is the same in every head. On the web the build puts `Content\...` under `wwwroot`; `wwwroot\Content\...` works too. A web item that starts with neither is an error (`DGBUILD0004`).
+- Each head's items have their own settings (and Visual Studio property pages). Items the heads share can be written once in a props file every head imports; a setting there changes every platform. The guide's "Multiple platforms" page has both.
 - `Link` still names a single file exactly; an item with `Link` ignores `LinkBase`.
 - Files under a project's own `Content` folder need no items (images, `.slang`, `.wav`, `.flac`, `.ogg`; `.wav` under `Content\Music` is music). A declared item of any content type removes its files from the defaults, so declare one to give files settings. `EnableDefaultContentItems=false` turns them off.
 

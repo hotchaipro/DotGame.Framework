@@ -65,13 +65,7 @@ Content outside a project needs a name inside it, which is what `LinkBase` gives
 So `..\Content\Textures\ball.png` is `Content\Textures\ball.png` in the project, and the game loads it as
 `"Textures/ball"`. Visual Studio shows the files in that folder of the project.
 
-The web's content is served from `wwwroot`, so the web head's `LinkBase` starts there:
-
-```xml
-<TextureContent Include="..\Content\Textures\*.png">
-  <LinkBase>wwwroot\Content\Textures</LinkBase>
-</TextureContent>
-```
+It's the same on the web, whose content is served from `wwwroot`: the build puts it there.
 
 `LinkBase` names a whole folder at once. To name one file differently, give that item a `Link`, its full
 path in the project, instead.
@@ -91,24 +85,18 @@ In Visual Studio, a content file's properties are its settings for the project i
 
 ## Sharing the content items
 
-When the heads' items are the same but for where they go, they can be written once instead, in a file
-that every head imports. A property says where the content goes, and the web head sets it before the
-import:
+When the heads' items are the same, they can be written once instead, in a file that every head imports:
 
 ```xml
 <!-- Content/MyGame.Content.props -->
 <Project>
 
-  <PropertyGroup>
-    <ContentBase Condition="'$(ContentBase)' == ''">Content\</ContentBase>
-  </PropertyGroup>
-
   <ItemGroup>
     <TextureContent Include="..\Content\Textures\*.png">
-      <LinkBase>$(ContentBase)Textures</LinkBase>
+      <LinkBase>Content\Textures</LinkBase>
     </TextureContent>
     <MusicContent Include="..\Content\Music\*.flac">
-      <LinkBase>$(ContentBase)Music</LinkBase>
+      <LinkBase>Content\Music</LinkBase>
     </MusicContent>
   </ItemGroup>
 
@@ -116,11 +104,7 @@ import:
 ```
 
 ```xml
-<!-- MyGame.WebGL/MyGame.WebGL.csproj -->
-<PropertyGroup>
-  <ContentBase>wwwroot\Content\</ContentBase>
-</PropertyGroup>
-
+<!-- Each head's project -->
 <Import Project="..\Content\MyGame.Content.props" />
 ```
 

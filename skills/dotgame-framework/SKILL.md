@@ -42,7 +42,7 @@ It makes the game's code (`MyGame/MainGame.cs`), its content (`Content/`, beside
 </TextureContent>
 ```
 
-`LinkBase` names each item, as the .NET SDK's own items have it: `ball.png` is `Content\Textures\ball.png` (on the web, `wwwroot\Content\Textures`), loaded as `"Textures/ball"`. A file under a head's own `Content` folder needs no item at all: images, shaders, sounds and music there are content by default (`EnableDefaultContentItems=false` turns that off).
+`LinkBase` names each item, as the .NET SDK's own items have it: `ball.png` is `Content\Textures\ball.png` (on the web too: the build puts it under `wwwroot`), loaded as `"Textures/ball"`. A file under a head's own `Content` folder needs no item at all: images, shaders, sounds and music there are content by default (`EnableDefaultContentItems=false` turns that off).
 
 - A platform package brings the framework and its content pipeline (`DotGame.Framework.Build`), and the platform is the one whose package the project references.
 - Shared game code can also be a class library referencing `DotGame.Framework` alone. A library builds no content: content items go in the heads.
