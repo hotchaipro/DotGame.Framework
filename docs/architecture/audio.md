@@ -84,7 +84,9 @@ The native platforms share one implementation,
 and an `AsyncOperationQueue` that serializes acquire and release work off the calling thread. An epoch
 counter, bumped by anything that invalidates an in-flight acquire, makes a stale continuation do
 nothing. Each platform supplies `OnAcquireAsync`, `OnReleaseAsync` and four cheap output primitives
-(start, resume, pause, stop). A failed acquire is reported and drops both retains, so the track settles
+(start, resume, pause, stop). A stop and an unload each queue a release, so `OnReleaseAsync` can run twice
+with the track already disposed; what the track keeps for its whole life is disposed in `OnDisposed`, which
+runs once, after the last release. A failed acquire is reported and drops both retains, so the track settles
 back to `Loaded`. The web runs the same state machine in JavaScript, with the same numeric states.
 
 An audio service that pauses and resumes music around system events implements

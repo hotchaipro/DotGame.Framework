@@ -1,0 +1,5 @@
+<Project>
+
+    <Import Project="..\..\..\sample\Directory.Build.targets" />
+
+</Project>

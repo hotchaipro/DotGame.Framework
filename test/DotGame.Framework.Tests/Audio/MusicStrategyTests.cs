@@ -794,6 +794,41 @@ public sealed class MusicStrategyTests
     }
 
     [Fact]
+    public async Task Dispose_WithAStopsReleaseStillQueued_DisposesOnce_AfterTheLastRelease()
+    {
+        // Held, so that the track is already disposed when the stop's release runs
+        var music = new FakeMusic();
+        music.HoldAcquires();
+        Play(music);
+        await music.WaitForAcquireToStart();
+
+        music.Stop();
+        ((IDisposable)music).Dispose();
+        ((IDisposable)music).Dispose();
+        Assert.Empty(music.ResourcesAtDisposal);
+
+        music.ReleaseAcquires();
+        await music.Drain();
+
+        Assert.Equal([Acquire, Release, Release], music.Resources);
+        Assert.Equal([music.Resources], music.ResourcesAtDisposal);
+    }
+
+    [Fact]
+    public async Task Stop_DoesNotDispose()
+    {
+        using var music = new FakeMusic();
+        Play(music);
+        await music.Drain();
+
+        music.Stop();
+        await music.Drain();
+
+        Assert.Equal([Acquire, Release], music.Resources);
+        Assert.Empty(music.ResourcesAtDisposal);
+    }
+
+    [Fact]
     public async Task DisposeAndDrain_WaitsForTheRelease()
     {
         var music = new FakeMusic();
@@ -1052,6 +1087,9 @@ public sealed class MusicStrategyTests
             }
         }
 
+        // What had run by each OnDisposed
+        public List<List<string>> ResourcesAtDisposal { get; } = [];
+
         public List<string> Output { get; } = [];
 
         public bool OutputRunning { get; private set; }
@@ -1131,6 +1169,11 @@ public sealed class MusicStrategyTests
             this.Enter(Release);
             Interlocked.Decrement(ref this._running);
             return Task.CompletedTask;
+        }
+
+        protected override void OnDisposed()
+        {
+            this.ResourcesAtDisposal.Add(this.Resources);
         }
 
         protected override void OnStartOutput()

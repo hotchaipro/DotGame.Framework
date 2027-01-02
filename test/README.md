@@ -136,6 +136,8 @@ hand, or in the platform's own harness, when the code near them changes.
 
 - Sound actually coming out: every `MusicStrategyBase` test uses a fake output.
 - iOS interruptions and music starting once audio comes back (6bb54c2, I1).
+- Android's audio track and refill thread being released as music is played, stopped and unloaded quickly.
+  `test/android/music.sh` does it 300 times on an emulator or device, and fails if the game ends or reports a failure.
 - Android audio focus at launch and around ads (M-2, M-3, M-9); the emulator has no audio.
 - The ad scene on a real ad: black behind the ad, the music pausing and continuing.
 - Sound effects waiting on the music decoder on desktop (D3).
