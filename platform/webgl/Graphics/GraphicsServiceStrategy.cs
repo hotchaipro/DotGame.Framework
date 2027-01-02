@@ -366,7 +366,7 @@ internal sealed class GraphicsServiceStrategy : IGraphicsServiceStrategy
                 strategy.ToConcrete<TextureStrategy>().Invalidate();
 
                 var jsTexture = WebGLBindings.CreateTextureFromData(this.WebGLContext, size.X, size.Y, rgbaData);
-                strategy.Reset(new TextureStrategy(jsTexture, size));
+                strategy.Reset(new TextureStrategy(jsTexture, size) { Owner = this });
             }
             else
             {

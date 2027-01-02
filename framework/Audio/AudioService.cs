@@ -88,6 +88,13 @@ public sealed class AudioService
     /// <see cref="SoundVoice.Play"/> remains allocation-free on every
     /// platform.
     /// </summary>
+    /// <param name="sound">The sound to play a part of.</param>
+    /// <param name="offset">Where in the sound the segment starts.</param>
+    /// <param name="duration">How long the segment is.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The offset is negative, the duration isn't positive, or the segment goes on past the end of the
+    /// sound. A few milliseconds past it are allowed, as encoding can shorten a sound a little.
+    /// </exception>
     public SoundVoice CreateVoice(
         Sound sound,
         TimeSpan offset,
@@ -109,6 +116,16 @@ public sealed class AudioService
                 "Duration must be positive.");
         }
 
+        var soundDuration = sound.Duration;
+
+        // NOTE: Not offset + duration, which can overflow
+        if (duration > soundDuration + SegmentTolerance - offset)
+        {
+            throw new ArgumentOutOfRangeException(
+                (offset > soundDuration) ? nameof(offset) : nameof(duration),
+                $"The segment ends past the end of the sound: it starts at {offset} and lasts {duration}, and the sound lasts {soundDuration}.");
+        }
+
         var voiceStrategy = this.Strategy.Interface.CreateVoice(
             sound.Strategy,
             offset,
@@ -117,12 +134,17 @@ public sealed class AudioService
         return new SoundVoice(voiceStrategy, sound);
     }
 
+    // How far past its sound's end a segment can go: encoding can shorten a sound a little, and times are
+    // rounded to samples
+    private static readonly TimeSpan SegmentTolerance = TimeSpan.FromMilliseconds(10);
+
     // Shared validation for the playback range accepted by Music's Play and
     // PrepareAsync, mirroring the CreateVoice checks above.
     internal static void ValidateRange(
         TimeSpan? start,
         TimeSpan? end,
-        TimeSpan? loopPoint)
+        TimeSpan? loopPoint,
+        TimeSpan duration)
     {
         if (start < TimeSpan.Zero)
         {
@@ -150,6 +172,23 @@ public sealed class AudioService
             throw new ArgumentOutOfRangeException(
                 nameof(end),
                 "End must be greater than start.");
+        }
+
+        // NOTE: Zero is music whose length the platform couldn't tell (the web's, from a manifest without it)
+        TimeSpan? length = (duration > TimeSpan.Zero) ? duration : null;
+        if (start > length)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(start),
+                $"Start ({start}) is past the end of the music, which lasts {length}.");
+        }
+
+        var playedEnd = (end > length) ? length : (end ?? length);
+        if (loopPoint >= playedEnd)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(loopPoint),
+                $"The loop point ({loopPoint}) must be before the end ({playedEnd}).");
         }
     }
 }

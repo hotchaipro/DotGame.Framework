@@ -168,7 +168,7 @@ One item describes it, and the build makes each platform's form (Android theme a
 
 - Save with `System.IO` under `Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)` on desktop, Android, and iOS.
 - On the web, `File.*` writes to memory and is gone on reload, with no error. Save through the browser (local storage or the origin-private file system over JavaScript interop).
-- Lost device: textures and shaders loaded through content are restored, but render-texture contents are gone; redraw them on `Graphics.DeviceReset`.
+- Lost device: textures and shaders loaded through content are restored, and textures made with `CreateTexture` (from a copy of their pixels), but render-texture contents are gone; redraw them on `Graphics.DeviceReset`.
 
 ## Trimming, AOT, and what the packages set
 

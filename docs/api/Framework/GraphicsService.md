@@ -48,7 +48,7 @@ A sprite batch for everyday drawing, so a game needn't make its own.
 public event EventHandler? DeviceReset;
 ```
 
-The graphics device was lost and has come back (a mobile GL context, or a web page's). The platform has restored textures and shaders loaded through content. Rebuild anything the game drew itself: a [`RenderTexture`](RenderTexture.md)'s contents are gone.
+The graphics device was lost and has come back (a mobile GL context, or a web page's). The platform has restored textures and shaders loaded through content, and textures made with [`CreateTexture`](#createtexture), with the pixels last set. Rebuild anything the game drew itself: a [`RenderTexture`](RenderTexture.md)'s contents are gone.
 
 ## Methods
 
@@ -60,7 +60,9 @@ public void Clear(Color color)
 
 Types: [`Color`](Color.md)
 
-Fills the current target with a color.
+Fills the whole of the current target with a color, whatever the scissor.
+
+To fill part of it, draw a 1x1 white texture, scaled to the area and tinted. A batch begun with [`BlendMode.Opaque`](BlendMode.md#opaque) replaces what's there, so [`Color.Transparent`](Color.md#transparent) erases it.
 
 ### CreateRenderTexture
 
@@ -91,6 +93,8 @@ public Texture CreateTexture(Vector2Int size, ReadOnlySpan<Color32> data)
 Types: [`Texture`](Texture.md), [`Vector2Int`](Vector2Int.md), [`Color32`](Color32.md)
 
 Makes a texture from pixels: RGBA, the top row first, premultiplied. You dispose it.
+
+On Android and the web, where the graphics device can be lost (see [`DeviceReset`](#devicereset)), the framework keeps a copy of the pixels until the texture is disposed, to restore it.
 
 ### ReadPixelsAsync
 

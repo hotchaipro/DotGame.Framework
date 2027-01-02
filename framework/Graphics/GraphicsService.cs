@@ -30,8 +30,9 @@ public sealed class GraphicsService
 
     /// <summary>
     /// The graphics device was lost and has come back (a mobile GL context, or a web page's). The
-    /// platform has restored textures and shaders loaded through content. Rebuild anything the
-    /// game drew itself: a <see cref="RenderTexture"/>'s contents are gone.
+    /// platform has restored textures and shaders loaded through content, and textures made with
+    /// <see cref="CreateTexture"/>, with the pixels last set. Rebuild anything the game drew
+    /// itself: a <see cref="RenderTexture"/>'s contents are gone.
     /// </summary>
     public event EventHandler? DeviceReset;
 
@@ -60,6 +61,10 @@ public sealed class GraphicsService
     }
 
     /// <summary>Makes a texture from pixels: RGBA, the top row first, premultiplied. You dispose it.</summary>
+    /// <remarks>
+    /// On Android and the web, where the graphics device can be lost (see <see cref="DeviceReset"/>),
+    /// the framework keeps a copy of the pixels until the texture is disposed, to restore it.
+    /// </remarks>
     public Texture CreateTexture(
         Vector2Int size,
         ReadOnlySpan<Color32> data)
@@ -189,7 +194,13 @@ public sealed class GraphicsService
         return this.Strategy.Interface.ReadPixelsAsync(renderTexture.Strategy, destination.Slice(0, pixelCount));
     }
 
-    /// <summary>Fills the current target with a color.</summary>
+    /// <summary>
+    /// Fills the whole of the current target with a color, whatever the scissor.
+    /// </summary>
+    /// <remarks>
+    /// To fill part of it, draw a 1x1 white texture, scaled to the area and tinted. A batch begun with
+    /// <see cref="BlendMode.Opaque"/> replaces what's there, so <see cref="Color.Transparent"/> erases it.
+    /// </remarks>
     public void Clear(Color color)
     {
         StatsCollector.EnterFramework();

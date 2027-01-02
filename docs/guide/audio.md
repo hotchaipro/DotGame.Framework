@@ -75,6 +75,9 @@ this.music.Play(
     loop: true);
 ```
 
+The loop point has to be before the end, and it's used only with `loop: true`. A time outside the music
+throws, as does playing music that's been unloaded. Stopping or pausing unloaded music does nothing.
+
 ### Starting without a delay
 
 Streaming music has to fetch and decode its start. To start exactly on time, on a game event for
@@ -136,6 +139,8 @@ private void FadeOutForLevelEnd()
     this.musicVolume.FadeTo(0, TimeSpan.FromSeconds(2), FadeCurve.SCurve);
 }
 ```
+
+A fade of zero length changes the volume at once, and a negative one throws.
 
 Give [`CreateVolumeControl`](../api/Framework/AudioService.md#createvolumecontrol) a parent when you make a
 control, so you can have a group

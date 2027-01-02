@@ -10,16 +10,6 @@ public readonly record struct GamepadEvent
 
 An immutable gamepad input event, handed to `Game.OnGamepadEvent`.
 
-## Constructors
-
-```csharp
-public GamepadEvent(GamepadEventKind kind, int index, GamepadButton button = default, GamepadAxis axis = default, float value = 0)
-```
-
-Types: [`GamepadEventKind`](GamepadEventKind.md), [`GamepadButton`](GamepadButton.md), [`GamepadAxis`](GamepadAxis.md)
-
-Makes an event, as a platform does.
-
 ## Properties
 
 ### Axis

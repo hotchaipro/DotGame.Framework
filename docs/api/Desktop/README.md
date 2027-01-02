@@ -12,6 +12,8 @@ Runs a game on Windows, macOS and Linux.
 |---|---|---|
 | [DesktopGameEngine](DesktopGameEngine.md) | class | Runs a game on Windows, macOS or Linux, in a window of its own. |
 | [DesktopGameEngine.Options](DesktopGameEngine-Options.md) | class | How the engine starts. |
+| [NativeWindowHandle](NativeWindowHandle.md) | record struct | The system's own handle for the game's window, to pass to native code such as a file dialog, and which window system it belongs to. |
+| [NativeWindowKind](NativeWindowKind.md) | enum | Which window system a [`NativeWindowHandle`](NativeWindowHandle.md) belongs to. |
 | [PresentMode](PresentMode.md) | enum | How finished frames reach the screen. |
 | [WindowMode](WindowMode.md) | enum | The state the window is in. |
 | [WindowSize](WindowSize.md) | class | How big the window opens when it's a window, rather than maximized or full screen. |

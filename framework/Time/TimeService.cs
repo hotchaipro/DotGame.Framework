@@ -180,7 +180,8 @@ public sealed class TimeService
     /// <summary>
     /// Schedules an action to be executed on the game thread after the specified delay.
     /// </summary>
-    /// <param name="delay">The amount of game time to wait before executing the action.</param>
+    /// <param name="delay">The amount of game time to wait before executing the action. Zero or less
+    /// is due at the next update, so a delay you work out can land just below zero.</param>
     /// <param name="action">The action to execute.</param>
     /// <returns>A handle that can be used to cancel the delayed action.</returns>
     public DelayHandle Delay(
@@ -209,7 +210,8 @@ public sealed class TimeService
     /// <summary>
     /// Returns a task that completes on the game thread after the specified game-time delay.
     /// </summary>
-    /// <param name="delay">The amount of game time to wait.</param>
+    /// <param name="delay">The amount of game time to wait. Zero or less
+    /// is due at the next update, so a delay you work out can land just below zero.</param>
     /// <param name="cancellationToken">An optional token to cancel the delay.</param>
     /// <returns>A task that completes on the game thread after the delay has elapsed.</returns>
     /// <remarks>

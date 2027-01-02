@@ -71,9 +71,10 @@ Everyone who loads a key shares one object, so content loaded by key belongs to 
 - A key that another loaded bundle uses stays until that bundle is unloaded too, and one you loaded
   directly stays until you unload it.
 - `Dispose` on a texture loaded by key throws, and other loaded types don't offer it.
+- `UnloadAsync` also takes the content itself. Unloading it a second time does nothing.
 
 What you make yourself is yours to dispose: textures from `Graphics.CreateTexture`, and render
-textures.
+textures. Giving one to `UnloadAsync` throws.
 
 ## Data files
 
@@ -94,7 +95,9 @@ private async Task<List<string>> ReadNotes()
 }
 ```
 
-`OpenStreamAsync` takes the file's path under `Content`, with its extension.
+`OpenStreamAsync` takes the file's path under `Content`, with its extension. For a file that isn't
+there, awaiting it throws `FileNotFoundException` on every platform. Read the stream from start to end,
+as not every platform's can seek.
 
 ## Your own content types
 

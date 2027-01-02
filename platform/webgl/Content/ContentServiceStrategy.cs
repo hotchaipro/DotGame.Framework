@@ -83,7 +83,7 @@ internal sealed class ContentServiceStrategy : IContentServiceStrategy
     public async Task<Stream> OpenStreamAsync(
         string contentPath)
     {
-        var fullPath = this.GetVersionedUrl(contentPath);
+        var fullPath = this.GetVersionedUrl(contentPath, out bool isPublished);
 
         Trace.Write(0xda3560c3, $"[ContentService] OpenStream '{this._baseUrl}{fullPath}'");
 
@@ -92,7 +92,8 @@ internal sealed class ContentServiceStrategy : IContentServiceStrategy
         // so it ran in the interpreter) onto the critical path to the first frame.
         // The bytes are wrapped in a MemoryStream whose buffer is publicly visible, so
         // loaders can read it in place (MemoryStream.TryGetBuffer).
-        using var content = await ContentBindings.FetchContentAsync(fullPath).ConfigureAwait(false);
+        using var content = await ContentBindings.FetchContentAsync(fullPath, isPublished).ConfigureAwait(false)
+            ?? throw new FileNotFoundException($"The host has no file '{fullPath}'.", fullPath);
         var bytes = GC.AllocateUninitializedArray<byte>(content.GetPropertyAsInt32("length"));
         ContentBindings.CopyContent(content, bytes);
         return new MemoryStream(bytes, 0, bytes.Length, writable: false, publiclyVisible: true);
@@ -113,6 +114,14 @@ internal sealed class ContentServiceStrategy : IContentServiceStrategy
     public string GetVersionedUrl(
         string contentPath)
     {
+        return this.GetVersionedUrl(contentPath, out _);
+    }
+
+    // isPublished: whether the build published the file, so it's in its list of fingerprints
+    private string GetVersionedUrl(
+        string contentPath,
+        out bool isPublished)
+    {
         // Normalize platform-style separators to URL-style. Some callers
         // build paths with Path.Combine / backslashes; HTTP and the
         // fingerprint map only know forward slashes.
@@ -121,9 +130,11 @@ internal sealed class ContentServiceStrategy : IContentServiceStrategy
         if (ContentManifest.Registry.TryGet(FingerprintsManifest, out var fingerprints)
             && fingerprints.TryGet(contentPath, out var entry))
         {
+            isPublished = true;
             return this.BasePath + entry.Path;
         }
 
+        isPublished = false;
         return this.BasePath + contentPath;
     }
 }

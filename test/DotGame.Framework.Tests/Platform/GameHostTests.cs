@@ -446,8 +446,8 @@ public sealed class GameHostTests
         OnGameThread(() =>
         {
             var (game, host) = StartGame();
-            host.QueuePointerEvent(Mouse(PointerEventKind.Began, 10, PointerButton.Left, PointerButton.Left));
-            host.QueuePointerEvent(Mouse(PointerEventKind.Moved, 30, PointerButton.None, PointerButton.Left));
+            host.QueuePointerEvent(Mouse(PointerEventKind.Began, 10, PointerButtons.Left, PointerButtons.Left));
+            host.QueuePointerEvent(Mouse(PointerEventKind.Moved, 30, PointerButtons.None, PointerButtons.Left));
             host.Tick(At(16), canDraw: true);
 
             _ = host.PauseAsync();
@@ -456,8 +456,8 @@ public sealed class GameHostTests
             var canceled = game.PointerEventLog[^1];
             Assert.Equal(PointerEventKind.Canceled, canceled.Kind);
             Assert.Equal(PointerDevice.Mouse, canceled.Device);
-            Assert.Equal(PointerButton.Left, canceled.Button);
-            Assert.Equal(PointerButton.None, canceled.HeldButtons);
+            Assert.Equal(PointerButtons.Left, canceled.Button);
+            Assert.Equal(PointerButtons.None, canceled.HeldButtons);
             Assert.Equal(30, canceled.Position.X);
             Assert.Equal(0, canceled.TouchCount);
 
@@ -465,15 +465,15 @@ public sealed class GameHostTests
             // mouse still moves, without the canceled press's buttons
             _ = host.ResumeAsync();
             game.PointerEventLog.Clear();
-            host.QueuePointerEvent(Mouse(PointerEventKind.Moved, 40, PointerButton.None, PointerButton.Left));
-            host.QueuePointerEvent(Mouse(PointerEventKind.Ended, 40, PointerButton.Left, PointerButton.None));
-            host.QueuePointerEvent(Mouse(PointerEventKind.Began, 50, PointerButton.Left, PointerButton.Left));
-            host.QueuePointerEvent(Mouse(PointerEventKind.Ended, 50, PointerButton.Left, PointerButton.None));
+            host.QueuePointerEvent(Mouse(PointerEventKind.Moved, 40, PointerButtons.None, PointerButtons.Left));
+            host.QueuePointerEvent(Mouse(PointerEventKind.Ended, 40, PointerButtons.Left, PointerButtons.None));
+            host.QueuePointerEvent(Mouse(PointerEventKind.Began, 50, PointerButtons.Left, PointerButtons.Left));
+            host.QueuePointerEvent(Mouse(PointerEventKind.Ended, 50, PointerButtons.Left, PointerButtons.None));
             host.Tick(At(50), canDraw: true);
 
             Assert.Equal(3, game.PointerEventLog.Count);
             Assert.Equal(PointerEventKind.Moved, game.PointerEventLog[0].Kind);
-            Assert.Equal(PointerButton.None, game.PointerEventLog[0].HeldButtons);
+            Assert.Equal(PointerButtons.None, game.PointerEventLog[0].HeldButtons);
             Assert.Equal(PointerEventKind.Began, game.PointerEventLog[1].Kind);
             Assert.Equal(PointerEventKind.Ended, game.PointerEventLog[2].Kind);
 
@@ -519,8 +519,8 @@ public sealed class GameHostTests
     private static PointerEventData Mouse(
         PointerEventKind state,
         float x,
-        PointerButton button,
-        PointerButton heldButtons)
+        PointerButtons button,
+        PointerButtons heldButtons)
     {
         return new PointerEventData
         {

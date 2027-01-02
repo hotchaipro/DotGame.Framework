@@ -38,8 +38,7 @@ public sealed class ContentManifest
     /// When a <see cref="ContentService"/> is constructed it takes a
     /// snapshot of the currently registered manifests and flattens
     /// them into a single merged lookup. Register additional manifests
-    /// (e.g. mods, DLC) before constructing the game that creates
-    /// the service.
+    /// before the game starts.
     /// </summary>
     [PlatformContract]
     internal static ContentManifestRegistry Registry { get; } = new();
@@ -76,7 +75,7 @@ public sealed class ContentManifest
     /// by the content pipeline; the platform combines it with its own
     /// runtime root (application base directory, app bundle path, or
     /// base URL) to locate the physical assets. Pass <see langword="null"/>
-    /// or an empty string for hand-authored manifests (mods, DLC) that
+    /// or an empty string for hand-authored manifests that
     /// do not declare a content root; such manifests do not contribute
     /// a base path when merged into a snapshot. Normalized to forward
     /// slashes with a trailing <c>/</c> and no leading <c>/</c>.
@@ -99,7 +98,7 @@ public sealed class ContentManifest
     /// The build-time content root that the pipeline stripped from
     /// this manifest's keys and paths, normalized to forward slashes
     /// with a trailing <c>/</c> and no leading <c>/</c>. Empty when the
-    /// manifest declares no content root (e.g. hand-authored mods). The
+    /// manifest declares no content root (e.g. hand-authored ones). The
     /// platform prepends its own runtime root to this value to locate
     /// physical assets.
     /// </summary>
@@ -107,12 +106,13 @@ public sealed class ContentManifest
     internal string BasePath { get; }
 
     /// <summary>
-    /// Registers (or overwrites) the entry for the given
-    /// <paramref name="key"/> (and optional <paramref name="subKey"/>).
-    /// The last registration wins, which allows mods / DLC layered
-    /// on top of the build-pipeline manifest to override base
-    /// content.
+    /// Adds the entry for the given <paramref name="key"/> (and optional
+    /// <paramref name="subKey"/>), replacing one that this manifest already has.
     /// </summary>
+    /// <remarks>
+    /// It can't replace another manifest's entry: see <see cref="Register"/>. Add entries before the
+    /// game starts, as it reads each manifest then.
+    /// </remarks>
     /// <param name="key">
     /// Logical content key. Backslashes are normalized to forward
     /// slashes; any leading <c>/</c> is trimmed. Must not contain
@@ -163,7 +163,7 @@ public sealed class ContentManifest
     /// same key/sub-key but with a different path, so layering
     /// conflicts surface immediately rather than as silent
     /// overrides. Identical re-adds are silently allowed
-    /// (idempotent), which makes it safe to layer the same mod
+    /// (idempotent), which makes it safe to add the same manifest
     /// twice or to re-build a snapshot after an unchanged
     /// registration.
     /// </summary>
@@ -227,9 +227,7 @@ public sealed class ContentManifest
     /// </summary>
     /// <remarks>
     /// Pairs with <see cref="Add(ContentManifest)"/> to support
-    /// runtime mod / DLC unload: build a snapshot, layer the mod's
-    /// manifest in with <c>Add(modManifest)</c>, and later strip it
-    /// back out with <c>Remove(modManifest)</c>.
+    /// taking a manifest back out of a snapshot it was added to.
     /// </remarks>
     /// <returns>The number of entries actually removed.</returns>
     internal int Remove(
@@ -338,10 +336,24 @@ public sealed class ContentManifest
     }
 
     /// <summary>
-    /// Adds a manifest to the content the game can load by key, before the game starts. A key in
-    /// a manifest registered later replaces the same key in one registered earlier.
+    /// Adds a manifest to the content the game can load by key, before the game starts.
     /// </summary>
-    /// <exception cref="InvalidOperationException">A manifest with the same identity is already registered.</exception>
+    /// <remarks>
+    /// <para>
+    /// Two manifests can have the same key only for the same file. A key with two different files is
+    /// an error, which the game reports as it starts.
+    /// </para>
+    /// <para>
+    /// A game reads the manifests once, as its engine starts it and before its <c>OnInitialize</c>.
+    /// Be careful with a library that registers one in a module initializer: .NET runs that when the
+    /// game first uses the library's code, which can be later. Call something in the library from the
+    /// game's <c>Main</c>, or its activity or app delegate, before running the engine.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    /// A manifest with the same identity is already registered, or a game has already started in this
+    /// process.
+    /// </exception>
     public static void Register(
         ContentManifest manifest)
     {

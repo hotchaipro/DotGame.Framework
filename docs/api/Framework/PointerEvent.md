@@ -15,10 +15,10 @@ A touch, mouse or pen event.
 ### Button
 
 ```csharp
-public PointerButton Button { get; }
+public PointerButtons Button { get; }
 ```
 
-Types: [`PointerButton`](PointerButton.md)
+Types: [`PointerButtons`](PointerButtons.md)
 
 The button this event is about, for a press or release.
 
@@ -35,10 +35,10 @@ What kind of pointer it is.
 ### HeldButtons
 
 ```csharp
-public PointerButton HeldButtons { get; }
+public PointerButtons HeldButtons { get; }
 ```
 
-Types: [`PointerButton`](PointerButton.md)
+Types: [`PointerButtons`](PointerButtons.md)
 
 All the buttons held during this event.
 

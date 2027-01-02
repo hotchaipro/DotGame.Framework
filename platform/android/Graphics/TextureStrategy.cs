@@ -37,6 +37,10 @@ internal sealed class TextureStrategy : ITextureStrategy, IDisposable
     // The service that made it from pixels; other textures can't have them replaced
     internal GraphicsServiceStrategy? Owner { get; init; }
 
+    // Its pixels, for a new one after a lost context, which takes the GPU's. Null for a texture that
+    // isn't made from pixels: loaded content is loaded again, and a render texture drawn again
+    internal Color32[]? Pixels { get; set; }
+
     public void SetData(
         RectangleInt region,
         ReadOnlySpan<Color32> data)
@@ -46,8 +50,11 @@ internal sealed class TextureStrategy : ITextureStrategy, IDisposable
             throw new InvalidOperationException("Only a texture you created with CreateTexture can have its pixels replaced.");
         }
 
-        this.Owner.UpdateTexture(this.TextureId, region, data);
+        this.Owner.UpdateTexture(this, region, data);
     }
+
+    // Whether the texture is in the current context, rather than a lost one
+    internal bool IsCurrent => this._generation == GLResources.Generation;
 
     /// <summary>
     /// Releases the texture id without calling glDeleteTextures.
@@ -68,6 +75,8 @@ internal sealed class TextureStrategy : ITextureStrategy, IDisposable
     private void Dispose(
         bool _)
     {
+        this.Pixels = null;
+
         var textureId = this._textureId;
         if (textureId != 0)
         {

@@ -54,6 +54,14 @@ Types: [`SoundVoice`](SoundVoice.md), [`Sound`](Sound.md)
 
 Creates a pre-allocated voice that plays the specified `(offset, duration)` segment of `sound`. The segment is baked into the voice at construction time so [`SoundVoice.Play`](SoundVoice.md#play) remains allocation-free on every platform.
 
+| Parameter | |
+|---|---|
+| `sound` | The sound to play a part of. |
+| `offset` | Where in the sound the segment starts. |
+| `duration` | How long the segment is. |
+
+**Throws `ArgumentOutOfRangeException`:** The offset is negative, the duration isn't positive, or the segment goes on past the end of the sound. A few milliseconds past it are allowed, as encoding can shorten a sound a little.
+
 ### CreateVolumeControl
 
 ```csharp

@@ -167,6 +167,19 @@ public sealed class TimeServiceTests
     }
 
     [Fact]
+    public void Delay_OfLessThanZero_RunsAtTheNextFrame()
+    {
+        var time = Started();
+        bool ran = false;
+
+        time.Delay(At(-5), () => ran = true);
+        Assert.False(ran);
+
+        time.Update(At(0));
+        Assert.True(ran);
+    }
+
+    [Fact]
     public void Delay_RefusesANullAction()
     {
         Assert.Throws<ArgumentNullException>(() => Started().Delay(At(1), null!));

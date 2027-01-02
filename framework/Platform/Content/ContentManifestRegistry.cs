@@ -22,15 +22,13 @@ namespace DotGame.Framework.Platform.Content;
 /// <c>[ModuleInitializer]</c> that constructs a
 /// <see cref="ContentManifest"/> with a stable identity and calls
 /// <see cref="Register"/>. Game code may also register hand-built
-/// manifests (mods, DLC, downloaded user content) before
-/// the game starts.
+/// manifests before the game starts.
 /// </para>
 /// <para>
 /// When the game starts, it takes a <em>snapshot</em> of the
-/// manifests registered so far, which every content loader uses. Each
-/// <c>Game</c> instance therefore owns its own immutable view of
-/// the content map; subsequent mutations of the registry do not
-/// affect already-running games.
+/// manifests registered so far, which every content loader uses, and
+/// the registry takes no more: one registered later would be missing
+/// from the game with nothing to say so.
 /// </para>
 /// </remarks>
 internal sealed class ContentManifestRegistry : IEnumerable<ContentManifest>
@@ -44,6 +42,9 @@ internal sealed class ContentManifestRegistry : IEnumerable<ContentManifest>
     private readonly List<ContentManifest> _order = new();
     private readonly Lock _orderLock = new();
 
+    // Whether a game has taken its snapshot. Guarded by _orderLock.
+    private bool _isClosed;
+
     internal ContentManifestRegistry()
     {
     }
@@ -52,22 +53,30 @@ internal sealed class ContentManifestRegistry : IEnumerable<ContentManifest>
     /// Registers <paramref name="manifest"/>. Throws
     /// <see cref="InvalidOperationException"/> if another manifest is
     /// already registered with the same
-    /// <see cref="ContentManifest.Identity"/>.
+    /// <see cref="ContentManifest.Identity"/>, or a game has started.
     /// </summary>
     public void Register(
         ContentManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
 
-        if (!this._byIdentity.TryAdd(manifest.Identity, manifest))
-        {
-            throw new InvalidOperationException(
-                $"A content manifest with identity '{manifest.Identity}' is already registered. " +
-                $"Call Unregister first to replace it.");
-        }
-
         lock (this._orderLock)
         {
+            if (this._isClosed)
+            {
+                throw new InvalidOperationException(
+                    $"The content manifest '{manifest.Identity}' was registered after the game started, so the game " +
+                    $"couldn't load its content. Register it before running the engine. If a library registers it in a " +
+                    $"module initializer, which .NET runs when the library is first used, use the library before then.");
+            }
+
+            if (!this._byIdentity.TryAdd(manifest.Identity, manifest))
+            {
+                throw new InvalidOperationException(
+                    $"A content manifest with identity '{manifest.Identity}' is already registered. " +
+                    $"Give each manifest an identity of its own, and register it once.");
+            }
+
             this._order.Add(manifest);
         }
     }
@@ -171,7 +180,8 @@ internal sealed class ContentManifestRegistry : IEnumerable<ContentManifest>
     /// Builds a new <see cref="ContentManifest"/> that merges every
     /// currently registered manifest, in registration order. Throws if two source manifests register the same key
     /// with different paths, so content conflicts surface at
-    /// start-up rather than as silent overrides.
+    /// start-up rather than as silent overrides. Closes the registry:
+    /// what's registered later would be missing from the snapshot.
     /// </summary>
     /// <param name="snapshotIdentity">
     /// Identity to assign to the returned merged manifest. Defaults
@@ -186,13 +196,14 @@ internal sealed class ContentManifestRegistry : IEnumerable<ContentManifest>
         ContentManifest[] registered;
         lock (this._orderLock)
         {
+            this._isClosed = true;
             registered = this._order.ToArray();
         }
 
         // The content root is a build-time fact contributed by the
         // content pipeline. Resolve the single common non-empty base
         // path across the registered manifests; hand-authored manifests
-        // (mods, DLC) that declare no base path do not participate.
+        // that declare no base path do not participate.
         string basePath = string.Empty;
         ContentManifest? basePathSource = null;
         foreach (var manifest in registered)

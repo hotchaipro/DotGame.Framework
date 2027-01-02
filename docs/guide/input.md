@@ -69,7 +69,7 @@ protected override void OnPointerEvent(PointerEvent e)
 ```csharp
 protected override void OnPointerEvent(PointerEvent e)
 {
-    if ((e.Kind == PointerEventKind.Began) && (e.Button == PointerButton.Right))
+    if ((e.Kind == PointerEventKind.Began) && (e.Button == PointerButtons.Right))
     {
         this.ShowMenu(e.Position);
     }

@@ -7,8 +7,8 @@ namespace DotGame.Framework.Input;
 /// </summary>
 public readonly record struct GamepadEvent
 {
-    /// <summary>Makes an event, as a platform does.</summary>
-    public GamepadEvent(
+    [PlatformContract]
+    internal GamepadEvent(
         GamepadEventKind kind,
         int index,
         GamepadButton button = default,

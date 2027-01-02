@@ -64,6 +64,18 @@ public sealed class VolumeHierarchyTests : IDisposable
     }
 
     [Fact]
+    public void A_fade_of_no_time_is_immediate_and_a_negative_one_is_refused()
+    {
+        var control = Control(out _);
+
+        control.FadeTo(0.25f, TimeSpan.Zero);
+        Assert.Equal(0.25f, control.Volume);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => control.FadeTo(0.75f, TimeSpan.FromTicks(-1)));
+        Assert.Equal(0.25f, control.Volume);
+    }
+
+    [Fact]
     public void A_control_multiplies_by_its_parents_and_the_master()
     {
         var group = Control(out var groupPolled);

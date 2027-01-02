@@ -140,7 +140,7 @@ public sealed class InputService
     // dropped. The caller holds _bufferLock.
     private void QueueCanceledPointer(
         PointerEvent pressed,
-        PointerButton pointerButton,
+        PointerButtons pointerButton,
         int touchIndex)
     {
         var canceled = new PointerEvent(
@@ -149,7 +149,7 @@ public sealed class InputService
             pressed.Position,
             pressed.Device,
             button: pointerButton,
-            heldButtons: PointerButton.None,
+            heldButtons: PointerButtons.None,
             scrollWheelDelta: default,
             touchCount: this._multiTouchState.Count,
             touchIndex: touchIndex);
@@ -228,8 +228,8 @@ public sealed class InputService
         PointerDevice pointerType,
         float clientX,
         float clientY,
-        PointerButton pointerButton = PointerButton.None,
-        PointerButton heldButtons = PointerButton.None,
+        PointerButtons pointerButton = PointerButtons.None,
+        PointerButtons heldButtons = PointerButtons.None,
         float scrollWheelDeltaX = 0,
         float scrollWheelDeltaY = 0,
         long ageMs = 0)
@@ -375,7 +375,7 @@ public sealed class InputService
         PointerEventKind state,
         int pointerId,
         PointerDevice pointerType,
-        ref PointerButton heldButtons)
+        ref PointerButtons heldButtons)
     {
         if (this._canceledPointers.Count == 0)
         {
@@ -404,12 +404,12 @@ public sealed class InputService
             return false;
         }
 
-        if (heldButtons == PointerButton.None)
+        if (heldButtons == PointerButtons.None)
         {
             this._canceledPointers.RemoveAt(index);
         }
 
-        heldButtons = PointerButton.None;
+        heldButtons = PointerButtons.None;
         return (state == PointerEventKind.Moved);
     }
 
@@ -442,7 +442,7 @@ public sealed class InputService
             default:
                 if (index >= 0)
                 {
-                    if (pointerEvent.HeldButtons == PointerButton.None)
+                    if (pointerEvent.HeldButtons == PointerButtons.None)
                     {
                         this._pressedPointers.RemoveAt(index);
                     }

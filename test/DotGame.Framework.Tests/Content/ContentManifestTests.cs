@@ -597,6 +597,19 @@ public sealed class ContentManifestTests
     }
 
     [Fact]
+    public void Register_OnceAGameHasItsSnapshot_Fails_NamingTheManifest()
+    {
+        var registry = new ContentManifestRegistry();
+        registry.Register(new ContentManifest("one"));
+        registry.BuildSnapshot();
+
+        var error = Assert.Throws<InvalidOperationException>(() => registry.Register(new ContentManifest("late")));
+
+        Assert.Contains("'late'", error.Message);
+        Assert.Equal(1, registry.Count);
+    }
+
+    [Fact]
     public void ASnapshot_IsIndependentOfLaterChanges()
     {
         var registry = new ContentManifestRegistry();

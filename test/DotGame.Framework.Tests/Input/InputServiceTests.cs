@@ -34,8 +34,8 @@ public sealed class InputServiceTests
     private void Mouse(
         PointerEventKind state,
         float x,
-        PointerButton button,
-        PointerButton held)
+        PointerButtons button,
+        PointerButtons held)
     {
         this._input.QueuePointerEvent(state, 0, PointerDevice.Mouse, x, 0, button, held);
     }
@@ -75,7 +75,7 @@ public sealed class InputServiceTests
     [Fact]
     public void Queue_CarriesEveryField()
     {
-        this._input.QueuePointerEvent(PointerEventKind.Moved, 7, PointerDevice.Pen, 1, 2, PointerButton.Right, PointerButton.Left | PointerButton.Right, 3, -4);
+        this._input.QueuePointerEvent(PointerEventKind.Moved, 7, PointerDevice.Pen, 1, 2, PointerButtons.Right, PointerButtons.Left | PointerButtons.Right, 3, -4);
 
         var e = this._input.DequeuePointerEvents()[0];
 
@@ -83,8 +83,8 @@ public sealed class InputServiceTests
         Assert.Equal(7, e.Id);
         Assert.Equal(PointerDevice.Pen, e.Device);
         Assert.Equal(new Vector2(1, 2), e.Position);
-        Assert.Equal(PointerButton.Right, e.Button);
-        Assert.Equal(PointerButton.Left | PointerButton.Right, e.HeldButtons);
+        Assert.Equal(PointerButtons.Right, e.Button);
+        Assert.Equal(PointerButtons.Left | PointerButtons.Right, e.HeldButtons);
         Assert.Equal(new Vector2(3, -4), e.ScrollWheelDelta);
     }
 
@@ -219,8 +219,8 @@ public sealed class InputServiceTests
     public void MouseAndPenEvents_ReportNoTouches()
     {
         this.Touch(PointerEventKind.Began, 1);
-        this.Mouse(PointerEventKind.Began, 0, PointerButton.Left, PointerButton.Left);
-        this._input.QueuePointerEvent(PointerEventKind.Began, 3, PointerDevice.Pen, 0, 0, PointerButton.Left, PointerButton.Left);
+        this.Mouse(PointerEventKind.Began, 0, PointerButtons.Left, PointerButtons.Left);
+        this._input.QueuePointerEvent(PointerEventKind.Began, 3, PointerDevice.Pen, 0, 0, PointerButtons.Left, PointerButtons.Left);
 
         var events = this._input.DequeuePointerEvents();
 
@@ -233,7 +233,7 @@ public sealed class InputServiceTests
     [Fact]
     public void Cancel_WithNothingPressed_QueuesNothing()
     {
-        this.Mouse(PointerEventKind.Moved, 10, PointerButton.None, PointerButton.None);
+        this.Mouse(PointerEventKind.Moved, 10, PointerButtons.None, PointerButtons.None);
         this._input.DequeuePointerEvents();
 
         this._input.CancelPressedPointers();
@@ -244,24 +244,24 @@ public sealed class InputServiceTests
     [Fact]
     public void Cancel_OfAMouseWithAButtonStillHeld_ReportsTheButtons()
     {
-        this.Mouse(PointerEventKind.Began, 10, PointerButton.Left, PointerButton.Left);
-        this.Mouse(PointerEventKind.Began, 20, PointerButton.Right, PointerButton.Left | PointerButton.Right);
-        this.Mouse(PointerEventKind.Ended, 30, PointerButton.Left, PointerButton.Right);
+        this.Mouse(PointerEventKind.Began, 10, PointerButtons.Left, PointerButtons.Left);
+        this.Mouse(PointerEventKind.Began, 20, PointerButtons.Right, PointerButtons.Left | PointerButtons.Right);
+        this.Mouse(PointerEventKind.Ended, 30, PointerButtons.Left, PointerButtons.Right);
         this._input.DequeuePointerEvents();
 
         this._input.CancelPressedPointers();
 
         var canceled = Assert.Single(this._input.DequeuePointerEvents());
         Assert.Equal(PointerEventKind.Canceled, canceled.Kind);
-        Assert.Equal(PointerButton.Right, canceled.Button);
-        Assert.Equal(PointerButton.None, canceled.HeldButtons);
+        Assert.Equal(PointerButtons.Right, canceled.Button);
+        Assert.Equal(PointerButtons.None, canceled.HeldButtons);
         Assert.Equal(30, canceled.Position.X);
     }
 
     [Fact]
     public void Cancel_OfAPen_ReportsThePen()
     {
-        this._input.QueuePointerEvent(PointerEventKind.Began, 3, PointerDevice.Pen, 5, 6, PointerButton.Left, PointerButton.Left);
+        this._input.QueuePointerEvent(PointerEventKind.Began, 3, PointerDevice.Pen, 5, 6, PointerButtons.Left, PointerButtons.Left);
         this._input.DequeuePointerEvents();
 
         this._input.CancelPressedPointers();

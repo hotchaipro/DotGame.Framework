@@ -541,14 +541,22 @@ if (precompression && (precompression.format === 'gz')) {
  * A plain same-origin fetch, so it matches the page's
  * <link rel="preload" as="fetch" crossorigin="anonymous"> preloads (which the
  * publish points at the same precompressed copy).
+ *
+ * Resolves to null for a file the host doesn't have (a 404 or 410) that the build didn't list either
+ * (isPublished false): the game asked for a file that never existed. One the build lists is there in
+ * its own deploy, so the page is from an earlier one, and the player is asked to reload.
  */
-async function fetchContent(filePath) {
+export async function fetchContent(filePath, isPublished) {
     const url = resolveContentUrl(filePath);
     const fetched = precompressedUrl(url);
     return fetchWithRetry(fetched, undefined, async (response) => {
         if (!response.ok) {
             trace(0x71c20e9a, `content request failed: ${response.status} ${response.statusText} '${filePath}'`);
-            return waitBehindConnectionMessage(filePath, failedResponseReason(response), `${response.status} ${filePath}`);
+            const reason = failedResponseReason(response);
+            if ((reason === 'stale') && !isPublished) {
+                return null;
+            }
+            return waitBehindConnectionMessage(filePath, reason, `${response.status} ${filePath}`);
         }
         const decoded = (fetched === url) ? response : readPrecompressed(response, url);
         return new Uint8Array(await decoded.arrayBuffer());
