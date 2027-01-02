@@ -54,10 +54,10 @@
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(DotGameRestoreTools)' != 'false' and '$(_DotGameBuildMachineSupported)' == 'true'">
-        <SlangCExe Condition="'$(SlangCExe)' == ''">$(DotGameToolsDir)slangc$(_DotGameExe)</SlangCExe>
-        <SpirvCrossExe Condition="'$(SpirvCrossExe)' == ''">$(DotGameToolsDir)spirv-cross$(_DotGameExe)</SpirvCrossExe>
-        <Spirv2DxilExe Condition="'$(Spirv2DxilExe)' == ''">$(DotGameToolsDir)spirv2dxil$(_DotGameExe)</Spirv2DxilExe>
-        <AstcEncExe Condition="'$(AstcEncExe)' == ''">$(DotGameToolsDir)astcenc$(_DotGameExe)</AstcEncExe>
+        <DotGameSlangCExe Condition="'$(DotGameSlangCExe)' == ''">$(DotGameToolsDir)slangc$(_DotGameExe)</DotGameSlangCExe>
+        <DotGameSpirvCrossExe Condition="'$(DotGameSpirvCrossExe)' == ''">$(DotGameToolsDir)spirv-cross$(_DotGameExe)</DotGameSpirvCrossExe>
+        <DotGameSpirv2DxilExe Condition="'$(DotGameSpirv2DxilExe)' == ''">$(DotGameToolsDir)spirv2dxil$(_DotGameExe)</DotGameSpirv2DxilExe>
+        <DotGameAstcEncExe Condition="'$(DotGameAstcEncExe)' == ''">$(DotGameToolsDir)astcenc$(_DotGameExe)</DotGameAstcEncExe>
     </PropertyGroup>
 
 </Project>

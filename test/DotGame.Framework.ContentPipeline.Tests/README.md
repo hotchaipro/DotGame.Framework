@@ -88,4 +88,4 @@ cover them.
 
 These tests deliberately don't pin two things that are decided but not yet done: where the cache
 lives by default and whether it's ignored, and the default atlas page limit. The tests always set
-`ContentCacheDir` and `TextureAtlasMax*` themselves, so they hold before and after those changes.
+`DotGameContentCacheDir` and `DotGameTextureAtlasMax*` themselves, so they hold before and after those changes.

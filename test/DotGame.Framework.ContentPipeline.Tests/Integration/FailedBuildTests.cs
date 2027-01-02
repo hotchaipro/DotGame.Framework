@@ -68,6 +68,59 @@ public sealed class FailedBuildTests
         Assert.Empty(build.Calls);
     }
 
+    [Theory]
+    [InlineData("SoundContent", "LossyQuality", "8", "sets LossyQuality or LossyFormat")]
+    [InlineData("SoundContent", "LossyFormat", "Opus", "sets LossyQuality or LossyFormat")]
+    [InlineData("SoundContent", "Compression", "Lossy", "always stored lossless")]
+    [InlineData("SoundContent", "Compression", "None", "asks for Compression='None'")]
+    [InlineData("MusicContent", "LosslessFormat", "FLAC", "sets LosslessFormat")]
+    [InlineData("MusicContent", "Compression", "Lossless", "music is always lossy")]
+    public void AnAudioSettingWithNoEffect_FailsTheBuild(string itemType, string name, string value, string message)
+    {
+        using var project = new ContentProject();
+        project.AddContent(itemType, "fine", ".wav");
+        project.AddContent(itemType, "click", ".wav").With(name, value);
+
+        BuildResult build = project.Build().ShouldFail();
+
+        Assert.Contains("SND0004", build.Output, StringComparison.Ordinal);
+        Assert.Contains("click", build.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("fine", build.Output, StringComparison.Ordinal);
+        Assert.Contains(message, build.Output, StringComparison.Ordinal);
+        Assert.Empty(build.Calls);
+    }
+
+    [Fact]
+    public void APropertySetByItsOldName_IsIgnoredWithAWarning()
+    {
+        using var project = new ContentProject();
+        project.AddContent("SoundContent", "click", ".wav");
+        project.Properties["ContentCacheEnabled"] = "false";
+        project.Properties["ContentOutputDir"] = "assets/";
+
+        BuildResult build = project.Build().ShouldSucceed();
+
+        Assert.Contains("DGBUILD0003", build.Output, StringComparison.Ordinal);
+        Assert.Contains("set DotGameContentCacheEnabled instead", build.Output, StringComparison.Ordinal);
+        Assert.Contains("set DotGameContentOutputDir instead", build.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("DotGameContentCacheDir instead", build.Output, StringComparison.Ordinal);
+        Assert.Contains("Content/click.flac", project.OutputFiles());
+    }
+
+    // What the item's own compression or the default says changes nothing, so it isn't an error
+    [Theory]
+    [InlineData("SoundContent", "Compression", "Lossless")]
+    [InlineData("SoundContent", "LossyFormat", "Default")]
+    [InlineData("MusicContent", "Compression", "Lossy")]
+    [InlineData("MusicContent", "LosslessFormat", "Default")]
+    public void AnAudioSettingThatSaysTheDefault_Builds(string itemType, string name, string value)
+    {
+        using var project = new ContentProject();
+        project.AddContent(itemType, "click", ".wav").With(name, value);
+
+        project.Build().ShouldSucceed();
+    }
+
     [Fact]
     public void FailedEncoder_FailsTheBuildBeforeTheOutputsAreStaged()
     {

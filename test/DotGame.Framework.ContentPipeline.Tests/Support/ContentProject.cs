@@ -288,7 +288,7 @@ internal sealed partial class ContentProject : IDisposable
         Property(xml, "ContentPipelineBuildProject", Path.Combine(Path.GetDirectoryName(this.ToolFile)!, "Tool.csproj"));
         if (!this.UseDefaultCacheFolder)
         {
-            Property(xml, "ContentCacheDir", this.CacheDir);
+            Property(xml, "DotGameContentCacheDir", this.CacheDir);
         }
 
         if (this.ImportLibrary && (Paths.LibraryBuildTool is { Property: { } toolProperty, File: { } toolFile }))

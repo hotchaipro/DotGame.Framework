@@ -141,7 +141,7 @@ Two items can't share a key: `foo.png` and `foo.jpg` side by side is a build err
 
 - `GpuCompression="true"` makes Android and iOS textures ASTC, which the GPU samples compressed: a quarter of the memory or less, but larger downloads. `LossyQuality` picks the block size (8-10 is 4x4, 5-7 is 6x6, 1-4 is 8x8). It implies lossy; with `Compression="Lossless"` it's an error. Other platforms use their lossy format. Use it for large, memory-bound art, not pixel art or data textures.
 - A PNG with a color profile other than sRGB is used as is and can look duller; the build warns `IMG0001`.
-- `SoundContent` is always lossless; `Compression="Lossy"` on it is an error. For lossy audio use `MusicContent`.
+- `SoundContent` is always lossless; a lossy setting on it is an error (`SND0004`). For lossy audio use `MusicContent`, which is always lossy.
 - Lossless sounds are FLAC: 45 to 85% of WAV's compressed download and a quarter of its installed size on Android. Decoding costs little (a 111-second bank: 47 ms more than WAV on a Pixel 3a). `LosslessFormat="WAV"` keeps an item WAV.
 - Lossy audio on iOS is AAC from macOS's encoder, so iOS content builds only on a Mac. `LossyFormat="Opus"` gives iOS Opus in a `.caf` file instead: about 56% of AAC's size, buildable anywhere, but about five times the CPU to decode.
 - Safari before 18.4 can't decode Ogg: lossy sounds there stay silent and the game carries on.
@@ -174,14 +174,15 @@ The template keeps content in a `Content` folder at the game's root, and each he
 
 ## Tools and the content cache
 
-- A game's first build restores the build machine's tool package, `DotGame.Framework.Build.Tools.<rid>` (astcenc, slangc, SPIRV-Cross, spirv2dxil), from the game's package sources. Build machines: win-x64, win-arm64, osx-arm64, linux-x64, linux-arm64. Override a tool with `AstcEncExe`, `SlangCExe`, `SpirvCrossExe`, or `Spirv2DxilExe`; `DotGameRestoreTools=false` uses tools from `PATH`. WebP needs no tool.
-- `ContentBuildParallelism` sets how many items encode at once (default: half the processors).
-- Processed content is cached in `.dotgame/contentcache` at the root of the repository holding the game, shared by every head. The first build writes `.dotgame/.gitignore`. `ContentCacheDir` moves it; `ContentCacheEnabled=false` turns it off.
+- A game's first build restores the build machine's tool package, `DotGame.Framework.Build.Tools.<rid>` (astcenc, slangc, SPIRV-Cross, spirv2dxil), from the game's package sources. Build machines: win-x64, win-arm64, osx-arm64, linux-x64, linux-arm64. Override a tool with `DotGameAstcEncExe`, `DotGameSlangCExe`, `DotGameSpirvCrossExe`, or `DotGameSpirv2DxilExe`; `DotGameRestoreTools=false` uses tools from `PATH`. WebP needs no tool.
+- MSBuild properties a game can set start with `DotGame` (but `EnableDefaultContentItems`), and are listed in the content pipeline guide's "Properties". Item types and their metadata have no prefix. Any other property is internal.
+- `DotGameContentBuildParallelism` sets how many items encode at once (default: half the processors).
+- Processed content is cached in `.dotgame/contentcache` at the root of the repository holding the game, shared by every head. The first build writes `.dotgame/.gitignore`. `DotGameContentCacheDir` moves it; `DotGameContentCacheEnabled=false` turns it off.
 - Maintain it (not during a build):
 
 ```sh
 dotnet build -t:PruneContentCache -tl:off                                    # report size and unused entries
-dotnet build -t:PruneContentCache -tl:off -p:ContentCacheUnusedDays=90 -p:ContentCacheWhatIf=true
+dotnet build -t:PruneContentCache -tl:off -p:DotGameContentCacheUnusedDays=90 -p:DotGameContentCacheWhatIf=true
 dotnet build -t:PurgeContentCache -tl:off                                    # delete it all
 ```
 
@@ -189,4 +190,4 @@ dotnet build -t:PurgeContentCache -tl:off                                    # d
 
 ## Your own content items
 
-A game or package can add an item type: a target added to `BuildContentDependsOn` that writes the files, a `ContentOutputFile` item for each file it writes (relative to `ContentOutputDir`; anything unlisted is pruned as stale), and, to load by key, a `ContentManifestEntry` added in a target with `BeforeTargets="BuildContentManifest"`. The repository's `docs/guide/content-pipeline.md` has the full example.
+A game or package can add an item type: a target added to `DotGameBuildContentDependsOn` that writes the files, a `ContentOutputFile` item for each file it writes (relative to `DotGameContentOutputDir`; anything unlisted is pruned as stale), and, to load by key, a `ContentManifestEntry` added in a target with `BeforeTargets="BuildContentManifest"`. The repository's `docs/guide/content-pipeline.md` has the full example.

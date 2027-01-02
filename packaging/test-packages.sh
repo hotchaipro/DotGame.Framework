@@ -124,27 +124,27 @@ for platform in $PLATFORMS; do
       ios) args=(-r iossimulator-arm64) ;;
       *) args=() ;;
     esac
-    PATH=$CLEAN_PATH dotnet build "$project" -nologo -v n -p:ContentCacheEnabled=false ${args[@]+"${args[@]}"} > "$log" 2>&1
+    PATH=$CLEAN_PATH dotnet build "$project" -nologo -v n -p:DotGameContentCacheEnabled=false ${args[@]+"${args[@]}"} > "$log" 2>&1
     status=$?
     check "$layer sample, $platform: builds from packages" '[ $status -eq 0 ]'
     if [ $status -ne 0 ]; then grep -E "error [A-Z]+[0-9]*:" "$log" | sed "s|$T/||g" | sort -u | head -5 | cut -c1-600; continue; fi
     check "$layer sample, $platform: built nothing from the repositories" '! grep -qE "$BUILT_HERE" "$log"'
     if [ $platform = webgl ]; then
       pub=$T/publish-$layer
-      PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Debug -p:ContentCacheEnabled=false -o "$pub" > "$T/$layer-webgl-publish.log" 2>&1
+      PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Debug -p:DotGameContentCacheEnabled=false -o "$pub" > "$T/$layer-webgl-publish.log" 2>&1
       check "$layer sample, webgl: publishes" '[ $? -eq 0 ]'
       check "$layer sample, webgl: the platform's scripts are published, fingerprinted" 'ls "$pub"/wwwroot/_dotgame/main.*.js >/dev/null 2>&1 && [ "$(ls "$pub"/wwwroot/_dotgame/*.js | wc -l)" -ge 10 ]'
       check "$layer sample, webgl: the page loads main.js by its fingerprinted name" 'grep -q "_dotgame/main\.[a-z0-9]*\.js" "$pub/wwwroot/index.html"'
       check "$layer sample, webgl: the content is published" 'find "$pub/wwwroot" -path "*Content*" -type f | grep -q .'
       check "$layer sample, webgl: the framework is published once" '[ "$(ls "$pub/wwwroot/_framework" | grep -cE "^DotGame\.Framework\.[a-z0-9]{10}\.wasm$")" -eq 1 ] && [ "$(ls "$pub/wwwroot/_framework" | grep -cE "^DotGame\.Framework\.WebGL\.[a-z0-9]{10}\.wasm$")" -eq 1 ]'
       # Release, built only (an AOT publish takes minutes): the platform's scripts are registered without their comments
-      PATH=$CLEAN_PATH dotnet build "$project" -nologo -v q -c Release -p:ContentCacheEnabled=false > "$T/$layer-webgl-release.log" 2>&1
+      PATH=$CLEAN_PATH dotnet build "$project" -nologo -v q -c Release -p:DotGameContentCacheEnabled=false > "$T/$layer-webgl-release.log" 2>&1
       check "$layer sample, webgl: builds in Release" '[ $? -eq 0 ]'
       check "$layer sample, webgl: Release serves the platform's scripts without their comments" 'm=$(ls "$head"/obj/Release/*/dotgame-scripts/_dotgame/main.js) && ! tail -n +2 "$m" | grep -qE "^[[:space:]]*//" && grep -q "dotgame-scripts" "$head"/obj/Release/*/staticwebassets.build.json'
     fi
     if [ $platform = desktop ]; then
       pub=$T/publish-$layer-desktop
-      PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Release --use-current-runtime -p:ContentCacheEnabled=false -o "$pub" > "$T/$layer-desktop-publish.log" 2>&1
+      PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Release --use-current-runtime -p:DotGameContentCacheEnabled=false -o "$pub" > "$T/$layer-desktop-publish.log" 2>&1
       check "$layer sample, desktop: publishes" '[ $? -eq 0 ]'
       check "$layer sample, desktop: the content is published" 'content_published "$head" "$pub"'
     fi
@@ -184,7 +184,7 @@ fresh restore; export NUGET_PACKAGES=$T/nuget-restore
 project=$(ls "$T/restore/framework/desktop"/*.csproj)
 PATH=$CLEAN_PATH dotnet restore "$project" -nologo > "$T/restore-1.log" 2>&1
 check "restore: succeeds, without the tools" '[ $? -eq 0 ] && ! tools_in "$NUGET_PACKAGES"'
-PATH=$CLEAN_PATH dotnet build "$project" --no-restore -nologo -v n -p:ContentCacheEnabled=false > "$T/restore-build.log" 2>&1
+PATH=$CLEAN_PATH dotnet build "$project" --no-restore -nologo -v n -p:DotGameContentCacheEnabled=false > "$T/restore-build.log" 2>&1
 check "build --no-restore after it: restores the tools itself and builds" '[ $? -eq 0 ] && grep -q "Restoring DotGame" "$T/restore-build.log" && tools_in "$NUGET_PACKAGES"'
 
 # CI fetching everything before going offline: restore, then dotnet package download puts the tools
@@ -195,23 +195,23 @@ rid=$(ls "$T/nuget"/ | sed -n 's/^dotgame\.framework\.build\.tools\.//p' | head 
 PATH=$CLEAN_PATH dotnet restore "$project" -nologo > "$T/download-1.log" 2>&1 &&
   (cd "$T/src" && PATH=$CLEAN_PATH dotnet package download "DotGame.Framework.Build.Tools.$rid@$VERSION" --prerelease -o "$NUGET_PACKAGES") >> "$T/download-1.log" 2>&1
 check "restore and dotnet package download: the tools are in the packages folder" '[ $? -eq 0 ] && tools_in "$NUGET_PACKAGES"'
-PATH=$CLEAN_PATH dotnet build "$project" --no-restore -nologo -v n -p:ContentCacheEnabled=false > "$T/download-build.log" 2>&1
+PATH=$CLEAN_PATH dotnet build "$project" --no-restore -nologo -v n -p:DotGameContentCacheEnabled=false > "$T/download-build.log" 2>&1
 check "build --no-restore after them: builds, and restores nothing itself" '[ $? -eq 0 ] && ! grep -q "Restoring DotGame" "$T/download-build.log"'
 
 # A first build: one restore, then the build restores the tools itself, once
 fresh first; export NUGET_PACKAGES=$T/nuget-first
 project=$(ls "$T/first/framework/desktop"/*.csproj)
-PATH=$CLEAN_PATH dotnet build "$project" -nologo -v n -p:ContentCacheEnabled=false > "$T/first-1.log" 2>&1
+PATH=$CLEAN_PATH dotnet build "$project" -nologo -v n -p:DotGameContentCacheEnabled=false > "$T/first-1.log" 2>&1
 check "first build: restores the tools itself and builds" '[ $? -eq 0 ] && grep -q "Restoring DotGame" "$T/first-1.log" && tools_in "$NUGET_PACKAGES"'
-PATH=$CLEAN_PATH dotnet build "$project" -nologo -v n -p:ContentCacheEnabled=false > "$T/first-2.log" 2>&1
+PATH=$CLEAN_PATH dotnet build "$project" -nologo -v n -p:DotGameContentCacheEnabled=false > "$T/first-2.log" 2>&1
 check "second build: restores nothing itself" '[ $? -eq 0 ] && ! grep -q "Restoring DotGame" "$T/first-2.log"'
 
 # Two heads' first builds at once share the packages folder
 fresh parallel; export NUGET_PACKAGES=$T/nuget-parallel
 cp -R "$T/parallel/framework/desktop" "$T/parallel/framework/desktop-2"
 a=$(ls "$T/parallel/framework/desktop"/*.csproj); b=$(ls "$T/parallel/framework/desktop-2"/*.csproj)
-PATH=$CLEAN_PATH dotnet build "$a" -nologo -v n -p:ContentCacheEnabled=false > "$T/parallel-a.log" 2>&1 & pa=$!
-PATH=$CLEAN_PATH dotnet build "$b" -nologo -v n -p:ContentCacheEnabled=false > "$T/parallel-b.log" 2>&1 & pb=$!
+PATH=$CLEAN_PATH dotnet build "$a" -nologo -v n -p:DotGameContentCacheEnabled=false > "$T/parallel-a.log" 2>&1 & pa=$!
+PATH=$CLEAN_PATH dotnet build "$b" -nologo -v n -p:DotGameContentCacheEnabled=false > "$T/parallel-b.log" 2>&1 & pb=$!
 wait $pa; sa=$?; wait $pb; sb=$?
 check "two first builds at once: both build" '[ $sa -eq 0 ] && [ $sb -eq 0 ] && tools_in "$NUGET_PACKAGES"'
 for f in parallel-a parallel-b first-1 restore-build; do grep -E "error [A-Z]+[0-9]*:" "$T/$f.log" | sed "s|$T/||g" | sort -u | head -3 | cut -c1-600; done
@@ -225,8 +225,8 @@ if [[ " $PLATFORMS " == *" webgl "* ]]; then
   export NUGET_PACKAGES=$T/nuget
   for layer in $LAYER; do
     project=$(ls "$linked/src/$layer/webgl"/*.csproj)
-    (cd "$HOME" && PATH=$CLEAN_PATH dotnet build "$project" -nologo -v q -p:ContentCacheEnabled=false &&
-      PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Debug -p:ContentCacheEnabled=false -o "$linked/publish-$layer") > "$T/linked-$layer.log" 2>&1
+    (cd "$HOME" && PATH=$CLEAN_PATH dotnet build "$project" -nologo -v q -p:DotGameContentCacheEnabled=false &&
+      PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Debug -p:DotGameContentCacheEnabled=false -o "$linked/publish-$layer") > "$T/linked-$layer.log" 2>&1
     check "$layer sample, webgl: builds and publishes from a linked folder" '[ $? -eq 0 ] && grep -q "_dotgame/main\.[a-z0-9]*\.js" "$linked/publish-$layer/wwwroot/index.html"'
     grep -E "error" "$T/linked-$layer.log" | sort -u | head -2 | cut -c1-300
   done
@@ -252,7 +252,7 @@ for platform in $PLATFORMS; do
     ios) head=iOS; args=(-r iossimulator-arm64) ;;
   esac
   project=$tpl/BallGame/BallGame.$head/BallGame.$head.csproj
-  PATH=$CLEAN_PATH dotnet build "$project" -nologo -v n -p:ContentCacheEnabled=false ${args[@]+"${args[@]}"} > "$T/template-$platform.log" 2>&1
+  PATH=$CLEAN_PATH dotnet build "$project" -nologo -v n -p:DotGameContentCacheEnabled=false ${args[@]+"${args[@]}"} > "$T/template-$platform.log" 2>&1
   status=$?
   check "template, $platform: builds from packages, with no compiler or DotGame warning" '[ $status -eq 0 ] && ! grep -q "warning DG\|warning CS" "$T/template-$platform.log"'
   grep -E "(error|warning) [A-Z]+[0-9]*:" "$T/template-$platform.log" | sed "s|$T/||g" | sort -u | head -3 | cut -c1-600
@@ -260,7 +260,7 @@ for platform in $PLATFORMS; do
     check "template, desktop: the ball is built" 'find "$tpl/BallGame/BallGame.Desktop/bin" -path "*Content/Textures/ball.*" | grep -q .'
     # Published as the guide says, for this machine's platform: the build's content is beside the app
     pub=$T/template-desktop-publish
-    PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Release --use-current-runtime -p:ContentCacheEnabled=false -o "$pub" > "$T/template-desktop-publish.log" 2>&1
+    PATH=$CLEAN_PATH dotnet publish "$project" -nologo -v q -c Release --use-current-runtime -p:DotGameContentCacheEnabled=false -o "$pub" > "$T/template-desktop-publish.log" 2>&1
     check "template, desktop: publishes" '[ $? -eq 0 ]'
     grep -E "error [A-Z]+[0-9]*:" "$T/template-desktop-publish.log" | sed "s|$T/||g" | sort -u | head -3 | cut -c1-600
     check "template, desktop: the content and launch screen are published" 'content_published "$tpl/BallGame/BallGame.Desktop" "$pub"'

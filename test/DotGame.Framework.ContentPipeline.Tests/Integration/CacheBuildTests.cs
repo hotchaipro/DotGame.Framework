@@ -61,7 +61,7 @@ public sealed class CacheBuildTests
         string encoded = first.ReadOutput("Content/hero.ktx2");
 
         using var second = new ContentProject("elsewhere");
-        second.Properties["ContentCacheDir"] = first.CacheDir;
+        second.Properties["DotGameContentCacheDir"] = first.CacheDir;
 
         // Its own command text differs only in the fake tool's path, which is the same
         second.AddContent("TextureContent", "hero", ".png");
@@ -164,7 +164,7 @@ public sealed class CacheBuildTests
     public void DisabledCache_EncodesEveryCleanBuild_AndWritesNoCache()
     {
         using var project = new ContentProject();
-        project.Properties["ContentCacheEnabled"] = "false";
+        project.Properties["DotGameContentCacheEnabled"] = "false";
         project.AddContent("TextureContent", "hero", ".png");
         project.Build().ShouldSucceed();
 

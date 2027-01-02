@@ -98,8 +98,9 @@ duller than the art did where it was made. The build warns with `IMG0001`.
 
 ## Sounds
 
-`SoundContent` is always lossless, and `Compression="Lossy"` on it is an error. For lossy audio,
-use `MusicContent`.
+`SoundContent` is always lossless, so `Compression="Lossy"`, `LossyQuality` or `LossyFormat` on it is
+an error. For lossy audio, use `MusicContent`, which is always lossy: `Compression="Lossless"` or
+`LosslessFormat` on that is an error.
 
 Lossless sounds are FLAC: the same samples in 45 to 85% of WAV's compressed download, and a quarter of
 its size installed on Android, which stores audio uncompressed. On the web, sounds load after the first frame,
@@ -120,7 +121,7 @@ of AAC. Elsewhere it changes nothing: Opus is already the format there.
 
 ## Speed
 
-Textures, sounds and music encode several at once. Set `ContentBuildParallelism` to choose how many,
+Textures, sounds and music encode several at once. Set `DotGameContentBuildParallelism` to choose how many,
 which is half the processors by default. In Visual Studio, each item type has its own Properties page.
 
 ## Tool paths
@@ -128,8 +129,8 @@ which is half the processors by default. In Visual Studio, each item type has it
 The tools come with the packages. A game's first build restores the build machine's tool package,
 `DotGame.Framework.Build.Tools.<rid>` (astcenc, Slang's `slangc`, SPIRV-Cross and Mesa's `spirv2dxil`),
 from the game's package sources, and later builds use it. To use a specific tool instead, set these
-properties, for example in `Directory.Build.props` or with `-p:` on the command line: `AstcEncExe`,
-`SlangCExe`, `SpirvCrossExe` and `Spirv2DxilExe`. A tool that isn't there fails the first item that
+properties, for example in `Directory.Build.props` or with `-p:` on the command line: `DotGameAstcEncExe`,
+`DotGameSlangCExe`, `DotGameSpirvCrossExe` and `DotGameSpirv2DxilExe`. A tool that isn't there fails the first item that
 needs it, with a message naming it.
 
 WebP needs no tool: the build tool encodes it with DotGame.Imaging, whose files are cwebp 1.6.0's at
@@ -159,8 +160,8 @@ terminal logger, which would otherwise hide their output:
 dotnet build -t:PruneContentCache -tl:off
 
 # Preview, then remove, entries no build has used for 90 days
-dotnet build -t:PruneContentCache -tl:off -p:ContentCacheUnusedDays=90 -p:ContentCacheWhatIf=true
-dotnet build -t:PruneContentCache -tl:off -p:ContentCacheUnusedDays=90
+dotnet build -t:PruneContentCache -tl:off -p:DotGameContentCacheUnusedDays=90 -p:DotGameContentCacheWhatIf=true
+dotnet build -t:PruneContentCache -tl:off -p:DotGameContentCacheUnusedDays=90
 
 # Delete the whole cache; the next build re-encodes everything
 dotnet build -t:PurgeContentCache -tl:off
@@ -168,8 +169,35 @@ dotnet build -t:PurgeContentCache -tl:off
 
 These targets only maintain the cache, and don't build the game. Don't run them during a build.
 
-Set the `ContentCacheDir` property to move the cache, or set `ContentCacheEnabled` to `false` to turn it
+Set the `DotGameContentCacheDir` property to move the cache, or set `DotGameContentCacheEnabled` to `false` to turn it
 off.
+
+## Properties
+
+These are the MSBuild properties a game can set or use, in a project file, in `Directory.Build.props`, or with
+`-p:` on the command line:
+
+| Property | Default | What it does |
+|---|---|---|
+| `EnableDefaultContentItems` | `true` | Whether files under the project's `Content` folder are content without being listed |
+| `DotGameContentBuildParallelism` | Half the processors | How many items encode at once |
+| `DotGameContentCacheEnabled` | `true` | Whether to use [the content cache](#the-content-cache) |
+| `DotGameContentCacheDir` | `.dotgame/contentcache` at the root of the repository | Where the cache is |
+| `DotGameContentCacheUnusedDays` | None: only report | For `PruneContentCache`: remove the entries no build has used for this many days |
+| `DotGameContentCacheWhatIf` | `false` | For `PruneContentCache`: list what it would remove, and remove nothing |
+| `DotGameContentOutputDir` | Under `obj` | Where processed content is written, for [your own content items](#your-own-content-items) |
+| `DotGameBuildContentDependsOn` | The pipeline's targets | The targets that build content: add yours to it |
+| `DotGameContentManifestProperties` | None | Metadata to copy from your manifest entries into the generated manifest |
+| `DotGameAstcEncExe`, `DotGameSlangCExe`, `DotGameSpirvCrossExe`, `DotGameSpirv2DxilExe` | The packages' tools | [Paths of tools](#tool-paths) to use instead |
+| `DotGameRestoreTools` | `true` | Whether the build restores the tool package |
+| `DotGameLaunchScreenAndroidThemeParent` | `@android:style/Theme` | The Android theme the launch screen's derives from |
+| `DotGameWebDecompressionFallback`, `DotGameWebLegacyExceptions` | | [Web builds](platforms.md) |
+| `DotGameDebug` | `true` in Debug | The framework's own checks |
+| `DotGameTraceInput`, `DotGameTraceAudio` | As `DotGameDebug` | Traces of input events, and of sounds and music |
+
+Any other property in the packages' build files is internal, whatever its name, and can change in any
+release. The properties without the `DotGame` prefix got it before 1.0: setting one by its old name has no
+effect, and the build warns with `DGBUILD0003`.
 
 ## Your own content items
 
@@ -178,24 +206,24 @@ that builds your items, and tell the pipeline about what it writes:
 
 ```xml
 <PropertyGroup>
-  <BuildContentDependsOn>$(BuildContentDependsOn);BuildLevels</BuildContentDependsOn>
+  <DotGameBuildContentDependsOn>$(DotGameBuildContentDependsOn);BuildLevels</DotGameBuildContentDependsOn>
   <!-- Metadata to copy from manifest entries into the generated manifest -->
-  <ContentManifestProperties>Difficulty</ContentManifestProperties>
+  <DotGameContentManifestProperties>Difficulty</DotGameContentManifestProperties>
 </PropertyGroup>
 
-<Target Name="BuildLevels" Inputs="@(LevelContent)" Outputs="@(LevelContent->'$(ContentOutputDir)Content\%(Filename).level')">
-  <Exec Command="my-level-tool &quot;%(LevelContent.FullPath)&quot; &quot;$(ContentOutputDir)Content\%(LevelContent.Filename).level&quot;" />
+<Target Name="BuildLevels" Inputs="@(LevelContent)" Outputs="@(LevelContent->'$(DotGameContentOutputDir)Content\%(Filename).level')">
+  <Exec Command="my-level-tool &quot;%(LevelContent.FullPath)&quot; &quot;$(DotGameContentOutputDir)Content\%(LevelContent.Filename).level&quot;" />
 </Target>
 
 <ItemGroup>
-  <!-- Each file the target writes, relative to ContentOutputDir: anything not listed is pruned as stale -->
+  <!-- Each file the target writes, relative to DotGameContentOutputDir: anything not listed is pruned as stale -->
   <ContentOutputFile Include="@(LevelContent->'Content\%(Filename).level')" />
 </ItemGroup>
 ```
 
 To load an item by key, add a `ContentManifestEntry` in a target with
 `BeforeTargets="BuildContentManifest"`. Its identity is the key's path, and its `RelativePath` metadata
-is the file, both relative to `ContentOutputDir`:
+is the file, both relative to `DotGameContentOutputDir`:
 
 ```xml
 <Target Name="AddLevelManifestEntries" BeforeTargets="BuildContentManifest">
